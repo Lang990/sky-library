@@ -16,7 +16,7 @@ OUTPUT = ROOT / "dist"
 NAME = "Sky Library"
 BUNDLE = NAME + ".app"
 IDENTIFIER = "org.skylibrary.reader"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 MINIMUM = "13.0"
 CLANG = ("/usr/bin/clang", "-fobjc-arc", "-Os", f"-mmacosx-version-min={MINIMUM}",
          "-Wno-deprecated-declarations", "-framework", "Cocoa")
@@ -58,7 +58,7 @@ def build(folder, test, identity):
         "-lsqlite3", MAC / "Library.m", "-o", binary)
     info = dict(CFBundleDevelopmentRegion="zh_CN", CFBundleIdentifier=IDENTIFIER,
                 CFBundleName=NAME, CFBundleDisplayName=NAME, CFBundlePackageType="APPL",
-                CFBundleVersion="1", CFBundleShortVersionString=VERSION,
+                CFBundleVersion="2", CFBundleShortVersionString=VERSION,
                 CFBundleExecutable=binary.name, LSMinimumSystemVersion=MINIMUM,
                 NSHighResolutionCapable=True, ReaderAssetHashes=hashes)
     iconset = folder / "Reader.iconset"

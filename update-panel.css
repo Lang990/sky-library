@@ -1,0 +1,70 @@
+/* The update controls also appear on stand-alone weekly and thesis pages. */
+.update-tools, #updateButton, #updateDialog header, #updateDialog footer {
+  display:flex; align-items:center;
+}
+.update-tools {gap:18px; flex:none;}
+#updateButton, #updateDialog button {
+  font:inherit; font-size:.87rem; font-weight:620; cursor:pointer; border-radius:8px;
+  background:white; color:#345476; border:1px solid #d5e0ec; min-height:38px; padding:5px 14px;
+}
+#updateButton {
+  gap:6px; font-size:.82rem; white-space:nowrap; min-height:34px; padding:4px 10px;
+  color:#086a70; background:#f0fbfb; border-color:#b7dede;
+}
+#updateButton:hover {background:#e1f5f4;}
+#updateButton[data-reload] {background:#08797d;color:white;border-color:#08797d;}
+#updateButton:focus-visible, #updateDialog button:focus-visible {outline:3px solid #62a6ea;outline-offset:2px;}
+@media(min-width:1091px) and (max-width:1370px), (max-width:390px) {
+  .update-tools .read-mode {display:none;}
+}
+@media(max-width:1090px) {
+  .update-tools {gap:10px;}
+}
+@media(max-width:340px) {
+  #updateButton {font-size:.78rem; padding:4px 7px;}
+}
+
+#updateDialog {
+  width:min(470px,calc(100% - 24px)); max-width:none;
+  max-height:calc(100% - 32px); overflow:auto; overscroll-behavior:contain;
+  padding:20px 24px 22px; color:var(--ink); border:0; border-radius:18px;
+  background:white; box-shadow:0 22px 80px #10243b40; font-size:.9rem;
+}
+#updateDialog [hidden] {display:none;}
+#updateDialog::backdrop {background:#0a1e396b;}
+#updateDialog header {justify-content:space-between; gap:10px;}
+#updateHeading {font-size:1.16rem; margin:0;}
+#updateDialog #closeUpdates {
+  color:#4a5c74; font-weight:400; font-size:1.35rem; line-height:1;
+  min-height:32px; width:32px; padding:0; border:0; margin-right:-6px;
+}
+.update-local {
+  display:grid; grid-template-columns:1.6fr 1fr .85fr; margin:16px 0 0; padding:17px 6px;
+  background:var(--stars,none) center/480px 192px,linear-gradient(120deg,#132a48,#174866);
+  color:white;border-radius:12px; text-align:center; font-variant-numeric:tabular-nums;
+}
+.update-local div+div {border-left:1px solid #d4eaee38;}
+.update-local dt {font-size:.77rem; color:#c0deeb;}
+.update-local dd {margin:3px 0 0; font-size:1rem; font-weight:650;}
+.update-feedback {padding:20px 0 16px;overflow-wrap:anywhere;}
+#updateMessage {display:block;color:#183656;font-size:.97rem;}
+#updateMessage[data-kind="success"] {color:#056d65;}
+#updateMessage[data-kind="error"] {color:#98411a;}
+#updateDetail {margin:4px 0 0; color:#4e6279;}
+#updateDetail:empty {display:none;}
+#updateProgress {display:block; width:100%; margin:12px 0 0; height:7px; accent-color:var(--teal);}
+#updatePrivacy {margin:0; color:#576c83; font-size:.8rem; border-top:1px solid var(--line); padding:14px 0 18px;}
+#updateDialog footer {flex-wrap:wrap; gap:10px;}
+#updateDialog button.update-primary {
+  color:white; background:#08777d; border-color:#08777d; margin-left:auto;
+}
+#updateDialog button:not(:disabled):hover {background:#edf5fb;}
+#updateDialog button.update-primary:not(:disabled):hover {background:#075f66;}
+#updateDialog button:disabled {cursor:wait;opacity:.58;}
+@media(max-width:460px) {
+  #updateDialog {padding:15px;}
+  .update-local {padding:13px 3px;}
+  .update-local dd {font-size:.87rem;}
+  .update-local dt {font-size:.72rem;}
+  #updateDialog footer button {font-size:.81rem; padding-inline:10px;}
+}

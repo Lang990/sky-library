@@ -10,6 +10,7 @@
 python3 -X utf8 -m unittest discover -s tests
 node --test "tests/*.cjs"
 python3 cometbot.py backup verify
+python3 -m tools.weekly_update --verify
 python3 tools/package.py portable
 ```
 
@@ -33,8 +34,8 @@ python3 tools/package.py mac
 dotnet restore windows/SkyLibrary.csproj --locked-mode
 dotnet build windows/SkyLibrary.csproj --no-restore -c Release
 py -3 tools/package.py windows
-Expand-Archive dist/SkyLibrary-0.1.0-Windows-x64.zip -DestinationPath dist/test
-$p = Start-Process dist/test/SkyLibrary-0.1.0-Windows-x64/SkyLibrary.exe -ArgumentList '--smoke-test' -PassThru
+Expand-Archive dist/SkyLibrary-0.2.0-Windows-x64.zip -DestinationPath dist/test
+$p = Start-Process dist/test/SkyLibrary-0.2.0-Windows-x64/SkyLibrary.exe -ArgumentList '--smoke-test' -PassThru
 if (-not $p.WaitForExit(120000) -or $p.ExitCode -ne 0) { throw 'Reader test failed' }
 ```
 
@@ -43,3 +44,5 @@ if (-not $p.WaitForExit(120000) -or $p.ExitCode -ne 0) { throw 'Reader test fail
 ## 版本发布
 
 请同步维护版本号、变更说明、预览和依赖锁。在 GitHub Actions 查看 Windows 和 Mac 两个任务，下载包使用文件白名单构建。预发布工作流仅允许原始仓库的 main 分支创建指定版本，已有标签或版本不会被覆盖。发布前抽查题录、链接和日期边界，勿将私人数据、草稿、测试笔记或备份目录加入仓库。
+
+每周维护只需[发布文献增量](updates.md)，不需要改动安装包或重建基线。

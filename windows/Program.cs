@@ -85,6 +85,24 @@ namespace SkyLibrary {
             if (!e.IsSuccess) throw new InvalidOperationException(e.WebErrorStatus.ToString());
             for (int i = 0; i < 100; i++) {
               if (await view.ExecuteScriptAsync("window.libraryReady === true && !document.body.classList.contains('starting')") == "true") {
+                if (step == 0) {
+                  // This is a disposable WebView2 profile. Open the real dialog without going online.
+                  await view.ExecuteScriptAsync("document.getElementById('updateButton').click()");
+                  bool opened = false;
+                  for (int attempt = 0; attempt < 60; attempt++) {
+                    if (await view.ExecuteScriptAsync(@"!!(window.crypto.subtle &&
+                        document.getElementById('updateDialog').open &&
+                        document.getElementById('updateSeq').textContent === '内置 #0' &&
+                        document.getElementById('updateMessage').dataset.kind !== 'error' &&
+                        !document.getElementById('checkUpdates').disabled)") == "true") {
+                      opened = true;
+                      break;
+                    }
+                    await Task.Delay(100);
+                  }
+                  if (!opened) throw new InvalidOperationException("Update panel or IndexedDB unavailable");
+                  await view.ExecuteScriptAsync("document.getElementById('closeUpdates').click()");
+                }
                 if (++step < routes.Length) view.Navigate(BaseUrl + "?topic=" + routes[step]);
                 else { Environment.ExitCode = 0; Close(); }
                 return;

@@ -13,5 +13,9 @@
   "notebook.js",
   "charts.js",
   "charts.css",
-  "catalog-data.js"
+  "catalog-data.js",
+  "feed-base.js",
+  "updates.js",
+  "update-panel.js",
+  "update-panel.css"
 ]

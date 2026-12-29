@@ -21,6 +21,7 @@ static BOOL externalURL(NSURL *url) {
 }
 
 #include "Notebook.inc"
+#include "Updates.inc"
 
 @interface Catalog : NSObject <WKURLSchemeHandler>
 @property(nonatomic,copy) NSDictionary<NSString *, NSData *> *hashes;
@@ -153,6 +154,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
     WKWebViewConfiguration *config = WKWebViewConfiguration.new;
     config.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
     [config.userContentController addScriptMessageHandlerWithReply:Notebook.new contentWorld:WKContentWorld.pageWorld name:@"reading"];
+    [config.userContentController addScriptMessageHandlerWithReply:LibraryUpdates.new contentWorld:WKContentWorld.pageWorld name:@"libraryUpdates"];
     [config setURLSchemeHandler:self.catalog forURLScheme:ReaderScheme];
     NSRect frame = NSScreen.mainScreen.visibleFrame;
     NSRect box = NSMakeRect(0, 0, MIN(1190,NSWidth(frame)*0.94), MIN(900, NSHeight(frame)*0.90));

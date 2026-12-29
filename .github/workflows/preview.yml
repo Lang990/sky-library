@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    paths-ignore: ['updates/v1/**']
   workflow_dispatch:
 
 permissions:
@@ -17,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 16
     steps:
@@ -36,6 +37,7 @@ jobs:
           python cometbot.py build
           python cometbot.py validate
           python cometbot.py backup verify
+          python -m tools.weekly_update --verify
           python -m unittest discover -s tests
           node --test "tests/*.cjs"
       - name: Test WebKit and build universal macOS and portable archives
@@ -58,7 +60,7 @@ jobs:
           if ($LASTEXITCODE) { throw "Windows build failed" }
           python tools/package.py windows
           if ($LASTEXITCODE) { throw "Packaging failed" }
-          $name = "SkyLibrary-0.1.0-Windows-x64"
+          $name = "SkyLibrary-0.2.0-Windows-x64"
           Expand-Archive "dist/$name.zip" -DestinationPath dist/test
           $app = Resolve-Path "dist/test/$name/SkyLibrary.exe"
           $p = Start-Process -FilePath $app.Path -ArgumentList '--smoke-test' -PassThru
@@ -74,14 +76,14 @@ jobs:
           retention-days: 7
 
   preview:
-    name: Publish v0.1.0 once
+    name: Publish v0.2.0 once
     needs: build
     if: github.repository == 'Lang990/sky-library' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    concurrency: sky-library-preview-0.1.0
+    concurrency: sky-library-preview-0.2.0
     steps:
       - uses: actions/checkout@v7
         with:
@@ -97,15 +99,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v0.1.0 >/dev/null 2>&1; then exit 0; fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.1.0" >/dev/null 2>&1; then
+          if gh release view v0.2.0 >/dev/null 2>&1; then exit 0; fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.2.0" >/dev/null 2>&1; then
             echo 'Tag already exists. Review the previous release.'; exit 1
           fi
           cd dist
           for platform in Portable Windows-x64 macOS-universal; do
-            unzip -tq "SkyLibrary-0.1.0-$platform.zip"
+            unzip -tq "SkyLibrary-0.2.0-$platform.zip"
           done
-          sha256sum SkyLibrary-0.1.0-*.zip > SHA256SUMS.txt
-          gh release create v0.1.0 SkyLibrary-0.1.0-*.zip SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --prerelease --title "Sky Library v0.1.0 · 天文文献库试用版" \
-            --notes-file ../releases/0.1.0.md
+          sha256sum SkyLibrary-0.2.0-*.zip > SHA256SUMS.txt
+          gh release create v0.2.0 SkyLibrary-0.2.0-*.zip SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease --title "Sky Library v0.2.0 · 天文文献库试用版" \
+            --notes-file ../releases/0.2.0.md

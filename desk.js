@@ -390,11 +390,12 @@
     }
     if(!objectMode) renderShelf();
   }
+  let unsaved=false;
   function act(fn) {
     saving++;
     edits=edits.then(fn).catch(error=>{
       const msg=error?.message || String(error);
-      if($("dkSaved"))$("dkSaved").textContent="保存失败";
+      if($("dkSaved")){unsaved=true;$("dkSaved").textContent="保存失败";}
       if($("dkTransfer")?.open)$("dkTransferMsg").textContent=msg;
       else alertUser(msg);
     }).finally(()=>saving--);
@@ -404,6 +405,7 @@
     if (id===activeID && $("dkSaved")) $("dkSaved").textContent="正在保存…";
     act(async()=>{
       await book.save(id, typeof patch==="function" ? patch(book.get(id)) : patch);
+      if (id===activeID && $("dkSaved") && typeof patch==="object" && ("note" in patch || "tags" in patch)) unsaved=false;
       if(reevaluate && f.folder!=="all")refresh();
       else syncSelected(id);
     });
@@ -546,5 +548,5 @@
     }
     window.libraryReady=true;
   }
-  window.SkyDesk={start,filter,category,words,findObject,esc,positive,resolveTitle};
+  window.SkyDesk={busy:()=>saving>0||composing||unsaved,start,filter,category,words,findObject,esc,positive,resolveTitle};
 })();
