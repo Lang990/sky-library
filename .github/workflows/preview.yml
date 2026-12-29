@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, windows-latest]
+        os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 16
     steps:
@@ -45,6 +45,7 @@ jobs:
         run: |
           python tools/build_reader.py --test
           python tools/build_reader.py
+          lipo "dist/天文文献库.app/Contents/MacOS/SkyLibrary" -verify_arch arm64 x86_64
           python tools/package.py mac portable
       - uses: actions/setup-dotnet@v6
         if: runner.os == 'Windows'
