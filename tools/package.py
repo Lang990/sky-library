@@ -54,6 +54,8 @@ def contents(kind):
         base = ROOT/'windows/bin/Release/net48'
         for name in WIN:
             files[name] = base/name
+        # Keep the x64 native loader next to the executable for .NET Framework as well.
+        files['WebView2Loader.dll'] = checked(base/'runtimes/win-x64/native/WebView2Loader.dll')
         version = json.loads((ROOT/'windows/packages.lock.json').read_bytes())['dependencies']['.NETFramework,Version=v4.8']['Microsoft.Web.WebView2']['resolved']
         packages = Path(os.environ.get('NUGET_PACKAGES', str(Path.home()/'.nuget/packages')))
         for name in ('LICENSE.txt', 'NOTICE.txt'):
