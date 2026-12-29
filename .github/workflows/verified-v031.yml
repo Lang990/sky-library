@@ -1,0 +1,128 @@
+name: Publish verified desktop packages for 0.3.1
+on:
+  push:
+    branches: [release-0.3.1-mac-package]
+permissions:
+  contents: read
+  actions: read
+env:
+  RELEASE_SOURCE: 491a90a0360982b1658b751c9a2229d5eb11db03
+jobs:
+  verify:
+    if: github.repository == 'Lang990/sky-library'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check the exact source and locally tested universal archive
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$RELEASE_SOURCE" HEAD
+          test "$(git rev-parse origin/main)" = "$RELEASE_SOURCE"
+          git diff --exit-code "$RELEASE_SOURCE" HEAD -- . ':(exclude).github/workflows/verified-v031.yml' ':(exclude)SkyLibrary-0.3.1-macOS-universal.zip'
+          echo '980375f3cbc372a091acd1b1c8b4bb892efcff6792f52c10a11fa310d1d52176  SkyLibrary-0.3.1-macOS-universal.zip' | sha256sum -c -
+          mkdir -p dist
+          mv SkyLibrary-0.3.1-macOS-universal.zip dist/
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Rebuild and test public data and browser reader
+        run: |
+          set -euo pipefail
+          python cometbot.py build
+          python cometbot.py validate
+          python cometbot.py backup verify
+          python -m tools.weekly_update --verify
+          python -m unittest discover -s tests
+          node --test "tests/*.cjs"
+          python tools/package.py portable
+      - name: Retrieve the Windows archive that passed WebView2 on the release commit
+        uses: actions/download-artifact@v8
+        with:
+          name: reader-Windows
+          path: dist
+          run-id: 52546332768
+          github-token: ${{ github.token }}
+      - name: Validate both binaries and compare all 30 reader files with source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json,hashlib,zipfile,plistlib,struct
+          v='SkyLibrary-0.3.1-'
+          assets=json.loads(Path('tools/reader-assets.json').read_bytes())
+          for key in ['macOS-universal','Windows-x64','Portable']:
+              package=Path('dist')/(v+key+'.zip')
+              with zipfile.ZipFile(package) as z:
+                  assert z.testzip() is None
+                  names=z.namelist()
+                  assert len(names)==len(set(names))
+                  prefix=v+key+'/'
+                  for n in names:
+                      assert n.startswith(prefix) and '..' not in n and 'private-' not in n and '.sqlite' not in n
+                  for f,path in [('START-HERE.txt','docs/start.txt'),('LICENSE','LICENSE'),('DATA.md','DATA.md')]:
+                      assert z.read(prefix+f)==Path(path).read_bytes()
+                  if key=='macOS-universal':
+                      app=prefix+'天文文献库.app/Contents/'
+                      assert plistlib.loads(z.read(app+'Info.plist'))['CFBundleIdentifier']=='org.skylibrary.reader'
+                      fat=z.read(app+'MacOS/SkyLibrary')
+                      assert struct.unpack_from('>II',fat)==(0xcafebabe,2)
+                      assert {struct.unpack_from('>I',fat,8+i*20)[0] for i in (0,1)}=={0x01000007,0x0100000c}
+                      prefix=app+'Resources/Library/'
+                  elif key=='Windows-x64':
+                      assert z.read(prefix+'SkyLibrary.exe').startswith(b'MZ')
+                      prefix+='Library/'
+                  for asset in assets:
+                      payload=z.read(prefix+asset)
+                      if key=='Windows-x64' and asset in ('lunar-data.js','theses-data.js'):
+                          # These two .write_text() exports use the system newline.
+                          payload=payload.replace(b'\r\n',b'\n')
+                      if payload!=Path(asset).read_bytes():
+                          print('::error::Source mismatch in '+key+' / '+asset)
+                          raise ValueError(asset)
+                  print(key,len(assets),'verified reader files')
+          PY
+          cd dist
+          sha256sum SkyLibrary-0.3.1-*.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tested-packages
+          path: |
+            dist/SkyLibrary-0.3.1-*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: verify
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    concurrency: sky-library-preview-0.3.1
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: tested-packages
+          path: dist
+      - name: Publish at the original main commit only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          if gh release view v0.3.1 >/dev/null 2>&1; then exit 0; fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.3.1" >/dev/null 2>&1; then exit 1; fi
+          gh release create v0.3.1 SkyLibrary-0.3.1-*.zip SHA256SUMS.txt \
+            --target "$RELEASE_SOURCE" --prerelease --title "天文文献库 v0.3.1 · 目录补查与自动分页" \
+            --notes-file ../releases/0.3.1.md
