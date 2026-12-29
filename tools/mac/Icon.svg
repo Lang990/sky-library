@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Original Sky Library icon. SPDX-License-Identifier: MIT -->
+  <defs>
+    <linearGradient id="night" x1=".1" x2=".75" y2="1">
+      <stop stop-color="#265385"/>
+      <stop offset=".58" stop-color="#152f55"/>
+      <stop offset="1" stop-color="#0b183b"/>
+    </linearGradient>
+    <linearGradient id="ice" x1=".25" y1=".8" x2=".9" y2="0">
+      <stop stop-color="#eeffff"/>
+      <stop offset=".45" stop-color="#76f2e6"/>
+      <stop offset="1" stop-color="#39c6f2"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#68fdf2" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#25bae7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="188" fill="url(#night)" stroke="#335881" stroke-width="5"/>
+  <circle cx="396" cy="487" r="278" fill="url(#light)"/>
+  <path fill="url(#ice)" d="M327 446Q483 288 804 222Q619 304 456 509L402 551Z"/>
+  <path fill="#61c6ff" d="M405 528Q552 381 781 355Q610 416 492 566Z"/>
+  <circle cx="393" cy="490" r="81" fill="#f6ffff"/>
+  <path fill="#ffdc8b" d="M304 212Q311 286 375 300Q312 310 304 389Q297 311 234 300Q298 288 304 212Z"/>
+  <circle cx="685" cy="513" r="14" fill="#ddffff"/>
+  <path fill="#b9f4ff" d="M236 578Q390 581 493 673V790Q379 707 236 703Z"/>
+  <path fill="#7fbffc" d="M788 578Q634 581 531 673V790Q645 707 788 703Z"/>
+  <path stroke="#80c1f7" stroke-width="19" stroke-linecap="round" fill="none" d="M211 753Q360 745 463 820M813 753Q664 745 561 820"/>
+</svg>

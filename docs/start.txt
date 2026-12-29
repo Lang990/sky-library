@@ -1,0 +1,27 @@
+Sky Library 天文文献库 · v0.1.0 试用版
+
+请完整解压后再打开。日常阅读不需要 Python、Codex、GitHub 账号或 ADS 令牌。
+
+Windows 10 / 11 x64
+双击 SkyLibrary.exe。依赖 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。
+如果组件缺失，可直接在浏览器打开 Library 文件夹中的 index.html。
+微软官方运行时  https://developer.microsoft.com/microsoft-edge/webview2/
+
+macOS 13 或更新版本
+双击 Sky Library.app。这个版本只有本地签名，尚未经过 Apple 公证。若系统拦截，请使用通用离线网页包。
+
+通用离线网页
+用现代浏览器打开解压文件夹中的 index.html。请保留全部文件和目录。
+
+首次使用
+在三栏阅读中搜索 67P、3I/ATLAS 或作者名。点击题名查看导读及原文入口。
+天体专题可按天体查看研究方向。周报可跳到具体年份、周次。月闪模拟有独立入口。
+打开外部原文需联网，访问权限由来源网站决定。
+
+阅读记录存在当前设备的应用或浏览器中。换设备、换浏览器或升级前先导出阅读记录 JSON。
+导出不含 PDF 正文。请保留原始文件，需要时在新设备重新关联。
+请从官方发布页获取来源可核对的完整包。未购买代码签名证书。
+
+项目主页  https://github.com/Lang990/sky-library
+反馈问题  https://github.com/Lang990/sky-library/issues
+使用条件见 LICENSE、DATA.md 和随附的第三方许可文件。

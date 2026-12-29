@@ -1,0 +1,111 @@
+name: Build and test Sky Library
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Build and verify the bibliography and browser reader
+        shell: bash
+        run: |
+          python cometbot.py build
+          python cometbot.py validate
+          python cometbot.py backup verify
+          python -m unittest discover -s tests
+          node --test "tests/*.cjs"
+      - name: Test WebKit and build universal macOS and portable archives
+        if: runner.os == 'macOS'
+        run: |
+          python tools/build_reader.py --test
+          python tools/build_reader.py
+          python tools/package.py mac portable
+      - uses: actions/setup-dotnet@v6
+        if: runner.os == 'Windows'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Compile and launch the packaged Windows reader
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet restore windows/SkyLibrary.csproj --locked-mode
+          if ($LASTEXITCODE) { throw "NuGet restore failed" }
+          dotnet build windows/SkyLibrary.csproj --no-restore -c Release
+          if ($LASTEXITCODE) { throw "Windows build failed" }
+          python tools/package.py windows
+          if ($LASTEXITCODE) { throw "Packaging failed" }
+          $name = "SkyLibrary-0.1.0-Windows-x64"
+          Expand-Archive "dist/$name.zip" -DestinationPath dist/test
+          $app = Resolve-Path "dist/test/$name/SkyLibrary.exe"
+          $p = Start-Process -FilePath $app.Path -ArgumentList '--smoke-test' -PassThru
+          if (-not $p.WaitForExit(120000) -or $p.ExitCode -ne 0) {
+            if (Test-Path "smoke-error.txt") { Get-Content "smoke-error.txt" }
+            throw "WebView2 test failed"
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reader-${{ runner.os }}
+          path: dist/SkyLibrary-*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  preview:
+    name: Publish v0.1.0 once
+    needs: build
+    if: github.repository == 'Lang990/sky-library' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: sky-library-preview-0.1.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: reader-*
+          merge-multiple: true
+          path: dist
+      - name: Publish only on the first successful build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.1.0 >/dev/null 2>&1; then exit 0; fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.1.0" >/dev/null 2>&1; then
+            echo 'Tag already exists. Review the previous release.'; exit 1
+          fi
+          cd dist
+          for platform in Portable Windows-x64 macOS-universal; do
+            unzip -tq "SkyLibrary-0.1.0-$platform.zip"
+          done
+          sha256sum SkyLibrary-0.1.0-*.zip > SHA256SUMS.txt
+          gh release create v0.1.0 SkyLibrary-0.1.0-*.zip SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease --title "Sky Library v0.1.0 · 天文文献库试用版" \
+            --notes-file ../releases/0.1.0.md

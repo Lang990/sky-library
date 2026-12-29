@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' skylibrary: file:; style-src 'self' skylibrary: file: 'unsafe-inline'; img-src 'self' skylibrary: file: data: blob:; frame-src blob:; font-src 'self' data:" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sky Library · 天文文献库</title>
+    <link rel="stylesheet" href="./styles.css?v=sky-0.1.0" />
+    <link rel="stylesheet" href="./desk.css?v=sky-0.1.0" />
+  </head>
+  <body class="starting">
+    <main class="shell">
+      <header class="library-bar">
+        <div class="library-name">
+          <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#142649"/>
+            <path d="M8 22Q17 11 33 7Q25 11 16 24Z" fill="#49d7d5"/>
+            <path d="M13 29Q17 21 34 13Q21 22 18 29Z" fill="#77bff8"/>
+            <circle cx="12.7" cy="25.5" r="5.5" fill="#f6fcff"/>
+            <path d="M11 6L12 10L16 11L12 12L11 16L10 12L6 11L10 10Z" fill="#ffd385"/>
+            <circle cx="29" cy="28" r="1.5" fill="white"/>
+          </svg>
+          天文文献库
+        </div>
+        <nav class="topics" aria-label="文献栏目">
+          <a href="?topic=library" id="libraryLink">三栏阅读</a>
+          <a href="?topic=objects" id="objectsLink">天体专题</a>
+          <a href="?topic=charts" id="chartsLink">统计分析</a>
+          <a href="?topic=coverage" id="coverageLink">年度分布</a>
+          <span class="dk-sep" aria-hidden="true"></span>
+          <a href="?topic=comet" id="cometLink">彗星周报</a>
+          <a href="?topic=theses" id="thesesLink" aria-label="小天体学位论文"><span><span class="thesis-prefix">小天体</span>学位论文</span></a>
+          <a href="?topic=lunar" id="lunarLink">月闪文献</a>
+          <a href="?topic=lunar&amp;sim=all" id="simLink">月闪模拟</a>
+        </nav>
+        <span class="read-mode" id="readMode">本机资料</span>
+      </header>
+      <div id="bootState" role="status" aria-live="polite">
+        <strong id="bootMessage">正在打开文献库…</strong>
+        <p id="bootDetail"></p>
+        <button id="retryBoot" class="button" type="button" hidden>重新载入</button>
+        <noscript>阅读文献需要 JavaScript。请启用 JavaScript 后重新载入。</noscript>
+      </div>
+      <div id="desk" hidden></div>
+      <section class="report-header" aria-labelledby="report-title">
+        <div class="header-top">
+          <div>
+            <p class="eyebrow">arXiv + NASA ADS 文献检索 · DOI 出版核对</p>
+            <h1 id="report-title">长周期与特殊彗星文献周报</h1>
+            <p class="subtitle" id="weekSubtitle"></p>
+          </div>
+          <div class="week-control" role="group" aria-label="选择周报">
+            <label>跳到年份<select id="jumpYear" title="打开所选年份最近一期"></select></label>
+            <label>周次<select id="weekSelect"></select></label>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid" aria-label="本周统计"></div>
+
+        <div class="week-tabs-heading">
+          <span id="weekTabsCount"></span>
+          <button class="week-tabs-toggle" id="weekTabsToggle" type="button" aria-expanded="false">显示全部周次</button>
+        </div>
+        <div class="week-tabs" id="weekTabs" role="tablist" aria-label="全部周报切换" aria-describedby="weekTabsHint" tabindex="0"></div>
+        <p class="week-tabs-hint" id="weekTabsHint">选择年份可跳到该年最近一期。展开全部周次后，可在此区域滚动。</p>
+      </section>
+
+      <section class="toolbar" aria-label="筛选与检索状态">
+        <details class="scope-note">
+          <summary>收录范围</summary>
+          <span id="scopeText">长周期/Oort 云/动态新彗星、星际天体、主带彗星/活跃小行星，以及周期/JFC/哈雷型彗星、活跃半人马、任务方法与相关争议假说。</span>
+        </details>
+        <div class="source-note" id="sourceNote"></div>
+      </section>
+
+      <section class="literature-search" aria-labelledby="literatureSearchTitle">
+        <div class="search-heading">
+          <div>
+            <h2 id="literatureSearchTitle">检索全部周报</h2>
+          </div>
+          <span id="searchCount">输入条件后显示结果</span>
+        </div>
+        <form class="search-form" id="literatureSearchForm">
+          <label>
+            <span>题名、摘要、标签或编号</span>
+            <input id="searchTitle" name="title" type="search" autocomplete="off" placeholder="如 17P/Holmes、主带彗星、DOI" />
+          </label>
+          <label>
+            <span>作者</span>
+            <input id="searchAuthor" name="author" type="search" autocomplete="off" placeholder="Hsieh / Noonan" />
+          </label>
+          <label class="year-field">
+            <span>年份</span>
+            <input id="searchYear" name="year" type="search" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="2026" />
+          </label>
+          <div class="search-actions">
+            <button class="button search-button" type="submit">检索</button>
+            <button class="button secondary" id="clearSearch" type="button">清空</button>
+          </div>
+          <div class="review-filters" id="reviewFilters" hidden>
+            <select id="reviewDate" aria-label="补录批次"></select>
+            <div class="degree-tabs" role="group" aria-label="查看本批补录">
+              <button type="button" data-review="" aria-pressed="true">不限批次</button>
+              <button type="button" data-review="new">新增文献</button>
+              <button type="button" data-review="publication">补记发表</button>
+            </div>
+          </div>
+          <div class="lunar-filters" hidden>
+            <label><span>月闪模拟</span>
+              <select id="searchSim" name="sim">
+                <option value="">全部研究</option>
+                <option value="all">全部月闪模拟</option>
+                <option value="physics">物理建模与数值模拟</option>
+                <option value="lab">实验室模拟</option>
+                <option value="observing">观测与图像仿真</option>
+              </select>
+            </label>
+            <label><span>原文语种</span>
+              <select id="searchLang" name="lang">
+                <option value="">全部语种</option><option value="zh">中文（含繁体）</option><option value="en">英文</option><option value="ja">日文</option><option value="de">德文摘要</option><option value="tr">土耳其语</option>
+              </select>
+            </label>
+            <label><span>文献类型</span>
+              <select id="searchType" name="type">
+                <option value="">全部类型</option><option value="dissertation">学位与毕业论文</option>
+                <option value="journal-article">期刊论文</option><option value="conference">会议论文与报告</option>
+                <option value="preprint">预印本</option><option value="report">技术报告与白皮书</option>
+                <option value="dataset">模拟数据集</option><option value="chapter">图书章节与百科</option><option value="bulletin">学会简报与科普</option>
+              </select>
+            </label>
+          </div>
+        </form>
+        <div class="search-results" id="searchResults" aria-live="polite"></div>
+      </section>
+
+      <section class="articles" id="articles" aria-live="polite"></section>
+    </main>
+
+    <script src="./sky-ui.js?v=sky-0.1.0"></script>
+    <script src="./boot.js?v=sky-0.1.0"></script>
+  </body>
+</html>

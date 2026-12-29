@@ -1,0 +1,2773 @@
+{
+ "works": [
+  {
+   "title": "Photolysis of Cometary Organic Dust Analogs on the EXPOSE-R2 Mission at the International Space Station",
+   "zhTitle": "国际空间站 EXPOSE-R2 任务中的彗星有机尘埃模拟物光解实验",
+   "authors": "G. A. Baratta, M. Accolla, D. Chaput, H. Cottin, M. E. Palumbo, G. Strazzulla",
+   "journal": "Astrobiology 19 (8), 1018–1036",
+   "doi": "10.1089/ast.2018.1853",
+   "publicationType": "journal-article",
+   "date": "2019-08",
+   "abstract": "研究者用氦离子辐照低温混合冰，制备含有机物的彗星尘埃模拟样品，再借助国际空间站外的暴露平台研究光照带来的化学变化。",
+   "summary": "作者据实验推算，在有机物体积分数为一半、粒径大于约 20 至 30 微米的假设下，含碳氮三键的基团可能在行星际环境中长期保留。这个推算依赖颗粒大小和组成，不能直接外推到所有彗星尘埃。",
+   "innovation": [
+    "把低温冰辐照、真实空间暴露与颗粒内部的光屏蔽联系起来，检验有机物随尘粒迁移时能否留存。"
+   ],
+   "tags": [
+    "彗星尘埃",
+    "有机物",
+    "光解",
+    "空间暴露实验",
+    "EXPOSE-R2"
+   ],
+   "dateSource": "按 Astrobiology 第 19 卷第 8 期及 PubMed 卷期月份收录，保留各来源时间。",
+   "conflict": "PubMed 的文章日期为 2019-01-17，Crossref 的在线发表日为 2019-07-29。尚未确定最早上线日，当前仅使用 2019 年 8 月的卷期。",
+   "recordUrl": "https://pubmed.ncbi.nlm.nih.gov/30653337/",
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/30653337/",
+    "https://api.crossref.org/works/10.1089%2Fast.2018.1853",
+    "https://www.lisa.u-pec.fr/~cottin/articles/Baratta2019.pdf#page=1"
+   ]
+  },
+  {
+   "title": "Oort-Cloud and Kuiper-Belt comets",
+   "zhTitle": "奥尔特云与柯伊伯带彗星的活动性比较",
+   "authors": "Fred L. Whipple",
+   "journal": "Planetary and Space Science 48 (10), 1011–1019",
+   "doi": "10.1016/s0032-0633(00)00070-2",
+   "publicationType": "journal-article",
+   "date": "2000-08",
+   "abstract": "作者比较了 93 颗归入柯伊伯带来源的短周期彗星与 77 颗归入奥尔特云来源的彗星，后者包括 14 颗哈雷型彗星。两种活动性指标都显示，在较大的日心距离处，前一组的活动更强。",
+   "summary": "这一差异与低温形成的彗核保留更多易挥发冰的解释相容。样本的来源归类依赖轨道判据，不能对单颗彗星的形成地点作直接测定。",
+   "innovation": [
+    "把远日距的彗核星等与靠近太阳时的活动星等结合起来，比较两个彗星储库的群体特征。"
+   ],
+   "tags": [
+    "奥尔特云",
+    "柯伊伯带",
+    "长周期彗星",
+    "哈雷型彗星",
+    "光度变化"
+   ],
+   "dateSource": "原刊第 48 卷第 10 期与 Crossref 印刷卷期均标明 2000 年 8 月，未取得明确的首发日。",
+   "recordUrl": "https://www.sciencedirect.com/science/article/abs/pii/S0032063300000702",
+   "sources": [
+    "https://www.sciencedirect.com/science/article/abs/pii/S0032063300000702",
+    "https://api.crossref.org/works/10.1016%2FS0032-0633(00)00070-2"
+   ]
+  },
+  {
+   "title": "Comet Hyakutake Gas Arcs: First Observational Evidence of Standing Shock Waves in a Cometary Coma",
+   "zhTitle": "百武彗星气体弧与彗发中驻立激波的观测证据",
+   "authors": "A.V. Rodionov, L. Jorda, G.H. Jones, J.F. Crifo, F. Colas, J. Lecacheux",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.1998.6010",
+   "publicationType": "journal-article",
+   "date": "1998-12",
+   "abstract": "1996 年 3 月 25 日至 4 月 5 日，观测者在百武彗星背日轴附近发现 C₂ 和 CN 弧状结构。研究将彗核喷出的水蒸气和背日侧次级气源视为两股超声速流，模拟它们的相互作用。",
+   "summary": "弧状结构可用于约束彗发中的气体流动。驻立激波是作者提出的动力学解释，尚需与其他可能机制区分。",
+   "innovation": [
+    "将稀薄气体的黏性效应和水族分子的光化学过程纳入双喷流模型。"
+   ],
+   "tags": [
+    "C/1996 B2",
+    "百武彗星",
+    "彗发",
+    "激波",
+    "流体模拟"
+   ],
+   "dateSource": "按 Icarus 第 136 卷第 232–267 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.1998.6010",
+   "sources": [
+    "https://doi.org/10.1006/icar.1998.6010",
+    "https://www.sciencedirect.com/science/article/pii/S0019103598960109",
+    "https://api.crossref.org/works/10.1006%2Ficar.1998.6010",
+    "https://openalex.org/W2014040258"
+   ]
+  },
+  {
+   "title": "From the Oort cloud to Halley-type comets",
+   "zhTitle": "从奥尔特云进入哈雷型彗星轨道",
+   "authors": "J.A. Fernández, T. Gallardo",
+   "journal": "International Astronomical Union Colloquium",
+   "doi": "10.1017/s0252921100031638",
+   "publicationType": "proceedings-article",
+   "date": "1999",
+   "abstract": "作者回顾行星引力将奥尔特云来客俘获到短周期轨道的过程，估计约百分之一的入射彗星可转入哈雷型轨道。模拟中形成的更短周期群体在轨道倾角分布上与木星族彗星存在偏差。",
+   "summary": "俘获概率与可见寿命共同决定可观测的哈雷型彗星数量。作者据此质疑用同一各向同性来源解释大多数木星族彗星的可行性。",
+   "innovation": [
+    "联合使用发现率、倾角分布和物理寿命评估不同周期彗星的来源。"
+   ],
+   "tags": [
+    "奥尔特云",
+    "长周期彗星",
+    "哈雷型彗星",
+    "木星族彗星",
+    "行星摄动"
+   ],
+   "dateSource": "按 International Astronomical Union Colloquium 第 173 卷第 327–338 页的 Crossref 印刷版年份归档。2016-04-12 为旧卷上线日期，原会议论文集出版于 1999 年。",
+   "recordUrl": "https://doi.org/10.1017/s0252921100031638",
+   "sources": [
+    "https://doi.org/10.1017/s0252921100031638",
+    "https://api.crossref.org/works/10.1017%2Fs0252921100031638",
+    "https://openalex.org/W103713772"
+   ]
+  },
+  {
+   "title": "From the Solar system comet cloud to near-Earth space",
+   "zhTitle": "太阳系彗星云中的天体如何进入近地空间",
+   "authors": "V.V. Emel'yanenko",
+   "journal": "International Astronomical Union Colloquium",
+   "doi": "10.1017/s025292110003164x",
+   "publicationType": "proceedings-article",
+   "date": "1999",
+   "abstract": "研究追踪不同彗星储库的成员向近地轨道迁移，估算周期短于 20 年、近日点距离小于 1.5 天文单位的稳态群体，并计算海王星外天体转入木星族轨道的概率。",
+   "summary": "模型提示高偏心率海王星外天体可持续补给奥尔特云和短周期彗星。推算的动力学成员数包括可能已经失活的天体。",
+   "innovation": [
+    "在同一轨道输运框架中比较半人马区、彗星储库与近地空间之间的通量。"
+   ],
+   "tags": [
+    "奥尔特云",
+    "木星族彗星",
+    "半人马天体",
+    "近地天体"
+   ],
+   "dateSource": "按 International Astronomical Union Colloquium 第 173 卷第 339–344 页的 Crossref 印刷版年份归档。2016-04-12 为旧卷上线日期，原会议论文集出版于 1999 年。",
+   "recordUrl": "https://doi.org/10.1017/s025292110003164x",
+   "sources": [
+    "https://doi.org/10.1017/s025292110003164x",
+    "https://api.crossref.org/works/10.1017%2Fs025292110003164x",
+    "https://openalex.org/W1648926303"
+   ]
+  },
+  {
+   "title": "Distribution of long-period comets in perihelion distance",
+   "zhTitle": "长周期彗星的近日点距离分布",
+   "authors": "J. Klačka",
+   "journal": "International Astronomical Union Colloquium",
+   "doi": "10.1017/s0252921100031559",
+   "publicationType": "proceedings-article",
+   "date": "1999",
+   "abstract": "研究考察长周期彗星累计数量与近日点距离之间的关系，提出用幂律近似描述全样本，并讨论分组考察的必要性。",
+   "summary": "该文给出了可与后续样本比较的早期经验关系。样本选择可能影响拟合参数，使用时需核对分组口径。",
+   "innovation": [
+    "将近日点距离的统计关系转化为可比较的幂律参数。"
+   ],
+   "tags": [
+    "长周期彗星",
+    "近日点距离",
+    "轨道统计"
+   ],
+   "dateSource": "按 International Astronomical Union Colloquium 第 173 卷第 277–278 页的 Crossref 印刷版年份归档。2016-04-12 为旧卷上线日期，原会议论文集出版于 1999 年。",
+   "recordUrl": "https://doi.org/10.1017/s0252921100031559",
+   "sources": [
+    "https://doi.org/10.1017/s0252921100031559",
+    "https://api.crossref.org/works/10.1017%2Fs0252921100031559",
+    "https://openalex.org/W1624995566"
+   ]
+  },
+  {
+   "title": "On gas productivity of elongated cometary nucleus in rotation",
+   "zhTitle": "细长彗核自转时的气体产生率",
+   "authors": "Yu.D. Medvedev",
+   "journal": "International Astronomical Union Colloquium",
+   "doi": "10.1017/s0252921100031432",
+   "publicationType": "proceedings-article",
+   "date": "1999",
+   "abstract": "作者在细长旋转彗核周围模拟尘粒、含挥发分颗粒和冰粒的运动。部分含挥发分的颗粒在彗头停留较久，向阳侧可能积聚较多颗粒和气体。",
+   "summary": "彗发内颗粒的持续释气可削弱产气率变化的振幅，并使信号滞后。依据气体光变反演彗核自转时需要考虑这一影响。",
+   "innovation": [
+    "把颗粒成分及停留时间引入旋转彗核产气变化的计算。"
+   ],
+   "tags": [
+    "彗核自转",
+    "彗发",
+    "冰粒",
+    "气体产生率"
+   ],
+   "dateSource": "按 International Astronomical Union Colloquium 第 173 卷第 211–216 页的 Crossref 印刷版年份归档。2016-04-12 为旧卷上线日期，原会议论文集出版于 1999 年。",
+   "recordUrl": "https://doi.org/10.1017/s0252921100031432",
+   "sources": [
+    "https://doi.org/10.1017/s0252921100031432",
+    "https://api.crossref.org/works/10.1017%2Fs0252921100031432",
+    "https://openalex.org/W1668214812"
+   ]
+  },
+  {
+   "title": "Cometary dust trails and ejection velocities",
+   "zhTitle": "彗星尘迹与颗粒抛射速度",
+   "authors": "M. Gajdošík, J. Klačka",
+   "journal": "International Astronomical Union Colloquium",
+   "doi": "10.1017/s0252921100031481",
+   "publicationType": "proceedings-article",
+   "date": "1999",
+   "abstract": "作者使用此前发表的彗星尘迹数据，重新计算流星体抛射速度、尘迹年龄及彗星质量损失率，得到与原估计不同的结果。",
+   "summary": "重算显示部分彗星的质量损失可能高于常用估值。该结论来自对已有观测的重新解释。",
+   "innovation": [
+    "同时比较抛射速度、尘迹年龄和质量损失率对反演方法的依赖。"
+   ],
+   "tags": [
+    "彗星尘迹",
+    "流星体",
+    "抛射速度",
+    "质量损失"
+   ],
+   "dateSource": "按 International Astronomical Union Colloquium 第 173 卷第 239–242 页的 Crossref 印刷版年份归档。2016-04-12 为旧卷上线日期，原会议论文集出版于 1999 年。",
+   "recordUrl": "https://doi.org/10.1017/s0252921100031481",
+   "sources": [
+    "https://doi.org/10.1017/s0252921100031481",
+    "https://api.crossref.org/works/10.1017%2Fs0252921100031481",
+    "https://openalex.org/W1652301779"
+   ]
+  },
+  {
+   "title": "Covering of cometary nucleus by refractory crust and its evolution into asteroid-like body",
+   "zhTitle": "彗核表面难挥发壳层的形成及彗星向小行星状天体的演化",
+   "authors": "Kh.I. Ibadinov",
+   "journal": "International Astronomical Union Colloquium",
+   "doi": "10.1017/s0252921100031675",
+   "publicationType": "proceedings-article",
+   "date": "1999",
+   "abstract": "作者用短周期彗星的长期变暗趋势和实验室彗核模拟研究壳层生长。恒定日照条件下，壳层厚度随照射时间的平方根增加，冰的升华率则随壳层增厚而降低。",
+   "summary": "难挥发物覆盖为彗星逐渐失活提供了物理途径。实验中的恒定照射条件限制了对实际公转轨道的直接外推。",
+   "innovation": [
+    "把壳层厚度、气体产生率和照射时间联系起来，用于讨论表层演化对活性的抑制。"
+   ],
+   "tags": [
+    "短周期彗星",
+    "难挥发壳层",
+    "彗核演化",
+    "彗星失活"
+   ],
+   "dateSource": "按 International Astronomical Union Colloquium 第 173 卷第 365–370 页的 Crossref 印刷版年份归档。2016-04-12 为旧卷上线日期，原会议论文集出版于 1999 年。",
+   "recordUrl": "https://doi.org/10.1017/s0252921100031675",
+   "sources": [
+    "https://doi.org/10.1017/s0252921100031675",
+    "https://api.crossref.org/works/10.1017%2Fs0252921100031675",
+    "https://openalex.org/W19028580"
+   ]
+  },
+  {
+   "title": "Brightness of long-period comets at large heliocentric distances: II. The computer catalogue for 1945-1957",
+   "zhTitle": "远日距长周期彗星的亮度（二）1945 至 1957 年电子星表",
+   "authors": "J. Svoreň",
+   "journal": "International Astronomical Union Colloquium",
+   "doi": "10.1017/s0252921100031511",
+   "publicationType": "proceedings-article",
+   "date": "1999",
+   "abstract": "作者汇集 20 颗于 1945 至 1957 年间通过近日点的长周期彗星在日心距离超过 2.5 天文单位时的 3500 多次亮度估计。星表保留望远镜、观测者、测光方法和观测几何。",
+   "summary": "同一颗彗星不同观测者的亮度估计可能存在系统偏差。星表记录的辅助信息可用于校正差异并研究近日点前后的不对称性。",
+   "innovation": [
+    "将历史测光与仪器参数、日心距离、地心距离和相位角一同整理，便于重新拟合光变曲线。"
+   ],
+   "tags": [
+    "长周期彗星",
+    "大日心距离",
+    "历史测光",
+    "光变曲线"
+   ],
+   "dateSource": "按 International Astronomical Union Colloquium 第 173 卷第 255–258 页的 Crossref 印刷版年份归档。2016-04-12 为旧卷上线日期，原会议论文集出版于 1999 年。",
+   "recordUrl": "https://doi.org/10.1017/s0252921100031511",
+   "sources": [
+    "https://doi.org/10.1017/s0252921100031511",
+    "https://api.crossref.org/works/10.1017%2Fs0252921100031511",
+    "https://openalex.org/W36287471"
+   ]
+  },
+  {
+   "title": "The Evolution of Long-Period Comets",
+   "zhTitle": "长周期彗星的演化",
+   "authors": "Paul Wiegert, Scott Tremaine",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.1998.6040",
+   "arxivId": "astro-ph/9705153",
+   "publicationType": "journal-article",
+   "date": "1999-01",
+   "abstract": "研究通过数值积分追踪长周期彗星从奥尔特云进入行星区直至逃逸或消亡的轨道演化。仅靠动力学得到的稳态轨道分布与观测存在差异。",
+   "summary": "拟合需要考虑多次回归后彗星逐渐难以观测的效应。作者给出的不同衰减方案都可改善拟合，观测分布尚不足以唯一确定具体物理机制。",
+   "innovation": [
+    "通过直接轨道积分，定量比较随回归次数衰减和不同寿命群体混合两种解释。"
+   ],
+   "tags": [
+    "长周期彗星",
+    "奥尔特云",
+    "轨道积分",
+    "物理衰减"
+   ],
+   "dateSource": "按 Icarus 第 137 卷第 84–121 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。 期刊标注的 1 月 1 日为卷期日期。预印本首发于 1997-05-20，超出现有周报起点，仅关联版本。",
+   "recordUrl": "https://doi.org/10.1006/icar.1998.6040",
+   "sources": [
+    "https://doi.org/10.1006/icar.1998.6040",
+    "https://www.sciencedirect.com/science/article/pii/S0019103598960407",
+    "https://api.crossref.org/works/10.1006%2Ficar.1998.6040",
+    "https://openalex.org/W2081356073",
+    "https://arxiv.org/abs/astro-ph/9705153"
+   ]
+  },
+  {
+   "title": "Infrared Imaging Polarimetry of Comet C/1995 O1 (Hale–Bopp)",
+   "zhTitle": "海尔–波普彗星的红外成像偏振观测",
+   "authors": "Terry Jay Jones, Robert D. Gehrz",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.1999.6275",
+   "publicationType": "journal-article",
+   "date": "2000-02",
+   "abstract": "作者比较 1996 年两次和 1997 年 4 月的近红外成像偏振。到 1997 年 4 月，彗发在 1.5 至 2.2 微米呈现较强偏振，喷流前缘和较老的弧状结构中偏振尤其明显。",
+   "summary": "偏振随位置和时间变化可用于约束尘粒或团聚体的散射性质。不同观测时段的粒子群变化也可能参与形成信号。",
+   "innovation": [
+    "将多波段偏振图和颜色图结合，分辨喷流内部与背景彗发的散射差别。"
+   ],
+   "tags": [
+    "C/1995 O1",
+    "海尔–波普彗星",
+    "红外偏振",
+    "尘埃喷流"
+   ],
+   "dateSource": "按 Icarus 第 143 卷第 338–346 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.1999.6275",
+   "sources": [
+    "https://doi.org/10.1006/icar.1999.6275",
+    "https://www.sciencedirect.com/science/article/pii/S0019103599962759",
+    "https://api.crossref.org/works/10.1006%2Ficar.1999.6275",
+    "https://openalex.org/W2027367625"
+   ]
+  },
+  {
+   "title": "Water Production and Release in Comet C/1995 O1 Hale–Bopp",
+   "zhTitle": "海尔–波普彗星的水产生率与释放机制",
+   "authors": "Neil Dello Russo, Michael J. Mumma, Michael A. DiSanti, K. Magee-Sauer, Robert Novak, Terrence W. Rettig",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.1999.6268",
+   "publicationType": "journal-article",
+   "date": "2000-02",
+   "abstract": "研究在 1997 年 1 至 5 月的十个观测日直接测量水分子的高分辨率红外谱线，拟合水产生率随日心距离的变化，得到约为负 1.88 的幂律指数。",
+   "summary": "在距太阳 1.5 天文单位以内，水蒸气的空间分布与主要从彗核释放的解释相符，仍允许少量冰粒释水。",
+   "innovation": [
+    "以水分子本身的辐射测定产生率，为核对其他化学示踪物推算的结果提供独立依据。"
+   ],
+   "tags": [
+    "C/1995 O1",
+    "长周期彗星",
+    "水蒸气",
+    "红外光谱"
+   ],
+   "dateSource": "按 Icarus 第 143 卷第 324–337 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.1999.6268",
+   "sources": [
+    "https://doi.org/10.1006/icar.1999.6268",
+    "https://www.sciencedirect.com/science/article/pii/S0019103599962681",
+    "https://api.crossref.org/works/10.1006%2Ficar.1999.6268",
+    "https://openalex.org/W2107478413"
+   ]
+  },
+  {
+   "title": "The HB Narrowband Comet Filters: Standard Stars and Calibrations",
+   "zhTitle": "HB 彗星窄带滤光片组的标准星与测光标定",
+   "authors": "Tony L. Farnham, David G. Schleicher, Michael F. A’Hearn",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2000.6420",
+   "publicationType": "journal-article",
+   "date": "2000-09",
+   "abstract": "作者介绍 HB 窄带滤光片组的设计和标定。它涵盖 OH、NH、CN、C₂、C₃ 五种中性组分、两种离子以及四处连续谱，用于分离气体发射与尘埃散射。",
+   "summary": "比较历史和新版滤光片观测时，需考虑分子发射带的翼部进入邻近通带造成的污染。",
+   "innovation": [
+    "根据彗星发射带的实际形状重新选择通带，并提供与新滤光片配套的标准星标定。"
+   ],
+   "tags": [
+    "彗星测光",
+    "窄带滤光片",
+    "观测方法",
+    "标准星"
+   ],
+   "dateSource": "按 Icarus 第 147 卷第 180–204 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2000.6420",
+   "sources": [
+    "https://doi.org/10.1006/icar.2000.6420",
+    "https://pages.astro.umd.edu/~farnham/publications/filter.pdf#page=1",
+    "https://api.crossref.org/works/10.1006%2Ficar.2000.6420",
+    "https://openalex.org/W2154024256"
+   ]
+  },
+  {
+   "title": "Physical Properties of the Nucleus of Comet 2P/Encke",
+   "zhTitle": "2P/恩克彗星彗核的物理性质",
+   "authors": "Y. R. Fernández, C. M. Lisse, H. U. Käufl, S. B. Peschke, H. A. Weaver, M. F. A’Hearn, P. L. Lamy, T. A. Livengood, T. Kostiuk",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2000.6431",
+   "publicationType": "journal-article",
+   "date": "2000-09",
+   "abstract": "研究结合 1997 年 7 月恩克彗星近地时的热红外与可见光观测，分离彗核和彗发贡献。采用慢自转体标准热模型，得到约 2.4±0.3 千米的等效半径。",
+   "summary": "中红外光变支持约 15.2 小时的候选周期，仍有其他周期可以拟合。这一估计应与后续独立测量一起使用。",
+   "innovation": [
+    "用空间红外测光约束地面影像中的彗发贡献，再以哈勃可见光观测检验彗核信号。"
+   ],
+   "tags": [
+    "2P/Encke",
+    "恩克彗星",
+    "彗核尺度",
+    "热红外"
+   ],
+   "dateSource": "按 Icarus 第 147 卷第 145–160 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2000.6431",
+   "sources": [
+    "https://doi.org/10.1006/icar.2000.6431",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0019103500964315",
+    "https://api.crossref.org/works/10.1006%2Ficar.2000.6431",
+    "https://openalex.org/W2023148329"
+   ]
+  },
+  {
+   "title": "CCD Photometry of Cometary Nuclei, I: Observations from 1990–1995",
+   "zhTitle": "彗核 CCD 测光（一）1990 至 1995 年观测",
+   "authors": "J. Licandro, G. Tancredi, M. Lindgren, H. Rickman, R. Gil-Hutton",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2000.6442",
+   "publicationType": "journal-article",
+   "date": "2000-09",
+   "abstract": "作者从四处天文台观测 18 颗中远日心距离的木星族彗星。7 颗仍显示活动，其中 6 颗观测时距太阳超过 4 天文单位。",
+   "summary": "弱彗发会抬高核区亮度，导致由测光推算的半径偏大。部分大半径估值需要结合当时的活动状态解读。",
+   "innovation": [
+    "比较彗星与恒星的径向亮度轮廓，检验大日心距离下容易漏检的微弱彗发。"
+   ],
+   "tags": [
+    "木星族彗星",
+    "CCD测光",
+    "远日活动",
+    "彗核尺度"
+   ],
+   "dateSource": "按 Icarus 第 147 卷第 161–179 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2000.6442",
+   "sources": [
+    "https://doi.org/10.1006/icar.2000.6442",
+    "https://www.iac.es/en/science-and-technology/publications/ccd-photometry-cometary-nuclei-i-observations-1990-1995",
+    "https://api.crossref.org/works/10.1006%2Ficar.2000.6442",
+    "https://openalex.org/W2086027101"
+   ]
+  },
+  {
+   "title": "The Rotation Axis of the Centaur 5145 Pholus",
+   "zhTitle": "半人马天体 5145 Pholus 的自转轴",
+   "authors": "Tony L. Farnham",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2001.6656",
+   "publicationType": "journal-article",
+   "date": "2001-08",
+   "abstract": "作者将 2000 年 1 至 8 月的测光与已发表光变曲线联合拟合，给出顺行自转解，恒星自转周期约为 0.41593 天。不同自转相位的颜色也有变化。",
+   "summary": "结果提示 Pholus 的外形明显拉长，北半球可能存在较蓝的表面区域。颜色解释仍依赖形状和观测几何。",
+   "innovation": [
+    "用跨历元光变约束极轴和轴比，进一步把相位颜色差异与可见半球联系起来。"
+   ],
+   "tags": [
+    "半人马天体",
+    "5145 Pholus",
+    "自转轴",
+    "光变曲线"
+   ],
+   "dateSource": "按 Icarus 第 152 卷第 238–245 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2001.6656",
+   "sources": [
+    "https://doi.org/10.1006/icar.2001.6656",
+    "https://www.sciencedirect.com/science/article/pii/S0019103501966564",
+    "https://api.crossref.org/works/10.1006%2Ficar.2001.6656",
+    "https://openalex.org/W2168028401"
+   ]
+  },
+  {
+   "title": "Hubble Space Telescope Observations of the Nucleus of Comet 9P/Tempel 1",
+   "zhTitle": "哈勃观测 9P/坦普尔 1 号彗星的彗核",
+   "authors": "P. L. Lamy, I. Toth, M. F. A’Hearn, H. A. Weaver, P. R. Weissman",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2001.6705",
+   "publicationType": "journal-article",
+   "date": "2001-12",
+   "abstract": "哈勃在 1997 年末取得 16 幅坦普尔 1 号彗星影像，日心距离约为 4.48 天文单位。各幅均显示点源，未检出彗发，观测覆盖约 11.5 小时。",
+   "summary": "数据为深度撞击任务目标的尺寸和活动提供前期约束。光变覆盖不足，形状与周期推断仍取决于轴向和反照率假设。",
+   "innovation": [
+    "结合低彗发污染的测光与尘埃产生指标上限，区分彗核亮度和可能的微弱活动。"
+   ],
+   "tags": [
+    "9P/Tempel 1",
+    "哈勃空间望远镜",
+    "深度撞击任务",
+    "彗核测光"
+   ],
+   "dateSource": "按 Icarus 第 154 卷第 337–344 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2001.6705",
+   "sources": [
+    "https://doi.org/10.1006/icar.2001.6705",
+    "https://www.sciencedirect.com/science/article/pii/S0019103501967053",
+    "https://api.crossref.org/works/10.1006%2Ficar.2001.6705",
+    "https://openalex.org/W2060208628"
+   ]
+  },
+  {
+   "title": "Is the D/H Ratio in the Comet Coma Equal to the D/H Ratio in the Comet Nucleus?",
+   "zhTitle": "彗发测得的氘氢比能否代表彗核冰的组成",
+   "authors": "M. Podolak, Y. Mekler, D. Prialnik",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2002.6954",
+   "publicationType": "research-note",
+   "date": "2002-11",
+   "abstract": "研究用半解析模型描述普通水和半重水从彗核表面的汽化。模型中，某些轨道位置的 HDO 与 H₂O 通量比可能明显高于由彗核冰的组成推得的值。",
+   "summary": "作者认为这种效应在足够靠近太阳时很小。用其他日心距离的彗发测量反推原始冰组成时，需要检验模型假设。",
+   "innovation": [
+    "把同位素丰度与升华后可测的气体通量区分开来，讨论轨道位置对两者关系的影响。"
+   ],
+   "tags": [
+    "氘氢比",
+    "彗核冰",
+    "同位素分馏",
+    "升华模型"
+   ],
+   "dateSource": "按 Icarus 第 160 卷第 208–211 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2002.6954",
+   "sources": [
+    "https://doi.org/10.1006/icar.2002.6954",
+    "https://www.sciencedirect.com/science/article/abs/pii/S001910350296954X",
+    "https://api.crossref.org/works/10.1006%2Ficar.2002.6954",
+    "https://openalex.org/W2089050364"
+   ]
+  },
+  {
+   "title": "Observations of Centaur 8405 Asbolus: Searching for Water Ice",
+   "zhTitle": "在半人马天体 8405 Asbolus 上搜寻水冰",
+   "authors": "Jennifer Romon-Martin, Maria A. Barucci, Catherine de Bergh, Alain Doressoundiram, Nuno Peixinho, François Poulet",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2002.6959",
+   "publicationType": "journal-article",
+   "date": "2002-11",
+   "abstract": "团队以近红外光谱覆盖一个完整自转周期，并补充可见光光谱和测光。研究试图检验此前仅在部分表面报告的水冰特征，在各自转相位都没有检出相应吸收带。",
+   "summary": "这次观测没有复现此前报告的水冰信号。探测灵敏度和观测几何仍会限制对局部冰分布的判断。",
+   "innovation": [
+    "用完整自转相位覆盖检验局部地表成分假说，减少单一相位采样造成的歧义。"
+   ],
+   "tags": [
+    "半人马天体",
+    "8405 Asbolus",
+    "水冰",
+    "近红外光谱"
+   ],
+   "dateSource": "按 Icarus 第 160 卷第 59–65 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2002.6959",
+   "sources": [
+    "https://doi.org/10.1006/icar.2002.6959",
+    "https://www.sciencedirect.com/science/article/pii/S0019103502969599",
+    "https://api.crossref.org/works/10.1006%2Ficar.2002.6959",
+    "https://openalex.org/W2090089832"
+   ]
+  },
+  {
+   "title": "A model of the activity of comet wild 2",
+   "zhTitle": "81P/怀尔德 2 号彗星的活动模型",
+   "authors": "M.T. Capria, A. Coradini, M.C. De Sanctis",
+   "journal": "Advances in Space Research",
+   "doi": "10.1016/s0273-1177(02)00004-2",
+   "publicationType": "journal-article",
+   "date": "2002-03",
+   "abstract": "研究将彗核物质视为带难挥发核心和冰幔的颗粒集合，在热导率计算中考虑烧结等微结构变化，并用 81P/怀尔德 2 号作模拟。",
+   "summary": "较低的整体热导率可改变彗核内部层化和气体通量。仅依靠表层观测推断深部组成时应考虑热导率模型带来的差别。",
+   "innovation": [
+    "把颗粒微结构的演化引入热传导计算，检验其对星尘号目标彗星活动的影响。"
+   ],
+   "tags": [
+    "81P/Wild 2",
+    "星尘号",
+    "热演化",
+    "彗核微结构"
+   ],
+   "dateSource": "按 Advances in Space Research 第 29 卷第 709–714 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1016/s0273-1177(02)00004-2",
+   "sources": [
+    "https://doi.org/10.1016/s0273-1177(02)00004-2",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0273117702000042",
+    "https://api.crossref.org/works/10.1016%2Fs0273-1177%2802%2900004-2",
+    "https://openalex.org/W2060018724"
+   ]
+  },
+  {
+   "title": "Evolution of Comet Nucleus Rotation",
+   "zhTitle": "彗核自转状态的长期演化",
+   "authors": "A.I. Neishtadt, D.J. Scheeres, V.V. Sidorenko, A.A. Vasiliev",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2002.6829",
+   "publicationType": "journal-article",
+   "date": "2002-05",
+   "abstract": "作者研究喷气力矩作用下彗核角动量与自转状态的长期变化，在惯性椭球轴对称的假设下分别对快速自转和公转进行平均，并单独讨论平均法失效的情形。",
+   "summary": "在忽略喷气引起的轨道变化等条件下，一个结合轨道、表面形状与活动的参数可以区分不同演化行为。",
+   "innovation": [
+    "利用两个时间尺度的平均化简化旋转方程，提取决定长期定性演化的参数。"
+   ],
+   "tags": [
+    "彗核自转",
+    "喷气力矩",
+    "角动量",
+    "动力学"
+   ],
+   "dateSource": "按 Icarus 第 157 卷第 205–218 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2002.6829",
+   "sources": [
+    "https://doi.org/10.1006/icar.2002.6829",
+    "https://www.sciencedirect.com/science/article/pii/S0019103502968296",
+    "https://api.crossref.org/works/10.1006%2Ficar.2002.6829",
+    "https://openalex.org/W2033508771"
+   ]
+  },
+  {
+   "title": "An Extended CO Source around Comet 29P/Schwassmann–Wachmann 1",
+   "zhTitle": "29P/施瓦斯曼–瓦赫曼 1 号彗星周围的扩展一氧化碳源",
+   "authors": "Marcus Gunnarsson, Hans Rickman, M.C. Festou, A. Winnberg, G. Tancredi",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2002.6839",
+   "publicationType": "journal-article",
+   "date": "2002-06",
+   "abstract": "研究在 1998 年 8 月用 SEST 望远镜连续七天测量 CO 的 230 吉赫兹谱线，指向彗核及六处偏离彗核的位置。双源模型区分了彗核直接释气和近核外的扩展源。",
+   "summary": "作者用向阳运动的冰粒解释扩展源，并据此重分析了以往资料。推算的冰粒释放时间与速度依赖所采用的空间分布模型。",
+   "innovation": [
+    "通过多位置谱线测量及双源重建，检验仅用彗核释气解释 CO 信号的局限。"
+   ],
+   "tags": [
+    "29P/Schwassmann–Wachmann 1",
+    "半人马天体",
+    "一氧化碳",
+    "冰粒",
+    "射电光谱"
+   ],
+   "dateSource": "按 Icarus 第 157 卷第 309–322 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2002.6839",
+   "sources": [
+    "https://doi.org/10.1006/icar.2002.6839",
+    "https://www.sciencedirect.com/science/article/pii/S0019103502968399",
+    "https://api.crossref.org/works/10.1006%2Ficar.2002.6839",
+    "https://openalex.org/W2061820820"
+   ]
+  },
+  {
+   "title": "Are There Many Inactive Jupiter-Family Comets among the Near-Earth Asteroid Population?",
+   "zhTitle": "近地小行星群中有多少失活的木星族彗星",
+   "authors": "Julio A. Fernández, Tabaré Gallardo, Adrián Brunini",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2002.6903",
+   "publicationType": "journal-article",
+   "date": "2002-10",
+   "abstract": "作者积分木星族彗星与远日点距离超过 3.5 天文单位的近地小行星轨道。模拟中近地木星族彗星的动力学半衰期约 15 万年，但近日点距离小于 1.3 天文单位的累积时间只有数千年。",
+   "summary": "估算伪装成小行星的失活彗星数量时，需要区分轨道总体存续时间和实际处于近地范围的时间。",
+   "innovation": [
+    "用同一组长期数值积分比较两个群体的轨道混合和近地停留时间。"
+   ],
+   "tags": [
+    "失活彗星",
+    "木星族彗星",
+    "近地小行星",
+    "轨道演化"
+   ],
+   "dateSource": "按 Icarus 第 159 卷第 358–368 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2002.6903",
+   "sources": [
+    "https://doi.org/10.1006/icar.2002.6903",
+    "https://www.sciencedirect.com/science/article/pii/S0019103502969034",
+    "https://api.crossref.org/works/10.1006%2Ficar.2002.6903",
+    "https://openalex.org/W1987149062"
+   ]
+  },
+  {
+   "title": "SOHO/LASCO observation of an outburst of Comet 2P/Encke at its 2000 perihelion passage",
+   "zhTitle": "SOHO/LASCO 记录恩克彗星在 2000 年过近日点后的爆发",
+   "authors": "P. Lamy, D.A. Biesecker, O. Groussin",
+   "journal": "Icarus",
+   "doi": "10.1016/s0019-1035(03)00040-x",
+   "publicationType": "journal-article",
+   "date": "2003-05",
+   "abstract": "研究使用 SOHO 上 LASCO 的两个通道跟踪恩克彗星。过近日点约 4.9 天后，彗发在数小时内增亮约 1.5 星等，亮度约变为原来的四倍。",
+   "summary": "观测覆盖了快速上升、峰值和衰减初段。作者估计恢复到原亮度约需九天，恢复全过程仍有推断成分。",
+   "innovation": [
+    "利用日冕仪补足太阳附近地面观测受限的时间段，约束近近日点爆发的上升时间。"
+   ],
+   "tags": [
+    "2P/Encke",
+    "恩克彗星",
+    "彗星爆发",
+    "SOHO",
+    "LASCO"
+   ],
+   "dateSource": "按 Icarus 第 163 卷第 142–149 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1016/s0019-1035(03)00040-x",
+   "sources": [
+    "https://doi.org/10.1016/s0019-1035(03)00040-x",
+    "https://www.sciencedirect.com/science/article/abs/pii/S001910350300040X",
+    "https://api.crossref.org/works/10.1016%2Fs0019-1035%2803%2900040-x",
+    "https://openalex.org/W2038585767"
+   ]
+  },
+  {
+   "title": "Meteor outbursts from long-period comet dust trails",
+   "zhTitle": "长周期彗星尘迹引发的流星雨爆发",
+   "authors": "Esko Lyytinen, Peter Jenniskens",
+   "journal": "Icarus",
+   "doi": "10.1016/s0019-1035(02)00071-4",
+   "publicationType": "journal-article",
+   "date": "2003-04",
+   "abstract": "作者从 14 个流星雨的历史爆发记录出发，计算尘迹未来在地球轨道附近的位置，并从已知近地长周期彗星中找出五个潜在新流星雨。",
+   "summary": "新近喷出并运行约一圈的窄尘迹可以引发短时爆发。候选流星雨仍需实际观测检验，不能视为已确认的母体关联。",
+   "innovation": [
+    "追踪单次回归释放的尘粒，预测地球可能穿越尘迹的年份与时刻。"
+   ],
+   "tags": [
+    "长周期彗星",
+    "尘迹",
+    "流星雨爆发",
+    "轨道预报"
+   ],
+   "dateSource": "按 Icarus 第 162 卷第 443–452 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1016/s0019-1035(02)00071-4",
+   "sources": [
+    "https://doi.org/10.1016/s0019-1035(02)00071-4",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0019103502000714",
+    "https://api.crossref.org/works/10.1016%2Fs0019-1035%2802%2900071-4",
+    "https://openalex.org/W2101718554",
+    "https://scixplorer.org/abs/2003Icar..162..443L/abstract"
+   ]
+  },
+  {
+   "title": "The rotational and physical properties of the Centaur (32532) 2001 PT13",
+   "zhTitle": "半人马天体（32532）2001 PT13 的自转与物理性质",
+   "authors": "Tony L. Farnham, John K. Davies",
+   "journal": "Icarus",
+   "doi": "10.1016/s0019-1035(03)00141-6",
+   "publicationType": "journal-article",
+   "date": "2003-08",
+   "abstract": "测光给出的自转周期约为 0.34741 天，光变最大幅度约 0.18 星等。在反照率取 4% 的条件下，等效直径估计为 90 千米。",
+   "summary": "观测未检出彗发，作者给出每秒 15 克的尘埃产生率上限。该上限适用于这组观测的探测条件。",
+   "innovation": [
+    "联合多色光变与活动上限，同时约束形状、表面颜色和可能存在的弱活动。"
+   ],
+   "tags": [
+    "半人马天体",
+    "32532",
+    "2001 PT13",
+    "自转",
+    "彗发上限"
+   ],
+   "dateSource": "按 Icarus 第 164 卷第 418–427 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。 OpenAlex 另列 2003-06-21，该日是否为提前上线仍待核。",
+   "recordUrl": "https://doi.org/10.1016/s0019-1035(03)00141-6",
+   "sources": [
+    "https://doi.org/10.1016/s0019-1035(03)00141-6",
+    "https://www.astro.umd.edu/~farnham/publications/pt13.pdf#page=1",
+    "https://api.crossref.org/works/10.1016%2Fs0019-1035%2803%2900141-6",
+    "https://openalex.org/W2136222926"
+   ]
+  },
+  {
+   "title": "Estimating the nucleus density of Comet 19P/Borrelly",
+   "zhTitle": "估算 19P/博雷利彗星彗核的整体密度",
+   "authors": "Björn J.R. Davidsson, Pedro J. Gutiérrez",
+   "journal": "Icarus",
+   "doi": "10.1016/j.icarus.2003.11.009",
+   "publicationType": "journal-article",
+   "date": "2004-04",
+   "abstract": "研究把彗核近似为长椭球，用多套表面活动分布重现水产生率，再计算升华反冲对轨道运动的影响，并与观测得到的近日点提前相比较。",
+   "summary": "由轨道变化反推密度时，释气位置和方向会改变推算结果。论文用不同活动分布检验这一模型依赖。",
+   "innovation": [
+    "将水产生率与非引力轨道效应作为两类约束，用热物理模型连接表面活动和彗核质量。"
+   ],
+   "tags": [
+    "19P/Borrelly",
+    "彗核密度",
+    "非引力加速度",
+    "热物理模型"
+   ],
+   "dateSource": "按 Icarus 第 168 卷第 392–408 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。 OpenAlex 另列 2004-01-22，该日是否为提前上线仍待核。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2003.11.009",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2003.11.009",
+    "https://www.sciencedirect.com/science/article/pii/S0019103503003944",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2003.11.009",
+    "https://openalex.org/W2082462585"
+   ]
+  },
+  {
+   "title": "Perihelion evolution of observed new comets implies the dominance of the galactic tide in making Oort cloud comets discernable",
+   "zhTitle": "新彗星近日点的演化揭示银河潮汐对奥尔特云彗星进入可观测区的作用",
+   "authors": "John J. Matese, Jack J. Lissauer",
+   "journal": "Icarus",
+   "doi": "10.1016/j.icarus.2004.03.019",
+   "publicationType": "journal-article",
+   "date": "2004-08",
+   "abstract": "作者利用高质量新彗星轨道，检验银河潮汐在前一圈引起的角动量变化与观测角动量的相对方向。样本中 49 颗与 22 颗分别对应两种符号。",
+   "summary": "研究认为这种不对称性支持银河潮汐在将新彗星带入可观测区时发挥主导作用。统计结论仍允许个别彗星受恒星近掠强烈扰动。",
+   "innovation": [
+    "构造角动量变化的符号统计量，检验彗星进入观测窗口时近日点的演化方向。"
+   ],
+   "tags": [
+    "奥尔特云",
+    "动力学新彗星",
+    "银河潮汐",
+    "恒星近掠"
+   ],
+   "dateSource": "按 Icarus 第 170 卷第 508–513 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。 OpenAlex 另列 2004-06-09，该日是否为提前上线仍待核。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2004.03.019",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2004.03.019",
+    "https://www.sciencedirect.com/science/article/pii/S001910350400123X",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2004.03.019",
+    "https://openalex.org/W2071892532"
+   ]
+  },
+  {
+   "title": "Comet nucleus size distributions from HST and Keck telescopes",
+   "zhTitle": "利用哈勃与凯克望远镜估算彗核尺寸分布",
+   "authors": "K.J. Meech, O.R. Hainaut, B.G. Marsden",
+   "journal": "Icarus",
+   "doi": "10.1016/j.icarus.2004.03.014",
+   "publicationType": "journal-article",
+   "date": "2004-08",
+   "abstract": "团队对 21 颗远距离彗核成像，覆盖动力学新彗星、长周期彗星和木星族彗星，并结合尺寸分布模型检验不同群体的差异。",
+   "summary": "短周期样本估计的半径中位数约 1.61 千米。观测选择效应和彗星演化都可能影响与海王星外天体尺寸分布的比较。",
+   "innovation": [
+    "将空间和地面大口径望远镜的远日观测结合，比较不同来源彗核的尺寸分布。"
+   ],
+   "tags": [
+    "彗核尺寸分布",
+    "木星族彗星",
+    "长周期彗星",
+    "哈勃空间望远镜",
+    "凯克望远镜"
+   ],
+   "dateSource": "按 Icarus 第 170 卷第 463–491 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。 OpenAlex 另列 2004-07-13，该日是否为提前上线仍待核。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2004.03.014",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2004.03.014",
+    "https://www.sciencedirect.com/science/article/pii/S001910350400096X",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2004.03.014",
+    "https://openalex.org/W2090666481"
+   ]
+  },
+  {
+   "title": "The scattered disk population as a source of Oort cloud comets: evaluation of its current and past role in populating the Oort cloud",
+   "zhTitle": "散射盘在过去及当前对奥尔特云彗星的补给作用",
+   "authors": "Julio A. Fernández, Tabaré Gallardo, Adrián Brunini",
+   "journal": "Icarus",
+   "doi": "10.1016/j.icarus.2004.07.023",
+   "publicationType": "journal-article",
+   "date": "2004-12",
+   "abstract": "研究对 76 颗已知散射盘天体和 399 个轨道克隆开展 50 亿年积分，统计天体向木星控制区迁移、双曲逃逸和进入奥尔特云的概率。",
+   "summary": "根据当时的散射盘群体估计，作者推算每年约有五颗半径超过一千米的成员进入奥尔特云。数值依赖初始群体及动力学假设。",
+   "innovation": [
+    "区分海王星将天体散射至近抛物轨道和使其向内迁移的路径，用同一模拟评估多种结局。"
+   ],
+   "tags": [
+    "奥尔特云",
+    "散射盘",
+    "海王星",
+    "半人马天体",
+    "长期积分"
+   ],
+   "dateSource": "按 Icarus 第 172 卷第 372–381 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。 OpenAlex 另列 2004-10-13，该日是否为提前上线仍待核。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2004.07.023",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2004.07.023",
+    "https://www.sciencedirect.com/science/article/pii/S0019103504002210",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2004.07.023",
+    "https://openalex.org/W2154361883"
+   ]
+  },
+  {
+   "title": "Gas flow and dust acceleration in a cometary Knudsen layer",
+   "zhTitle": "彗核表面克努森层中的气流和尘埃加速",
+   "authors": "Yu.V. Skorov, H. Rickman",
+   "journal": "Planetary and Space Science",
+   "doi": "10.1016/s0032-0633(99)00008-2",
+   "publicationType": "journal-article",
+   "date": "1999",
+   "abstract": "作者建立彗发最内层的解析模型，考察气体分子从表面逸出后，初始非平衡速度分布如何逐渐趋近平衡，以及气体和尘埃宏观流动随之发生的变化。",
+   "summary": "彗核表面附近很薄的过渡区域可以显著改变气尘流动。向外推算尘粒速度时，需留意如何设定近核边界条件。",
+   "innovation": [
+    "利用质量、动量与能量通量守恒，把分子速度分布的变化与尘埃加速联系起来。"
+   ],
+   "tags": [
+    "彗核",
+    "克努森层",
+    "气体动力学",
+    "尘埃加速"
+   ],
+   "dateSource": "原刊 Planetary and Space Science 第 47 卷 8–9 合期第 935–949 页，按印刷年份归档。",
+   "conflict": "出版社标注 1999 年 8 至 9 月合期，Crossref 只登记 8 月，不能据此确定单月或首发日。",
+   "recordUrl": "https://doi.org/10.1016/s0032-0633(99)00008-2",
+   "sources": [
+    "https://doi.org/10.1016/s0032-0633(99)00008-2",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0032063399000082",
+    "https://api.crossref.org/works/10.1016%2Fs0032-0633%2899%2900008-2",
+    "https://openalex.org/W1989308538"
+   ]
+  },
+  {
+   "title": "VRI imaging of comet 46P/Wirtanen",
+   "zhTitle": "46P/维尔塔宁彗星的 V、R、I 三波段成像",
+   "authors": "E. Epifani, A. Rotundi, M.J. Foster, S.F. Green, L. Colangeli, M. Fulle, V. Mennella, P. Palumbo",
+   "journal": "Planetary and Space Science",
+   "doi": "10.1016/s0032-0633(99)00002-1",
+   "publicationType": "journal-article",
+   "date": "1999-06",
+   "abstract": "作者用南非天文台一米望远镜测量 1996 年 11 月维尔塔宁彗星的彗发亮度、颜色与等亮度线。R 波段显示约五千千米尺度的彗发，尘埃指标 Afρ 为 10.5±0.6 厘米。",
+   "summary": "R 波段方位平均后的表面亮度剖面斜率约为负 0.9，与该观测时段近稳态的尘埃释放相符。",
+   "innovation": [
+    "通过经标定的多波段影像同时测量彗发的空间结构、颜色和尘埃活动水平。"
+   ],
+   "tags": [
+    "46P/Wirtanen",
+    "木星族彗星",
+    "尘埃测光",
+    "Afρ"
+   ],
+   "dateSource": "按 Planetary and Space Science 第 47 卷第 765–772 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。 出版社将 6 月 1 日标为卷期日，保留登记的年月。",
+   "recordUrl": "https://doi.org/10.1016/s0032-0633(99)00002-1",
+   "sources": [
+    "https://doi.org/10.1016/s0032-0633(99)00002-1",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0032063399000021",
+    "https://api.crossref.org/works/10.1016%2Fs0032-0633%2899%2900002-1",
+    "https://openalex.org/W2008252076"
+   ]
+  },
+  {
+   "title": "Visible to Thermal-Infrared Spectrophotometry of a Possible Inactive Cometary Nucleus",
+   "zhTitle": "一颗可能已失活彗核的可见光至热红外分光测光",
+   "authors": "Alan W. Harris, Marco Delbó, Richard P. Binzel, John K. Davies, Julie Roberts, David J. Tholen, Robert J. Whiteley",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2001.6687",
+   "publicationType": "journal-article",
+   "date": "2001-10",
+   "abstract": "团队用凯克望远镜等观测逆行天体（20461）1999 LD31，推算其可见光几何反照率约为 0.03±0.01，直径约为 14±3 千米。",
+   "summary": "低反照率、光谱和哈雷型轨道共同支持它可能是一颗休眠或失活彗核。物理性质相似仍不能单独证明其来源。",
+   "innovation": [
+    "把热红外测得的尺寸与可见光反射特征及轨道性质结合，用于评估小行星目录中的彗核候选体。"
+   ],
+   "tags": [
+    "20461",
+    "1999 LD31",
+    "失活彗星",
+    "哈雷型彗星",
+    "反照率"
+   ],
+   "dateSource": "按 Icarus 第 153 卷第 332–337 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2001.6687",
+   "sources": [
+    "https://doi.org/10.1006/icar.2001.6687",
+    "https://www.sciencedirect.com/science/article/pii/S0019103501966874",
+    "https://api.crossref.org/works/10.1006%2Ficar.2001.6687",
+    "https://openalex.org/W2065615910"
+   ]
+  },
+  {
+   "title": "Activity of Comet Tabur (C/1996 Q1) during September 12–17, 1996",
+   "zhTitle": "1996 年 9 月 12 至 17 日塔布尔彗星的活动",
+   "authors": "L. M. Lara, R. Schulz, J. A. Stüwe, G. P. Tozzi",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2000.6547",
+   "publicationType": "journal-article",
+   "date": "2001-03",
+   "abstract": "作者利用窄带和宽带 CCD 成像及长缝光谱，研究塔布尔彗星过近日点前的活动。CN 影像显示双喷流、壳状结构和向阳侧增强，在专门测量尘埃的影像上没有相应结构。",
+   "summary": "气体与尘埃的空间形态存在差别。解释宽带影像中的喷流时需要考虑气体发射的贡献。",
+   "innovation": [
+    "将多日的气体带与连续谱形态、亮度剖面一起分析，分离结构稳定性和总通量变化。"
+   ],
+   "tags": [
+    "C/1996 Q1",
+    "Tabur",
+    "长周期彗星",
+    "CN喷流",
+    "彗核分裂"
+   ],
+   "dateSource": "按 Icarus 第 150 卷第 124–139 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2000.6547",
+   "sources": [
+    "https://doi.org/10.1006/icar.2000.6547",
+    "https://www.sciencedirect.com/science/article/pii/S0019103500965473",
+    "https://api.crossref.org/works/10.1006%2Ficar.2000.6547",
+    "https://openalex.org/W2002050070"
+   ]
+  },
+  {
+   "title": "A Model for the Breakup of Comet LINEAR (C/1999 S4)",
+   "zhTitle": "C/1999 S4（LINEAR）灾变解体的物理模型",
+   "authors": "Nalin H. Samarasinha",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2001.6685",
+   "publicationType": "journal-article",
+   "date": "2001-12",
+   "abstract": "作者提出，若彗核由尺度约十至百米的单元堆积，其内部可能有相互连通的孔隙。热波传播与水冰相变释放的高挥发性气体可经孔隙扩散，在较大区域内产生压力应力。",
+   "summary": "这一假说可用于解释 LINEAR 彗星的突然解体及部分远日爆发。内部孔隙网络和气压分布仍是需要验证的模型条件。",
+   "innovation": [
+    "把层级堆积结构、相变释气和压力传播联合起来，并提出用无线电层析检验内部结构。"
+   ],
+   "tags": [
+    "C/1999 S4",
+    "彗核解体",
+    "碎石堆",
+    "超挥发性物质",
+    "彗星爆发"
+   ],
+   "dateSource": "按 Icarus 第 154 卷第 540–544 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。 NASA 的稿件记录为同年 6 月，按 Icarus 期刊版归档。",
+   "recordUrl": "https://doi.org/10.1006/icar.2001.6685",
+   "sources": [
+    "https://doi.org/10.1006/icar.2001.6685",
+    "https://ntrs.nasa.gov/citations/20010066761",
+    "https://api.crossref.org/works/10.1006%2Ficar.2001.6685",
+    "https://openalex.org/W2088675622"
+   ]
+  },
+  {
+   "title": "Characteristics and Frequency of Weak Stellar Impulses of the Oort Cloud",
+   "zhTitle": "弱恒星脉冲对奥尔特云的扰动特征与发生频率",
+   "authors": "John J. Matese, Jack J. Lissauer",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2001.6799",
+   "publicationType": "journal-article",
+   "date": "2002-05",
+   "abstract": "研究把近抛物彗星的六维轨道相空间划分为网格，在五百万年时间范围内分别施加银河潮汐、恒星脉冲及二者的共同扰动，计算进入行星区的彗星通量。",
+   "summary": "能量、近日点距离和轨道方向的分布随扰动方式改变。这些量可用于检验一批来访彗星是否受到特定近掠恒星影响。",
+   "innovation": [
+    "比较相同初始群体在三种扰动条件下的通量演化，分离持续潮汐和短时脉冲的贡献。"
+   ],
+   "tags": [
+    "奥尔特云",
+    "恒星近掠",
+    "银河潮汐",
+    "长周期彗星"
+   ],
+   "dateSource": "按 Icarus 第 157 卷第 228–240 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2001.6799",
+   "sources": [
+    "https://doi.org/10.1006/icar.2001.6799",
+    "https://www.sciencedirect.com/science/article/pii/S0019103501967995",
+    "https://api.crossref.org/works/10.1006%2Ficar.2001.6799",
+    "https://openalex.org/W2027663664"
+   ]
+  },
+  {
+   "title": "Dynamics of cometary fragments. The case of comet 46P/Wirtanen",
+   "zhTitle": "46P/维尔塔宁彗星近核冰质碎片的动力学",
+   "authors": "Emmanuel Desvoivres, Jürgen Klinger",
+   "journal": "Advances in Space Research",
+   "doi": "10.1016/s0273-1177(02)00007-8",
+   "publicationType": "journal-article",
+   "date": "2002-03",
+   "abstract": "作者将原为百武彗星建立的冰质碎片模型应用于维尔塔宁彗星，随机改变假想碎片的初始位置、速度大小和方向，追踪近核轨迹。",
+   "summary": "非引力作用差异可使昼侧和夜侧的模拟结果显著不对称。论文讨论的是假想碎片的轨道，未据此确认该彗星发生实际分裂。",
+   "innovation": [
+    "用蒙特卡洛方法区分抛射参数与受光条件对碎片去向的影响，并讨论自转抛射的可能性。"
+   ],
+   "tags": [
+    "46P/Wirtanen",
+    "彗核碎片",
+    "非引力作用",
+    "蒙特卡洛模拟"
+   ],
+   "dateSource": "按 Advances in Space Research 第 29 卷第 735–743 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1016/s0273-1177(02)00007-8",
+   "sources": [
+    "https://doi.org/10.1016/s0273-1177(02)00007-8",
+    "https://www.academia.edu/130183704/Dynamics_of_cometary_fragments_The_case_of_comet_46P_Wirtanen",
+    "https://api.crossref.org/works/10.1016%2Fs0273-1177%2802%2900007-8",
+    "https://openalex.org/W2036125267"
+   ]
+  },
+  {
+   "title": "Dielectric properties of comet analog refractory materials",
+   "zhTitle": "彗核难挥发组分模拟材料的介电性质",
+   "authors": "A Herique, J Gilchrist, W Kofman, J Klinger",
+   "journal": "Planetary and Space Science",
+   "doi": "10.1016/s0032-0633(02)00060-0",
+   "publicationType": "journal-article",
+   "date": "2002-08",
+   "abstract": "面向彗核无线电穿透探测，研究讨论难挥发模拟材料的复介电常数测量。无线电层析反演需要掌握候选地下材料如何改变信号的传播。",
+   "summary": "该工作属于罗塞塔任务前期的材料研究，文中使用当时拟探测的 46P 作为背景。实验结果不等同于对实际彗核内部的直接测量。",
+   "innovation": [
+    "从无线电层析反演所需参数出发，把难挥发材料的实验室介电性质与彗核探测方法联系起来。"
+   ],
+   "tags": [
+    "彗核内部结构",
+    "CONSERT",
+    "罗塞塔号",
+    "雷达层析",
+    "实验室模拟"
+   ],
+   "dateSource": "按 Planetary and Space Science 第 50 卷第 857–863 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1016/s0032-0633(02)00060-0",
+   "sources": [
+    "https://doi.org/10.1016/s0032-0633(02)00060-0",
+    "https://www.sciencedirect.com/science/article/pii/S0032063302000600",
+    "https://api.crossref.org/works/10.1016%2Fs0032-0633%2802%2900060-0",
+    "https://openalex.org/W2087774907"
+   ]
+  },
+  {
+   "title": "3- to 14-μm Spectroscopy of Comet C/1999 T1 (McNaught–Hartley)",
+   "zhTitle": "C/1999 T1（麦克诺特–哈特利）彗星的 3 至 14 微米光谱",
+   "authors": "David K. Lynch, Ray W. Russell, Michael L. Sitko",
+   "journal": "Icarus",
+   "doi": "10.1006/icar.2002.6882",
+   "publicationType": "journal-article",
+   "date": "2002-09",
+   "abstract": "研究使用 NASA 红外望远镜设施连续两夜观测彗星，发现高于连续谱约 20% 的硅酸盐发射。首夜约 10.3 和 11.2 微米处出现额外峰，次夜两峰均不再突出。",
+   "summary": "11.2 微米特征可能来自结晶橄榄石。10.3 微米峰的统计显著性只有约一至两个标准差，成分判读需谨慎。",
+   "innovation": [
+    "对比相邻两夜发射峰与宽硅酸盐带的变化，检验弱谱峰的稳定性。"
+   ],
+   "tags": [
+    "C/1999 T1",
+    "长周期彗星",
+    "红外光谱",
+    "硅酸盐",
+    "橄榄石"
+   ],
+   "dateSource": "按 Icarus 第 159 卷第 234–238 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1006/icar.2002.6882",
+   "sources": [
+    "https://doi.org/10.1006/icar.2002.6882",
+    "https://www.sciencedirect.com/science/article/pii/S001910350296882X",
+    "https://api.crossref.org/works/10.1006%2Ficar.2002.6882",
+    "https://openalex.org/W1987355204"
+   ]
+  },
+  {
+   "title": "Comet 19P/Borrelly at multiple apparitions: seasonal variations in gas production and dust morphology",
+   "zhTitle": "19P/博雷利彗星多次回归中的产气季节变化与尘埃形态",
+   "authors": "D. G. Schleicher, L. M. Woodney, R. L. Millis",
+   "journal": "Icarus",
+   "doi": "10.1016/s0019-1035(02)00072-6",
+   "publicationType": "journal-article",
+   "date": "2003-04",
+   "abstract": "团队比较博雷利彗星多次回归的窄带测光和 CCD 影像，给出深空一号交会前数日 OH、CN 的产生率及尘埃指标。在投影距离超过两万千米的尺度上，尘埃表面亮度下降快于反距离关系。",
+   "summary": "不同孔径可能给出不同的尘埃活动估计。解读探测器交会时的状态，需要参考该次回归的季节变化和往年资料。",
+   "innovation": [
+    "将航天器交会前的观测点放入多次回归的地面序列，比较气体和尘埃的时空变化。"
+   ],
+   "tags": [
+    "19P/Borrelly",
+    "木星族彗星",
+    "窄带测光",
+    "深空一号",
+    "尘埃形态"
+   ],
+   "dateSource": "按 Icarus 第 162 卷第 415–442 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。",
+   "recordUrl": "https://doi.org/10.1016/s0019-1035(02)00072-6",
+   "sources": [
+    "https://doi.org/10.1016/s0019-1035(02)00072-6",
+    "https://www.sciencedirect.com/science/article/pii/S0019103502000726",
+    "https://api.crossref.org/works/10.1016%2Fs0019-1035%2802%2900072-6",
+    "https://openalex.org/W2038339118"
+   ]
+  },
+  {
+   "title": "CCD imaging polarimetry of Comet 2P/Encke",
+   "zhTitle": "2P/恩克彗星的 CCD 成像偏振测量",
+   "authors": "Nikolai N. Kiselev, Klaus Jockers, Tanyu Bonev",
+   "journal": "Icarus",
+   "doi": "10.1016/j.icarus.2003.12.012",
+   "publicationType": "journal-article",
+   "date": "2004-04",
+   "abstract": "研究用保加利亚国家天文台两米望远镜在 1993 年末和 1994 年初观测恩克彗星。1994 年 1 月影像中，向阳尘埃扇呈现清晰的偏振结构，峰值约为 13%。",
+   "summary": "滤光片也会透过部分较弱的气体发射。解读彗发各区域偏振差异时，应同时考虑尘埃空间分布与气体贡献。",
+   "innovation": [
+    "由二维偏振影像定位向阳尘埃扇的局部峰值，补充整片彗发平均偏振无法呈现的结构。"
+   ],
+   "tags": [
+    "2P/Encke",
+    "恩克彗星",
+    "偏振",
+    "尘埃扇",
+    "彗发"
+   ],
+   "dateSource": "按 Icarus 第 168 卷第 385–391 页的 Crossref 印刷版年月归档。暂无独立证据确定首发日。 OpenAlex 另列 2004-02-05，该日是否为提前上线仍待核。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2003.12.012",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2003.12.012",
+    "https://www.sciencedirect.com/science/article/pii/S0019103503004299",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2003.12.012",
+    "https://openalex.org/W2069757796"
+   ]
+  },
+  {
+   "title": "Radar observations of Comet 2P/Encke during the 2003 apparition",
+   "zhTitle": "2003 年回归期间 2P/恩克彗星的雷达观测",
+   "authors": "J. K. Harmon, M. C. Nolan",
+   "journal": "Icarus 176(1), 175-183",
+   "doi": "10.1016/j.icarus.2005.01.012",
+   "publicationType": "journal-article",
+   "date": "2005-07",
+   "abstract": "阿雷西博雷达在 2003 年 11 月恩克彗星近地时探测到彗核。雷达截面约 1 平方千米，与 1980 年接近，多普勒带宽却接近此前的四倍。",
+   "summary": "观测方向相对于自转轴的变化能解释大部分带宽差异。结合红外尺寸估计，结果支持约 11 小时的主要自转周期。",
+   "innovation": [
+    "利用两次回归的雷达回波分离观测几何与彗核自转的影响。"
+   ],
+   "tags": [
+    "2P/Encke",
+    "周期彗星",
+    "阿雷西博雷达",
+    "自转"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2005.01.012",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2005.01.012",
+    "https://www.sciencedirect.com/science/article/pii/S001910350500031X",
+    "https://scixplorer.org/abs/2005Icar..176..175H/abstract",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2005.01.012"
+   ]
+  },
+  {
+   "title": "The origin and distribution of the Centaur population",
+   "zhTitle": "半人马天体群的来源和分布",
+   "authors": "Romina P. Di Sisto, Adrián Brunini",
+   "journal": "Icarus 190(1), 224-235",
+   "doi": "10.1016/j.icarus.2007.02.012",
+   "publicationType": "journal-article",
+   "date": "2007-09",
+   "abstract": "研究从 95 个已知散射盘天体和 905 个补偿观测偏差的模拟天体出发，追踪它们进入半人马区域后的轨道演化。按文中定义，进入该区的样本平均停留约 7200 万年，近日距越小，这一时间越短。",
+   "summary": "模型中约三成进入者进一步到达木星轨道内侧。该比例取决于起始样本和半人马区域的边界定义。",
+   "innovation": [
+    "把散射盘样本的观测选择效应纳入从外太阳系向内输送的统计。"
+   ],
+   "tags": [
+    "半人马天体",
+    "散射盘",
+    "轨道积分",
+    "小天体动力学"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2007.02.012",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2007.02.012",
+    "https://www.sciencedirect.com/science/article/pii/S0019103507000991",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2007.02.012"
+   ]
+  },
+  {
+   "title": "Embedded star clusters and the formation of the Oort cloud: III. Evolution of the inner cloud during the Galactic phase",
+   "zhTitle": "嵌入星团与奥尔特云的形成（三）——内云在银河环境中的演化",
+   "authors": "R. Brasser, M. J. Duncan, H. F. Levison",
+   "journal": "Icarus 196(1), 274-284",
+   "doi": "10.1016/j.icarus.2008.02.016",
+   "publicationType": "journal-article",
+   "date": "2008-07",
+   "abstract": "研究模拟太阳离开诞生星团后，掠过的恒星与银河潮汐如何改变内奥尔特云彗星的轨道。以内外云分界半长轴 2 万天文单位计，45 亿年后通常约有一成内云彗星移至外云并仍被太阳束缚。",
+   "summary": "若外云主要靠内云补给，初始内云需要储存大量物质。作者也讨论了太阳离开诞生星团后继续向外云散射彗星的可能。",
+   "innovation": [
+    "把星团阶段形成的内云作为长期演化的初态，直接估计内外储库间的转移效率。"
+   ],
+   "tags": [
+    "奥尔特云",
+    "恒星近掠",
+    "银河潮汐",
+    "彗星储库"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2008.02.016",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2008.02.016",
+    "https://www.sciencedirect.com/science/article/abs/pii/S001910350800105X",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2008.02.016"
+   ]
+  },
+  {
+   "title": "The size and thermal properties of the nucleus of Comet 22P/Kopff",
+   "zhTitle": "22P/科普夫彗星的彗核大小及热性质",
+   "authors": "O. Groussin, P. Lamy, I. Toth, M. Kelley, Y. Fernandez, M. A'Hearn, H. Campins, J. Licandro, C. Lisse, S. Lowry, K. Meech, C. Snodgrass",
+   "journal": "Icarus 199(2), 568-570",
+   "doi": "10.1016/j.icarus.2008.07.015",
+   "publicationType": "journal-article",
+   "date": "2009-02",
+   "abstract": "研究利用斯皮策空间望远镜在日距 4.87 天文单位处取得的双波段红外观测，估计 22P 的彗核尺度为 1.89±0.16 千米，热惯量上限约为 30 J m⁻² K⁻¹ s⁻¹ᐟ²。",
+   "summary": "尺寸与先前独立估计相符。热惯量上限限制了日照引起的热量向近表层传导的效率。",
+   "innovation": [
+    "借助较大日距下的双波段热辐射同步约束彗核尺寸与热物性。"
+   ],
+   "tags": [
+    "22P/Kopff",
+    "周期彗星",
+    "斯皮策空间望远镜",
+    "热惯量"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2008.07.015",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2008.07.015",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0019103508002856",
+    "https://scixplorer.org/abs/2009Icar..199..568G/abstract",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2008.07.015"
+   ]
+  },
+  {
+   "title": "Crystallization of ice in Comet 17P/Holmes: Probably not responsible for the explosive 2007 megaburst",
+   "zhTitle": "17P/霍姆斯彗星的冰结晶可能不足以解释 2007 年特大爆发",
+   "authors": "Konrad J. Kossacki, Slawomira Szutowicz",
+   "journal": "Icarus 207(1), 320-340",
+   "doi": "10.1016/j.icarus.2009.10.014",
+   "publicationType": "journal-article",
+   "date": "2010-05",
+   "abstract": "研究计算尘埃覆盖层剥离和彗核朝向改变对水冰结晶前沿的影响。模型中，朝向变化约 50° 可加快北半球的结晶，南半球要出现相近的显著变化则需要更大角度。",
+   "summary": "实际爆发喷尘最强的区域位于南半球。作者据此质疑单靠水冰结晶就能触发并维持此次大爆发。",
+   "innovation": [
+    "分别检验南北半球对朝向变化的响应，用喷尘位置约束结晶触发机制。"
+   ],
+   "tags": [
+    "17P/Holmes",
+    "彗星爆发",
+    "非晶冰",
+    "热模型"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2009.10.014",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2009.10.014",
+    "https://igf.fuw.edu.pl/en/publications/545/",
+    "https://www.sciencedirect.com/science/article/pii/S0019103509004308",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2009.10.014"
+   ]
+  },
+  {
+   "title": "Radar observations of 8P/Tuttle: A contact-binary comet",
+   "zhTitle": "8P/塔特尔彗星的雷达观测揭示接触双体形态",
+   "authors": "John K. Harmon, Michael C. Nolan, Jon D. Giorgini, Ellen S. Howell",
+   "journal": "Icarus 207(1), 499-502",
+   "doi": "10.1016/j.icarus.2009.12.026",
+   "publicationType": "journal-article",
+   "date": "2010-05",
+   "abstract": "阿雷西博雷达影像显示 8P 的彗核长约 10 千米，具有显著双叶结构。研究还分辨出由厘米以上、运动缓慢的颗粒产生的独立回波。",
+   "summary": "彗核形态符合接触双体模型，粗颗粒回波也为理解小熊座流星体群的物质来源提供依据。",
+   "innovation": [
+    "在同一组雷达观测中区分固体彗核形状与大颗粒彗发的散射贡献。"
+   ],
+   "tags": [
+    "8P/Tuttle",
+    "哈雷型彗星",
+    "接触双体",
+    "小熊座流星雨",
+    "雷达"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2009.12.026",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2009.12.026",
+    "https://www.sciencedirect.com/science/article/abs/pii/S001910350900517X",
+    "https://scixplorer.org/abs/2010Icar..207..499H/abstract",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2009.12.026"
+   ]
+  },
+  {
+   "title": "Main Belt Comet P/2008 R1 Garradd: Duration of activity",
+   "zhTitle": "主带彗星 P/2008 R1（Garradd）的活动可维持多久",
+   "authors": "Konrad J. Kossacki, Slawomira Szutowicz",
+   "journal": "Icarus 217(1), 66-76",
+   "doi": "10.1016/j.icarus.2011.10.005",
+   "publicationType": "journal-article",
+   "date": "2012-01",
+   "abstract": "研究按 P/2008 R1 的尺度和轨道参数建立彗核模型，对比不同成分与自转轴朝向下的水释放。自转轴位于轨道平面时，前两圈的季节峰值可达每秒约 10²⁶ 个水分子，约 50 圈后下降两个数量级。",
+   "summary": "活动衰减快慢取决于彗核组成和照明条件。论文中的强度和寿命来自模拟，仍需多次回归观测检验。",
+   "innovation": [
+    "逐圈追踪季节峰值，揭示短期活跃与长期挥发物耗损的联系。"
+   ],
+   "tags": [
+    "P/2008 R1",
+    "主带彗星",
+    "水冰升华",
+    "季节效应"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2011.10.005",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2011.10.005",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0019103511003988",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2011.10.005"
+   ]
+  },
+  {
+   "title": "Gaia and the new comets from the Oort cloud",
+   "zhTitle": "盖亚任务与来自奥尔特云的动力学新彗星",
+   "authors": "H. Rickman, M. Fouchard, Ch. Froeschlé, G.B. Valsecchi",
+   "journal": "Planetary and Space Science 73(1), 124-129",
+   "doi": "10.1016/j.pss.2012.02.015",
+   "publicationType": "journal-article",
+   "date": "2012-12",
+   "abstract": "研究追踪把奥尔特云彗星送入可观测轨道的恒星近掠，并根据恒星亮度比较依巴谷与盖亚任务识别这些扰动源的能力。",
+   "summary": "模型预期，盖亚资料可以明显提高追溯扰动恒星的成功率。这是任务开展前的预测，未给出后来实际确认的恒星名单。",
+   "innovation": [
+    "将彗星注入模拟同天体测量巡天的可见星等限制相结合。"
+   ],
+   "tags": [
+    "奥尔特云",
+    "动力学新彗星",
+    "Gaia",
+    "恒星近掠"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.pss.2012.02.015",
+   "sources": [
+    "https://doi.org/10.1016/j.pss.2012.02.015",
+    "https://www.imcce.fr/content/medias/publications/publications-recherche/theses-habilitations/docs/Fouchard_HDR.pdf#page=172",
+    "https://api.crossref.org/works/10.1016%2Fj.pss.2012.02.015"
+   ]
+  },
+  {
+   "title": "Planetary perturbations for Oort Cloud comets. I. Distributions and dynamics",
+   "zhTitle": "行星对奥尔特云彗星的摄动（一）——分布与动力学",
+   "authors": "M. Fouchard, H. Rickman, Ch. Froeschlé, G.B. Valsecchi",
+   "journal": "Icarus 222(1), 20-31",
+   "doi": "10.1016/j.icarus.2012.10.027",
+   "publicationType": "journal-article",
+   "date": "2013-01",
+   "abstract": "研究统计行星引力如何改变初始轨道接近抛物线的长周期彗星，并计算彗星离开原轨道能量集中区的概率。结果显示逃离该区域的几率不会在单一阈值处突然跳变。",
+   "summary": "用固定近日距边界区分留存和损失会遗漏一部分轨道演化路径。文中还讨论了长期行星摄动对哈雷型彗星和半人马来源的意义。",
+   "innovation": [
+    "以连续的摄动概率描述彗星通过行星区后的去向，便于连接观测到的轨道分布与远端储库。"
+   ],
+   "tags": [
+    "奥尔特云",
+    "长周期彗星",
+    "轨道能量",
+    "行星摄动"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2012.10.027",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2012.10.027",
+    "https://www.sciencedirect.com/science/article/pii/S0019103512004368",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2012.10.027"
+   ]
+  },
+  {
+   "title": "Dust in Comet 103P/Hartley 2 coma during EPOXI mission",
+   "zhTitle": "EPOXI 飞掠期间 103P/哈特利 2 号彗星彗发中的尘埃",
+   "authors": "E. Hadamcik, A.K. Sen, A.C. Levasseur-Regourd, R. Gupta, J. Lasue, R. Botet",
+   "journal": "Icarus 222(2), 774-785",
+   "doi": "10.1016/j.icarus.2012.06.045",
+   "publicationType": "journal-article",
+   "date": "2013-02",
+   "abstract": "研究用地面成像偏振观测追踪飞掠前后的彗发结构。尾向延伸显著，向阳喷流的长度随彗核相位变化，连续谱窄带下测得的孔径偏振度随离开光心的距离增加而下降。",
+   "summary": "强度图和偏振图反映了彗发中不同区域的差异，单一孔径的平均偏振值会受到观测尺度影响。",
+   "innovation": [
+    "将飞掠时段的偏振分布与喷流随相位的变化对照，区分彗发内部尘埃环境。"
+   ],
+   "tags": [
+    "103P/Hartley 2",
+    "成像偏振",
+    "EPOXI",
+    "彗尘"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2012.06.045",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2012.06.045",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0019103512002746",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2012.06.045"
+   ]
+  },
+  {
+   "title": "The nucleus of Comet 9P/Tempel 1: Shape and geology from two flybys",
+   "zhTitle": "两次飞掠揭示 9P/坦普尔 1 号彗星的形状与地质特征",
+   "authors": "P. Thomas, M. A’Hearn, M.J.S. Belton, D. Brownlee, B. Carcich, B. Hermalyn, K. Klaasen, S. Sackett, P.H. Schultz, J. Veverka, S. Bhaskaran, D. Bodewits, S. Chesley, B. Clark, T. Farnham, O. Groussin, A. Harris, J. Kissel, J.-Y. Li, K. Meech, J. Melosh, A. Quick, J. Richardson, J. Sunshine, D. Wellnitz",
+   "journal": "Icarus 222(2), 453-466",
+   "doi": "10.1016/j.icarus.2012.02.037",
+   "publicationType": "journal-article",
+   "date": "2013-02",
+   "abstract": "研究合并两次飞掠影像，覆盖约七成彗核表面，得到平均半径约 2.83±0.10 千米。地表可分为带圆形凹坑的粗糙区和地形起伏不同的平滑区。",
+   "summary": "三个局部重力低区可见较光滑的地表。作者讨论了流动沉积和层状物质受侵蚀等不同成因。",
+   "innovation": [
+    "用互补视角的飞掠资料，把凹坑形态谱和重力低区内的表面沉积分布联系起来。"
+   ],
+   "tags": [
+    "9P/Tempel 1",
+    "深度撞击号",
+    "星尘号",
+    "彗核地貌"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2012.02.037",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2012.02.037",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0019103512000851",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2012.02.037"
+   ]
+  },
+  {
+   "title": "Shape, density, and geology of the nucleus of Comet 103P/Hartley 2",
+   "zhTitle": "103P/哈特利 2 号彗星的形状、密度与地质特征",
+   "authors": "P.C. Thomas, Michael F. A’Hearn, Joseph Veverka, Michael J.S. Belton, Jochen Kissel, Kenneth P. Klaasen, Lucy A. McFadden, H. Jay Melosh, Peter H. Schultz, Sébastien Besse, Brian T. Carcich, Tony L. Farnham, Olivier Groussin, Brendan Hermalyn, Jian-Yang Li, Don J. Lindler, Carey M. Lisse, Karen Meech, James E. Richardson",
+   "journal": "Icarus 222(2), 550-558",
+   "doi": "10.1016/j.icarus.2012.05.034",
+   "publicationType": "journal-article",
+   "date": "2013-02",
+   "abstract": "EPOXI 影像显示彗核长约 2.33 千米，有两个叶瓣及表面平滑的腰部。在部分表面接近等势面的假设下，研究推得平均密度约为每立方米 200 至 400 千克。",
+   "summary": "这一密度对应每圈可能超过百分之一的质量损失。估计依赖形状和等势面假设，不能视作直接称量结果。",
+   "innovation": [
+    "从腰部及叶瓣地形反推密度，并讨论复杂自转下挥发与物质再沉积对外形的影响。"
+   ],
+   "tags": [
+    "103P/Hartley 2",
+    "EPOXI",
+    "双叶彗核",
+    "体密度"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2012.05.034",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2012.05.034",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0019103512002163",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2012.05.034"
+   ]
+  },
+  {
+   "title": "Activity of Comet C/2006 W3 Christensen",
+   "zhTitle": "长周期彗星 C/2006 W3（Christensen）的挥发活动",
+   "authors": "Konrad J. Kossacki, Slawomira Szutowicz",
+   "journal": "Icarus 250, 595-601",
+   "doi": "10.1016/j.icarus.2014.12.019",
+   "publicationType": "journal-article",
+   "date": "2015-04",
+   "abstract": "研究拟合从近日点前 3.7 天文单位至近日点后 5 天文单位之间的气体观测，比较水与一氧化碳通量。靠近近日点的 3.13–3.7 天文单位区间，活动主要由一氧化碳释放驱动。",
+   "summary": "部分模型只需不足 10 平方千米的活跃面积即可解释观测。水的来源还可能包括离开彗核的含冰颗粒。",
+   "innovation": [
+    "同时用两种挥发物的变化限制活动面积和彗发内颗粒的贡献。"
+   ],
+   "tags": [
+    "C/2006 W3",
+    "长周期彗星",
+    "一氧化碳",
+    "水冰",
+    "热物理模型"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2014.12.019",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2014.12.019",
+    "https://www.sciencedirect.com/science/article/pii/S001910351400699X",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2014.12.019"
+   ]
+  },
+  {
+   "title": "Meter-scale thermal contraction crack polygons on the nucleus of comet 67P/Churyumov-Gerasimenko",
+   "zhTitle": "67P/丘留莫夫–格拉西缅科彗核上的米级多边形热收缩裂隙",
+   "authors": "A.-T. Auger, O. Groussin, L. Jorda, M.R. El-Maarry, S. Bouley, A. Séjourné, R. Gaskell, C. Capanna, B. Davidsson, S. Marchi, S. Höfner, P.L. Lamy, H. Sierks, C. Barbieri, R. Rodrigo, D. Koschny, H. Rickman, H.U. Keller, J. Agarwal, M.F. A’Hearn, M.A. Barucci, J.-L. Bertaux, I. Bertini, G. Cremonese, V. Da Deppo, S. Debei, M. De Cecco, S. Fornasier, M. Fulle, P.J. Gutiérrez, C. Güttler, S. Hviid, W.-H. Ip, J. Knollenberg, J.-R. Kramm, E. Kührt, M. Küppers, L.M. Lara, M. Lazzarin, J.J. Lopez Moreno, F. Marzari, M. Massironi, H. Michalik, G. Naletto, N. Oklay, A. Pommerol, L. Sabau, N. Thomas, C. Tubiana, J.-B. Vincent, K.-P. Wenzel",
+   "journal": "Icarus 301, 173-188",
+   "doi": "10.1016/j.icarus.2017.09.037",
+   "publicationType": "journal-article",
+   "date": "2018-02",
+   "abstract": "研究在彗核上识别出 6300 多个多边形结构，平均尺度约 3 米。形态类似地球和火星上由热收缩形成的裂隙网络。",
+   "summary": "若该解释成立，表面下几厘米处可能有固结的烧结水冰层。裂隙可能只经历了数次回归，年龄仍依赖模型。",
+   "innovation": [
+    "将多边形的几何统计用于检验浅表层固结程度及热循环造成的开裂。"
+   ],
+   "tags": [
+    "67P/Churyumov–Gerasimenko",
+    "罗塞塔号",
+    "热收缩",
+    "表层水冰"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2017.09.037",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2017.09.037",
+    "https://www.sciencedirect.com/science/article/pii/S0019103516300410",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2017.09.037"
+   ]
+  },
+  {
+   "title": "Fine-scale structure in cometary dust tails I: Analysis of striae in Comet C/2006 P1 (McNaught) through temporal mapping",
+   "zhTitle": "彗尘尾的精细结构（一）——用时间映射分析 C/2006 P1 的条纹",
+   "authors": "Oliver Price, Geraint H. Jones, Jeff Morrill, Mathew Owens, Karl Battams, Huw Morgan, Miloslav Drückmuller, Sebastian Deiries",
+   "journal": "Icarus 319, 540-557",
+   "doi": "10.1016/j.icarus.2018.09.013",
+   "publicationType": "journal-article",
+   "date": "2019-02",
+   "abstract": "研究将 SOHO 与两艘 STEREO 探测器的尘尾图像映射到辐射压与引力之比和尘粒释放时刻构成的平面，连续追踪约两周的条纹演变。",
+   "summary": "作者把 2007 年 1 月 13 至 14 日的形态变化与尘尾穿过日球电流片时的洛伦兹力变化联系起来。颗粒破碎和遮蔽也可能参与条纹形成。",
+   "innovation": [
+    "以物理参数统一不同视角和尺度的尘尾观测，减少投影变化对跨时段比较的影响。"
+   ],
+   "tags": [
+    "C/2006 P1",
+    "彗尘尾",
+    "SOHO",
+    "STEREO",
+    "日球电流片"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2018.09.013",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2018.09.013",
+    "https://www.sciencedirect.com/science/article/pii/S0019103518301192",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2018.09.013"
+   ]
+  },
+  {
+   "title": "Observational results for five short-period and five long-period comets",
+   "zhTitle": "五颗短周期彗星和五颗长周期彗星的尘埃活动观测",
+   "authors": "R.S. Garcia, R. Gil-Hutton, E. García-Migani",
+   "journal": "Planetary and Space Science 180, 104779",
+   "doi": "10.1016/j.pss.2019.104779",
+   "publicationType": "journal-article",
+   "date": "2020-01",
+   "abstract": "研究比较十颗不同日距彗星的彗发形态与测光特征。在投影半径一万千米的参考孔径内，Afρ 从贫尘到强活动呈明显差异，尘埃质量损失率的估计也支持这一趋势。",
+   "summary": "样本中既有扭曲的大尺度结构，也有偏离反太阳方向的窄喷流。各对象的活动差异需要结合日距和几何条件解释。",
+   "innovation": [
+    "采用统一投影孔径，将尘埃指标、质量损失和形态分析用于两类周期的样本比较。"
+   ],
+   "tags": [
+    "长周期彗星",
+    "短周期彗星",
+    "22P/Kopff",
+    "29P",
+    "Afρ",
+    "尘埃产率"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.pss.2019.104779",
+   "sources": [
+    "https://doi.org/10.1016/j.pss.2019.104779",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0032063319302892",
+    "https://api.crossref.org/works/10.1016%2Fj.pss.2019.104779"
+   ]
+  },
+  {
+   "title": "The case for a Themis asteroid family spacecraft mission",
+   "zhTitle": "探测特弥斯小行星族的科学目标与任务方案",
+   "authors": "M.E. Landis, J.C. Castillo-Rogez, P.O. Hayne, H. Hsieh, K.H.G. Hughson, D. Kubitschek, K.E. Miller, T.H. Prettyman, A.S. Rivkin, B.E. Schmidt, J.E.C. Scully, N. Yamashita, M.N. Villarreal, M. Alexander, A. Armstrong, C. Bader, C. Brown, J.T. Engbrecht, V. Knoer, J.C. Lerner, B. Malsch, J. Markcity, A. Marx, J.V. Maydan, A.N. Montalvo, J.R. O'Donnell, M. Owczarski, B.B. Pearson, A. Pfefer, R. Pitts, M. Rico, L.D. Rojas Rodriguez, M.S. Rosenshein, A. Smith",
+   "journal": "Planetary and Space Science 212, 105413",
+   "doi": "10.1016/j.pss.2021.105413",
+   "publicationType": "journal-article",
+   "date": "2022-03",
+   "abstract": "文章讨论探测特弥斯族如何帮助认识富冰母体的内部演化和主带彗星的活动来源，并比较三种以发现计划成本上限为约束的任务构型。",
+   "summary": "作者认为在相关预算假设下具备探测特弥斯及主带彗星的可行性。文章提供的是任务论证，尚无该设想的在轨测量。",
+   "innovation": [
+    "将同族较大天体与活跃小天体的比较纳入同一任务，评估对近表面冰和升华活动的约束。"
+   ],
+   "tags": [
+    "特弥斯小行星族",
+    "主带彗星",
+    "活跃小行星",
+    "水冰",
+    "探测任务"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.pss.2021.105413",
+   "sources": [
+    "https://doi.org/10.1016/j.pss.2021.105413",
+    "https://www.sciencedirect.com/science/article/abs/pii/S003206332100252X",
+    "https://api.crossref.org/works/10.1016%2Fj.pss.2021.105413"
+   ]
+  },
+  {
+   "title": "Dynamical Characteristics of Active Asteroid 311P/PANSTARRS",
+   "zhTitle": "活跃小行星 311P/PANSTARRS 的动力学特征",
+   "authors": "Xin Ying-qi, Shi Jian-chun, Ma Yue-hua, Chen Yuan-yuan",
+   "journal": "Chinese Astronomy and Astrophysics 48(3), 555-579",
+   "doi": "10.1016/j.chinastron.2024.09.010",
+   "publicationType": "journal-article",
+   "date": "2024",
+   "abstract": "研究对不同表层成分假设下的轨道克隆进行积分，考察热辐射反冲导致的半长轴漂移，并比较纯引力与加入非引力效应后的长期演化。",
+   "summary": "计算支持约千万年尺度的稳定性。若表面覆盖风化层，热反冲可能促使其较快离开当前共振区，随后有机会进入穿越火星轨道的演化路径。",
+   "innovation": [
+    "将表层物性的不确定性传递到天问二号目标的长期轨道预测中。"
+   ],
+   "tags": [
+    "311P/PANSTARRS",
+    "活跃小行星",
+    "主带彗星",
+    "雅科夫斯基效应",
+    "天问二号"
+   ],
+   "dateSource": "英文期刊合期为 2024 年 7–10 月，Crossref 按起始月登记，合期内未确定具体月份，按年展示。",
+   "recordUrl": "https://doi.org/10.1016/j.chinastron.2024.09.010",
+   "sources": [
+    "https://doi.org/10.1016/j.chinastron.2024.09.010",
+    "https://www.sciencedirect.com/science/article/pii/S0275106224000717",
+    "https://api.crossref.org/works/10.1016%2Fj.chinastron.2024.09.010"
+   ]
+  },
+  {
+   "title": "On the possible activation of quasi-Hilda comets by Jovian tides",
+   "zhTitle": "木星潮汐能否激活准希尔达彗星",
+   "authors": "J.A. Correa-Otto, E. García-Migani, R. Gil-Hutton",
+   "journal": "Icarus 442, 116767",
+   "doi": "10.1016/j.icarus.2025.116767",
+   "publicationType": "journal-article",
+   "date": "2025-12",
+   "abstract": "作者对 22 颗准希尔达彗星的近期轨道进行反向积分，评估木星近遇是否足以使彗核破裂、暴露内部冰并产生新活动。",
+   "summary": "近遇提供了可能的触发条件。轨道的混沌性会放大初始误差，单凭历史接近事件仍难确定具体彗星的活动成因。",
+   "innovation": [
+    "把最接近木星的距离同洛希极限对照，为检验潮汐激活假说提供动力学判据。"
+   ],
+   "tags": [
+    "准希尔达彗星",
+    "木星近遇",
+    "潮汐应力",
+    "彗核活动"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2025.116767",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2025.116767",
+    "https://www.sciencedirect.com/science/article/abs/pii/S001910352500315X",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2025.116767"
+   ]
+  },
+  {
+   "title": "New constraints on the chemical composition and outgassing of 67P/Churyumov-Gerasimenko",
+   "zhTitle": "67P/丘留莫夫–格拉西缅科彗星成分与放气过程的新约束",
+   "authors": "C. Herny, O. Mousis, R. Marschall, N. Thomas, M. Rubin, O. Pinzón-Rodríguez, I.P. Wright",
+   "journal": "Planetary and Space Science 200, 105194",
+   "doi": "10.1016/j.pss.2021.105194",
+   "publicationType": "journal-article",
+   "date": "2021-06",
+   "abstract": "研究用热物理模型重建彗核释放气体的过程，并同罗塞塔号 ROSINA/DFMS 测量的水、二氧化碳和一氧化碳密度比较。光照变化可解释大部分时空差异。",
+   "summary": "近似均一的彗核仍可产生明显不均匀的彗发。模型在南半球高估了挥发物绝对释放量，局地组成差异仍需检验。",
+   "innovation": [
+    "联合模拟内部层化、轨道与自转轴引起的照明变化，分离日照和彗核成分对气体密度的影响。"
+   ],
+   "tags": [
+    "67P/Churyumov–Gerasimenko",
+    "ROSINA",
+    "彗核热物理",
+    "水",
+    "二氧化碳",
+    "一氧化碳"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.pss.2021.105194",
+   "sources": [
+    "https://doi.org/10.1016/j.pss.2021.105194",
+    "https://www.sciencedirect.com/science/article/pii/S0032063321000337",
+    "https://openalex.org/W2917202646",
+    "https://api.crossref.org/works/10.1016%2Fj.pss.2021.105194"
+   ]
+  },
+  {
+   "title": "Hypervolatile retention within small Kuiper Belt Objects",
+   "zhTitle": "小型柯伊伯带天体能否长期保存高挥发性物质",
+   "authors": "Julia W. Miller, Orkan M. Umurhan, Christian Huber, Aurélie Guilbert-Lepoutre, Samuel P.D. Birch",
+   "journal": "Icarus 460, 117290",
+   "doi": "10.1016/j.icarus.2026.117290",
+   "publicationType": "journal-article",
+   "date": "2026-12",
+   "abstract": "研究用多孔小天体热演化模型考察组成、内部结构和吸积时间如何控制一氧化碳保存。多数模拟天体很早便损失了大量一氧化碳，部分形成较晚的模型天体可将相当数量保留至今。",
+   "summary": "这为解释动力学新彗星的一氧化碳活动提供了一种可能。次生生成以及被其他冰相捕获也可贡献观测到的气体。",
+   "innovation": [
+    "把早期吸积时刻与现代彗星的高挥发物放气联系起来，给出原始一氧化碳能够存留的模型条件。"
+   ],
+   "tags": [
+    "柯伊伯带",
+    "奥尔特云",
+    "动力学新彗星",
+    "一氧化碳",
+    "热演化"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2026.117290",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2026.117290",
+    "https://www.sciencedirect.com/science/article/pii/S0019103526003568",
+    "https://openalex.org/W7202074511",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2026.117290"
+   ]
+  },
+  {
+   "title": "Dynamics of material ejected from the Hatmehit depression and landslides on comet 67P/Churyumov–Gerasimenko",
+   "zhTitle": "67P 彗星哈特梅希特凹地抛射物的运动与滑坡",
+   "authors": "Leszek Czechowski, Konrad J. Kossacki",
+   "journal": "Planetary and Space Science 209, 105358",
+   "doi": "10.1016/j.pss.2021.105358",
+   "publicationType": "journal-article",
+   "date": "2021-12",
+   "abstract": "研究计算哈特梅希特凹地不同初速度抛射物的轨迹。速度约每秒 0.3 米时大多落回近处，约每秒 0.6 米时形成有限的沉积带，增至约每秒 0.7 米时部分颗粒可到达伊姆霍特普区。",
+   "summary": "复杂引力场使相近的抛射速度对应不同的落区。跨区域物质搬运为解释地貌提供线索，仍需结合滑坡与喷发证据。",
+   "innovation": [
+    "用分速度的落区预测检验彗核不同区域之间的物质联系。"
+   ],
+   "tags": [
+    "67P/Churyumov–Gerasimenko",
+    "Hatmehit",
+    "彗核引力场",
+    "抛射物",
+    "再沉积"
+   ],
+   "dateSource": "Crossref 的 published-print 给出期刊卷期月份。仅按该月登记，未独立核实首次上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.pss.2021.105358",
+   "sources": [
+    "https://doi.org/10.1016/j.pss.2021.105358",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0032063321001975",
+    "https://api.crossref.org/works/10.1016%2Fj.pss.2021.105358"
+   ]
+  },
+  {
+   "title": "Dust Impact Sensor and Counter (DISC) for Comet Exploration: Laser Simulations of Hypervelocity Impacts",
+   "zhTitle": "用激光模拟超高速碰撞，标定探彗任务的 DISC 仪器",
+   "authors": "F. Di Paolo, V. Della Corte, I. Bertini, L. Inno, A. Longobardo, A. M. Piccirillo, A. Rotundi",
+   "journal": "LPSC 2021 · 52nd Lunar and Planetary Science Conference #1238",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2021-03",
+   "abstract": "研究计算用 1064 纳米激光脉冲模拟高速尘粒撞击时的能量与脉宽组合，并考察不同粒子密度对应的可用范围。",
+   "summary": "激光模拟可扩展地面标定可覆盖的条件，仍需实际颗粒撞击和数值模拟对照。",
+   "innovation": [
+    "把颗粒撞击条件映射到可调的激光参数，为组合三种互补标定手段提供依据。"
+   ],
+   "tags": [
+    "彗星拦截者",
+    "DISC",
+    "激光模拟",
+    "超高速撞击",
+    "仪器标定"
+   ],
+   "dateSource": "LPSC 会议于 2021 年 3 月 15 至 19 日召开，未核到单篇摘要的独立公开日。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/lpsc2021/pdf/1238.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/1238.pdf",
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/lpsc2021_program.htm",
+    "https://www.hou.usra.edu/meetings/lpsc2021/"
+   ]
+  },
+  {
+   "title": "Properties of Large Fragments from Comet 2P/Encke: Spectroscopic Analysis",
+   "zhTitle": "通过火流星光谱研究恩克彗星相关的大碎片",
+   "authors": "I. Salas, J. M. Madiedo",
+   "journal": "LPSC 2021 · 52nd Lunar and Planetary Science Conference #1286",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2021-03",
+   "abstract": "研究分析 2020 年 11 月 21 日在西班牙记录的一颗约负 11 等火流星。发光终止高度约 52.6 千米，光谱中可见镁、钠和铁的发射。",
+   "summary": "其轨道属于南金牛座流星体群，提供了研究恩克彗星相关大颗粒的间接证据。个体与母彗星的关联依赖流星群来源判断。",
+   "innovation": [
+    "在同一深穿透火流星上对照大气轨迹和发射光谱，连接碎片动力学与成分。"
+   ],
+   "tags": [
+    "2P/Encke",
+    "南金牛座流星群",
+    "火流星",
+    "光谱"
+   ],
+   "dateSource": "LPSC 会议于 2021 年 3 月 15 至 19 日召开，未核到单篇摘要的独立公开日。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/lpsc2021/pdf/1286.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/1286.pdf",
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/lpsc2021_program.htm",
+    "https://www.hou.usra.edu/meetings/lpsc2021/"
+   ]
+  },
+  {
+   "title": "Spectroscopy and Photometry of Interstellar Comet 2I/Borisov on 2-m HTC Telescope",
+   "zhTitle": "用两米级望远镜对星际彗星 2I/鲍里索夫开展光谱与测光观测",
+   "authors": "I. Luk’yanyk, M. Safonova, O. Ivanova, R. Mohan, F. Sutaria, B. G. Nair",
+   "journal": "LPSC 2021 · 52nd Lunar and Planetary Science Conference #1565",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2021-03",
+   "abstract": "研究从光谱拟合尘埃红化，用 Haser 模型限制气体产率，并对彗发影像实施方位角归一化和旋转梯度处理以提取弱结构。",
+   "summary": "报告指出部分化学特征与太阳系彗星相似。作者另提出用彗尾后方恒星的吸收谱检验尾部物质。",
+   "innovation": [
+    "联合发射光谱、测光和弱结构增强，从多个角度比较星际彗星与太阳系彗星。"
+   ],
+   "tags": [
+    "2I/Borisov",
+    "星际彗星",
+    "光谱",
+    "测光",
+    "彗发"
+   ],
+   "dateSource": "LPSC 会议于 2021 年 3 月 15 至 19 日召开，未核到单篇摘要的独立公开日。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/lpsc2021/pdf/1565.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/1565.pdf",
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/lpsc2021_program.htm",
+    "https://www.hou.usra.edu/meetings/lpsc2021/"
+   ]
+  },
+  {
+   "title": "Reexamination of the Large Smooth Patch on Comet 9P/Tempel 1 as Observed by the Deep Impact and Stardust Missions",
+   "zhTitle": "重访 9P/坦普尔 1 号彗核上的大型平滑区",
+   "authors": "J. L. Rizos, T. L. Farnham, J. M. Sunshine, J. Kloos",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2055",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "研究在彗核模型的不同位置设置起点，计算假定冰质物质的流动路径，并用两次飞掠影像检验。部分起点可以连接大型平滑区、赤道附近的另一平滑区及北侧地貌。",
+   "summary": "地形为这些区域可能有共同来源提供约束，但假设的流动如何触发仍有多种解释。",
+   "innovation": [
+    "通过对照沉积范围与多个地貌单元检验流动来源，避免仅据单片平滑表面推断成因。"
+   ],
+   "tags": [
+    "9P/Tempel 1",
+    "深度撞击号",
+    "星尘号",
+    "彗核地貌"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2055.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2055.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Early Evolution and Historical Evidence of KS Comets",
+   "zhTitle": "克鲁兹族掠日彗星的早期演化与历史记录",
+   "authors": "M. J. Martínez, F. J. Marco",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2082",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "作者从接触双体母彗星级联分裂的假说出发，尝试把公元 363 年的多颗白昼彗星记录与后续候选掠日彗星联系起来。",
+   "summary": "古代记载的时间、可见性及天体身份存在不确定性，候选关联仍需动力学检验。",
+   "innovation": [
+    "把东西方新增史料与多碎片近同期回归的模型预期放在一起核对。"
+   ],
+   "tags": [
+    "克鲁兹族",
+    "掠日彗星",
+    "彗核分裂",
+    "历史天文学"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2082.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2082.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Investigating Sub-Resolution Surface Properties of Comet 67P/Churyumov-Gerasimenko from Optical Photometry and Hapke Modeling",
+   "zhTitle": "利用光学测光与 Hapke 模型研究 67P 表面分辨率以下的性质",
+   "authors": "S. A. Moruzzi, A. G. Hayes, J. M. Soderblom, P. Corlies, S. P. D. Birch, N. W. Kutsop, P. Helfenstein",
+   "journal": "LPSC 2021 · 52nd Lunar and Planetary Science Conference #2125",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2021-03",
+   "abstract": "研究按地貌类型比较相角曲线，并用 Hapke 模型拟合散射特性。平滑地形在低相角下较亮，固结地形的单次散射反照率较低。",
+   "summary": "固结地区缺乏足够小相角的观测，反向增强参数难以可靠约束。不同地貌的拟合结果需结合相角覆盖理解。",
+   "innovation": [
+    "按地貌分别选择可约束的参数，用多角度测光探索直接成像难以分辨的表面结构差异。"
+   ],
+   "tags": [
+    "67P/Churyumov–Gerasimenko",
+    "OSIRIS",
+    "Hapke模型",
+    "反照率"
+   ],
+   "dateSource": "LPSC 会议于 2021 年 3 月 15 至 19 日召开，未核到单篇摘要的独立公开日。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/lpsc2021/pdf/2125.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/2125.pdf",
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/lpsc2021_program.htm",
+    "https://www.hou.usra.edu/meetings/lpsc2021/"
+   ]
+  },
+  {
+   "title": "Geomorphologic Evolution of the Imhotep Region of Comet 67P Churyumov-Gerasimenko",
+   "zhTitle": "67P 彗星伊姆霍特普区的地貌演变",
+   "authors": "M. N. Barrington, S. Birch, A. Jindal, P. Corlies, A. Hayes, J.-B. Vincent",
+   "journal": "LPSC 2021 · 52nd Lunar and Planetary Science Conference #2197",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2021-03",
+   "abstract": "团队从罗塞塔号 OSIRIS 影像中追踪伊姆霍特普平滑地形的变化，识别出陡坎前缘在几十至数百米范围内的迁移。",
+   "summary": "影像时间间隔和分辨率会限制对变化结束时点的判断。持续暴露的地下物质为解释陡坎后退提供线索。",
+   "innovation": [
+    "采用分时段的区域观察，把变化的位置、尺度和持续时间放在一起分析。"
+   ],
+   "tags": [
+    "67P/Churyumov–Gerasimenko",
+    "Imhotep",
+    "OSIRIS",
+    "陡坎迁移"
+   ],
+   "dateSource": "LPSC 会议于 2021 年 3 月 15 至 19 日召开，未核到单篇摘要的独立公开日。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/lpsc2021/pdf/2197.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/2197.pdf",
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/lpsc2021_program.htm",
+    "https://www.hou.usra.edu/meetings/lpsc2021/"
+   ]
+  },
+  {
+   "title": "DISC, the Dust Impact Sensor and Counter, on Board Comet Interceptor ESA Space Mission, for In Situ Dust Environment Characterization of a Dynamically New Comet",
+   "zhTitle": "彗星拦截者任务的 DISC 尘埃撞击探测器与计数器",
+   "authors": "V. Della Corte, A. Rotundi, I. Bertini, F. Di Paolo, L. Inno, A. Longobardo, A. M. Piccirillo, V. Zakharov, G. Ferraioli, E. Ammannito, M. Amoroso, G. Sindoni",
+   "journal": "LPSC 2021 · 52nd Lunar and Planetary Science Conference #2332",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2021-03",
+   "abstract": "报告介绍通过敏感板上的弹性波测量撞击信号的方案，并比较不同飞掠速度下颗粒尺寸与动量的关系。研究还讨论利用撞击持续时间推断颗粒结构。",
+   "summary": "飞掠速度变化会影响粒径反演，传感板受损也可能改变响应。报告介绍任务仪器设计及其标定需求。",
+   "innovation": [
+    "将撞击动量、信号持续时间和压电自检结合，用于高速飞掠时的尘埃环境测量。"
+   ],
+   "tags": [
+    "彗星拦截者",
+    "动力学新彗星",
+    "DISC",
+    "原位尘埃探测"
+   ],
+   "dateSource": "LPSC 会议于 2021 年 3 月 15 至 19 日召开，未核到单篇摘要的独立公开日。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/lpsc2021/pdf/2332.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/2332.pdf",
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/lpsc2021_program.htm",
+    "https://www.hou.usra.edu/meetings/lpsc2021/"
+   ]
+  },
+  {
+   "title": "Forward-Scattering Brightness Enhancement of Halley’s Comet in 2061",
+   "zhTitle": "2061 年哈雷彗星回归时前向散射增亮的预测",
+   "authors": "Joseph N. Marcus",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2348",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "报告结合彗发散射相函数、基准亮度和 2061 年回归的观测几何，预计近日点后不久散射角将达到约 37°，前向散射会额外提升亮度。",
+   "summary": "预测依赖尘埃含量和基准光变假设，文中数值供未来观测规划使用。",
+   "innovation": [
+    "把几何引起的散射增亮单独叠加到近日点前后的活动光变模型上。"
+   ],
+   "tags": [
+    "1P/Halley",
+    "哈雷型彗星",
+    "前向散射",
+    "亮度预测"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2348.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2348.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "The Composition of C/2021 A1 (LEONARD) as Measured with CRIRES+ and TRAPPIST-South",
+   "zhTitle": "用 CRIRES+ 和 TRAPPIST-South 对照测量伦纳德彗星的组成",
+   "authors": "M. Lippi, M. Vander Donckt, S. Faggi, Y. Moulane, M. J. Mumma, G. L. Villanueva, E. Jehin",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2364",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "团队近同时观测 C/2021 A1 的红外母体分子和紫外至可见光波段的彗发产物。红外资料中多数有机物相对贫乏，但光学分类落在典型彗星组。",
+   "summary": "两套分类反映的物种不同，分类差异的成因仍不清楚。",
+   "innovation": [
+    "用接近同步的跨波段观测减少时间变化带来的偏差，直接比较母体分子与彗发产物的分类。"
+   ],
+   "tags": [
+    "C/2021 A1",
+    "长周期彗星",
+    "红外光谱",
+    "窄带测光"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2364.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2364.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "The Dust Environment of Distant Long Period Comets: A Study in Support to ESA Comet Interceptor Space Mission",
+   "zhTitle": "为彗星拦截者任务调查远日距长周期彗星的尘埃环境",
+   "authors": "E. Mazzotta Epifani, I. Bertini, S. Fiscale, A. Vanzanella, L. Inno, M. Fulle, C. Tubiana, C. Magliano, L. Tonietti, A. Rotundi, V. Della Corte, V. Da Deppo, E. Ammannito, G. Sindoni, C. Snodgrass, G. Jones",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2380",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "团队自 2022 年 2 月开展观测，选取日距超过 4 天文单位、最远接近 9 天文单位的动力学新彗星，跟踪尘埃损失随轨道位置的变化。",
+   "summary": "这组样本有助于估计未来任务目标刚被发现、水冰升华尚不强时的尘埃环境。摘要主要介绍调查方案及初步工作。",
+   "innovation": [
+    "以前期可观测的远日距新彗星作为未来未知任务目标的环境参照。"
+   ],
+   "tags": [
+    "长周期彗星",
+    "动力学新彗星",
+    "彗星拦截者",
+    "尘埃损失"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2380.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2380.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Comet C/2022 E3 (ZTF): Observations of Large-Scale Disruptions in the Ion Tail",
+   "zhTitle": "C/2022 E3（ZTF）离子尾的大尺度扰动观测",
+   "authors": "A. Wellbrock, G. H. Jones",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2390",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "研究汇集业余观测者在 2023 年 1 月中下旬取得的离子尾影像，尝试把数次扰动同太阳风快慢流交界、电流片穿越及行星际日冕物质抛射联系起来。",
+   "summary": "地球靠近彗星轨道平面，限制了总风速的反演，却有助于跟踪太阳风非径向分量的变化。",
+   "innovation": [
+    "将地面时序影像同航天器资料与太阳风模型结合，评估特定观测几何下可恢复的风场信息。"
+   ],
+   "tags": [
+    "C/2022 E3",
+    "离子尾",
+    "太阳风",
+    "日球电流片"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2390.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2390.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Long-Period Comet C/2020 PV6 (PANSTARRS) and Results of it Observations at Hissar Astronomical Observatory",
+   "zhTitle": "希萨尔天文台对长周期彗星 C/2020 PV6 的观测",
+   "authors": "H. G. Asoev, G. I. Kokhirova, A. M. Buriev",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2416",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "报告给出靠近近日点期间的测光与轨道分析，尘埃活动指标 Afρ 约为 190 至 231 厘米。监测期间未见明显分裂或爆发引起的突变。",
+   "summary": "作者在反照率 0.04 的假设下估计核尺度。活跃彗发也贡献亮度，尺寸估计需要独立观测检验。",
+   "innovation": [
+    "结合亮度、尘埃指标及轨道稳定性检查活动增强过程中是否出现突发事件。"
+   ],
+   "tags": [
+    "C/2020 PV6",
+    "长周期彗星",
+    "光学测光",
+    "Afρ"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2416.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2416.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Optical Observations of Long-Period Comet C/2021 A2 (NEOWISE)",
+   "zhTitle": "长周期彗星 C/2021 A2（NEOWISE）的光学观测",
+   "authors": "D. K. Ayubov, G. I. Kokhirova, A. M. Buriev",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2421",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "报告分析希萨尔天文台取得的光学资料。观测期内 Afρ 约为 42 至 74 厘米，按反照率 0.04 推得彗核直径上限约 7 千米。",
+   "summary": "彗发污染使测光尺寸只能当作上限。观测覆盖期间没有发现明确的突发活动。",
+   "innovation": [
+    "同时报告尘埃活动范围和有明确反照率假设的尺寸上限，便于比较长周期彗星。"
+   ],
+   "tags": [
+    "C/2021 A2",
+    "长周期彗星",
+    "Afρ",
+    "核尺寸"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2421.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2421.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Investigating Comet Composition at Large Heliocentric Distances via Optical Spectroscopy",
+   "zhTitle": "利用光学光谱研究大日距彗星的组成",
+   "authors": "L. Ferellec, C. Opitom",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2440",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "团队比较不同日距的分子产率。C/2017 K2 在日距 2.36 天文单位处的 C₂ 与 CN 产率比约 0.59，已有观测在 1.96 天文单位处给出约 1.00。",
+   "summary": "同一颗彗星的观测结果也可能跨越常用的丰度分类阈值，比较对象时应记录日距与处理方法。",
+   "innovation": [
+    "使用相同建模参数对照不同日距的产率比，检查观测条件对组成分类的影响。"
+   ],
+   "tags": [
+    "长周期彗星",
+    "C/2017 K2",
+    "光学光谱",
+    "CN",
+    "C₂"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2440.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2440.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Characterizing the Native Ice Composition of Comet C/2022 E3 (ZTF) with NIRSPEC at Keck 2",
+   "zhTitle": "用凯克二号望远镜 NIRSPEC 研究 C/2022 E3 的原生冰组成",
+   "authors": "M. A. DiSanti, B. P. Bonev, N. Dello Russo, R. J. Vervack Jr., H. Kawakita, E. L. Gibb, M. Saki, B. Rai, Y. Khan, C. Ejeta, N. X. Roth, S. Faggi, G. L. Villanueva, A. J. McKay",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2443",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "报告展示甲烷等物种的红外发射谱，并利用不同分子的空间分布研究彗核冰的释放。较大的地心径向速度有助于分离甲烷谱线。",
+   "summary": "作者提出比较约相隔一天的放气图样，以检验不同冰相的释放是否存在差异。这里保留会议阶段的研究计划与光谱证据。",
+   "innovation": [
+    "在高光谱分辨率下联合检查分子线型、空间分布和短时变化。"
+   ],
+   "tags": [
+    "C/2022 E3",
+    "凯克望远镜",
+    "高分辨率红外光谱",
+    "甲烷"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2443.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2443.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "The Negative Aberration of Comet Plasma Tail",
+   "zhTitle": "彗星等离子体尾的负偏转现象",
+   "authors": "A. A. Ibragimov",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2449",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "报告研究等离子体尾相对日彗连线向异常方向偏转的条件。模型中，若太阳风切向分量与彗星运动同向且大于彗星横向速度，尾部可出现负偏转。",
+   "summary": "这种几何条件可以帮助判断太阳风的非径向流动，具体速度仍取决于彗星日距和轨道。",
+   "innovation": [
+    "用横向速度的方向和相对大小解释偏转符号，比较近太阳与较远日距的不同约束。"
+   ],
+   "tags": [
+    "等离子体尾",
+    "太阳风",
+    "近太阳彗星",
+    "彗尾动力学"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2449.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2449.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Volatile Composition of Long-Period Comet C/2022 E3 (ZTF)",
+   "zhTitle": "长周期彗星 C/2022 E3（ZTF）的挥发物组成",
+   "authors": "Jacqueline V. Keane, Sara Faggi, Karen J. Meech, Geronimo L. Villanueva",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2469",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "团队比较 2023 年 1 月 20 日和 24 日的 iSHELL 光谱。两次观测的日距均约 1.12 天文单位，地心径向速度使彗星一氧化碳谱线能与地球大气线分开。",
+   "summary": "初步分析提示部分微量挥发物相对水偏低，产率及混合比还可能随时刻变化。",
+   "innovation": [
+    "在近似相同的日距下对照两个历元，减少太阳加热条件变化对挥发物比较的干扰。"
+   ],
+   "tags": [
+    "C/2022 E3",
+    "长周期彗星",
+    "iSHELL",
+    "一氧化碳",
+    "红外光谱"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2469.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2469.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Closing the Gap Between Ground Based and In-Situ Observations of Cometary Dust Activity: The Case of Comet 67P",
+   "zhTitle": "用 67P 连接地面观测与原位测得的彗尘活动",
+   "authors": "R. Marschall, V. Reshetnyk, A. McIntosh, C. Snodgrass, O. Ivanova, J. Agarwal, S. Fornasier, S. Ivanovski, R. Kokotanekova, P. Lemos, J. Markkanen, X. Shi, O. Shubina, Y. Skorov, C. Tubiana, J.-B. Vincent, V. Zakharov",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2472",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "报告分析近核尘埃结构如何在较长传播时间内叠加。外彗发尺度远大于彗核，随自转而改变的局部细节会被平均，形成新的大尺度形态。",
+   "summary": "大尺度结构仍可保存一段时间内的表面释放信息，但通常无法与瞬时喷口位置一一对应。",
+   "innovation": [
+    "把比较地面和探测器影像的问题转化为比较尘埃传播时间与彗核自转周期。"
+   ],
+   "tags": [
+    "67P/Churyumov–Gerasimenko",
+    "彗尘",
+    "彗发结构",
+    "地面观测"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2472.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2472.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Continuing Studies of Comet P/2019 LD2 (ATLAS), a Centaur-to-JFC Transition Object",
+   "zhTitle": "持续观测从半人马向木星族彗星过渡的 P/2019 LD2",
+   "authors": "Y. R. Fernandez, B. Bolin, D. Bodewits, T. R. Holt, C. M. Lisse",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2560",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "研究结合近日点前后多个历元的哈勃影像及帕洛马地面观测，利用近核凝聚区测光估计彗核截面，并比较内外彗发与尘尾。",
+   "summary": "小视场高分辨率资料和大视场地面影像对尘埃粒径、产率和形态的约束范围不同。摘要未给出最终的彗核尺度。",
+   "innovation": [
+    "在同一过渡天体上结合多历元近核测光和延展尘尾形态分析。"
+   ],
+   "tags": [
+    "P/2019 LD2",
+    "半人马天体",
+    "木星族彗星",
+    "哈勃望远镜"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2560.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2560.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Deviation from the Inverse Square Law of Radiation Pressure Forces When Near the Sun: Implications for Dust Grains’ Trajectories",
+   "zhTitle": "太阳近旁辐射压偏离平方反比近似对彗尘轨迹的影响",
+   "authors": "G. H. Jones, V. Williams",
+   "journal": "ACM 2023 · Asteroids, Comets, Meteors · E-Poster #2564",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2023-06",
+   "abstract": "接近太阳时，太阳圆面的视角增大，光子入射方向不再近似平行。研究估计径向辐射压的改变，并将其引入 Finson–Probstein 尘尾模型。",
+   "summary": "在强烈照射下仍能存留的尘粒可能表现出不同于点光源模型的运动，影响从尘尾反演颗粒性质。",
+   "innovation": [
+    "将太阳有限角直径带来的修正转化为有效辐射压参数与可观测尘尾形态的变化。"
+   ],
+   "tags": [
+    "近太阳彗星",
+    "彗尘",
+    "辐射压",
+    "尘尾模拟"
+   ],
+   "dateSource": "ACM 会议于 2023 年 6 月 18 至 23 日召开，电子海报分场未注明单篇日期。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/acm2023/pdf/2564.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/acm2023/pdf/2564.pdf",
+    "https://www.hou.usra.edu/meetings/acm2023/technical_program/?session_no=603",
+    "https://www.hou.usra.edu/meetings/acm2023/"
+   ]
+  },
+  {
+   "title": "Progress 2021: Constant-Scale Natural Boundary Mapping to Depict Material Transport on Comet 67P/c-g",
+   "zhTitle": "用等比例自然边界地图表示 67P 彗核的物质输运——2021 年进展",
+   "authors": "C. S. Clark, P. E. Clark",
+   "journal": "LPSC 2021 · 52nd Lunar and Planetary Science Conference #2695",
+   "doi": "",
+   "publicationType": "conference-abstract",
+   "date": "2021-03",
+   "abstract": "作者制作两幅视角互补的全球地图，用自然边界展开不规则双叶表面，描述从南半球向北半球搬运尘埃的空间关系。",
+   "summary": "地图便于检查跨叶瓣地区的位置关系，解释输运路径仍需三维形状和运动模型。",
+   "innovation": [
+    "在以往边界划分工作基础上，改用成对图幅突出可能的源区和沉积区。"
+   ],
+   "tags": [
+    "67P/Churyumov–Gerasimenko",
+    "彗核制图",
+    "尘埃输运",
+    "南北半球"
+   ],
+   "dateSource": "LPSC 会议于 2021 年 3 月 15 至 19 日召开，未核到单篇摘要的独立公开日。按会议月份归档。会议摘要，未经期刊同行评议确认。",
+   "recordUrl": "https://www.hou.usra.edu/meetings/lpsc2021/pdf/2695.pdf",
+   "sources": [
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/2695.pdf",
+    "https://www.hou.usra.edu/meetings/lpsc2021/pdf/lpsc2021_program.htm",
+    "https://www.hou.usra.edu/meetings/lpsc2021/"
+   ]
+  },
+  {
+   "title": "CO2 as the driving force of comet Hartley 2’s activity—An experimental study",
+   "zhTitle": "二氧化碳驱动哈特利 2 号彗星活动的实验研究",
+   "authors": "Akiva Bar-Nun, Diana Laufer",
+   "journal": "Planetary and Space Science 86, 160-167",
+   "doi": "10.1016/j.pss.2013.08.012",
+   "publicationType": "journal-article",
+   "date": "2013-09",
+   "abstract": "实验测量低温非晶水冰捕获气体及升温后释放气体和冰粒的过程。在实验条件下，二氧化碳被捕获的效率比一氧化碳、甲烷和氩高三至四个数量级。",
+   "summary": "升温过程中发生的冰粒喷出为解释哈特利 2 号彗星富含冰粒的彗发提供了物理机制。实验条件和真实彗核存在差异。",
+   "innovation": [
+    "把不同气体的捕获效率与冰颗粒喷射联系起来，检验二氧化碳对超活跃彗星放气的贡献。"
+   ],
+   "tags": [
+    "103P/Hartley 2",
+    "彗星活动",
+    "二氧化碳",
+    "非晶水冰",
+    "实验模拟"
+   ],
+   "dateSource": "出版方 ScienceDirect 卷期和 Crossref 印刷日期均为 2013-09，按卷期月份归档。卷期日不代表最早上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.pss.2013.08.012",
+   "sources": [
+    "https://doi.org/10.1016/j.pss.2013.08.012",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0032063313002171",
+    "https://api.crossref.org/works/10.1016%2Fj.pss.2013.08.012"
+   ]
+  },
+  {
+   "title": "Perturbation of the Mars atmosphere by the near-collision with Comet C/2013 A1 (Siding Spring)",
+   "zhTitle": "C/2013 A1（赛丁泉）彗星近掠对火星大气的扰动",
+   "authors": "Roger V. Yelle, A. Mahieux, S. Morrison, V. Vuitton, S.M. Hörst",
+   "journal": "Icarus 237, 202-210",
+   "doi": "10.1016/j.icarus.2014.03.030",
+   "publicationType": "journal-article",
+   "date": "2014-07",
+   "abstract": "研究模拟赛丁泉彗星近掠时彗发对火星高层大气的质量和能量输入。若水产率为每秒 10²⁸ 个分子，模型预测温度可能增加约 30 开尔文，氢原子丰度约翻倍。",
+   "summary": "这些结果是近掠发生前基于假定水产率的预测，实际响应还取决于彗发状态。",
+   "innovation": [
+    "用同一水产率参数评估热响应与化学响应，给出了可供近掠观测检验的物理量。"
+   ],
+   "tags": [
+    "C/2013 A1",
+    "长周期彗星",
+    "火星",
+    "高层大气",
+    "彗发"
+   ],
+   "dateSource": "出版方 ScienceDirect 卷期和 Crossref 印刷日期均为 2014-07，按卷期月份归档。卷期日不代表最早上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2014.03.030",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2014.03.030",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0019103514001560",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2014.03.030"
+   ]
+  },
+  {
+   "title": "Plasma environment of a weak comet – Predictions for Comet 67P/Churyumov–Gerasimenko from multifluid-MHD and Hybrid models",
+   "zhTitle": "弱活动彗星的等离子体环境——多流体磁流体力学和混合模型对 67P 的预测",
+   "authors": "M. Rubin, C. Koenders, K. Altwegg, M.R. Combi, K.-H. Glassmeier, T.I. Gombosi, K.C. Hansen, U. Motschmann, I. Richter, V.M. Tenishev, G. Tóth",
+   "journal": "Icarus 242, 38-49",
+   "doi": "10.1016/j.icarus.2014.07.021",
+   "publicationType": "journal-article",
+   "date": "2014-11",
+   "abstract": "研究对照多流体磁流体力学和离子粒子混合模型在弱活动彗星周围的模拟结果。分别描述各类流体并提高混合模型分辨率后，两类计算之间的部分差异缩小。",
+   "summary": "多流体模型能部分重现重离子回旋与马赫锥等结构，低产气率条件下对电子温度等处理方式仍需注意。",
+   "innovation": [
+    "通过区分等离子体各组分并控制数值分辨率，检查模型表述对弱活动彗星太阳风相互作用预测的影响。"
+   ],
+   "tags": [
+    "67P/Churyumov–Gerasimenko",
+    "太阳风",
+    "等离子体",
+    "磁流体力学",
+    "混合模型"
+   ],
+   "dateSource": "出版方 ScienceDirect 卷期和 Crossref 印刷日期均为 2014-11，按卷期月份归档。卷期日不代表最早上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2014.07.021",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2014.07.021",
+    "https://www.sciencedirect.com/science/article/pii/S0019103514004060",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2014.07.021"
+   ]
+  },
+  {
+   "title": "The meteoroid streams crossing the frequently outbursting comet 29P/Schwassmann–Wachmann",
+   "zhTitle": "穿过频繁爆发的 29P/施瓦斯曼–瓦赫曼彗星轨道的流星体流",
+   "authors": "L. Neslušan",
+   "journal": "Planetary and Space Science 101, 162-169",
+   "doi": "10.1016/j.pss.2014.07.001",
+   "publicationType": "journal-article",
+   "date": "2014-10",
+   "abstract": "作者评估流星体撞击能否使 29P 发生可见增亮，并根据小行星和彗星轨道与 29P 的接近关系寻找候选流星体流。所找候选几乎都在远日点一侧与其轨道交会。",
+   "summary": "在部分参数下，撞击可以产生可观测的增亮。轨道接近只能提示潜在相遇，尚未逐次证明爆发由撞击触发。",
+   "innovation": [
+    "将撞击造成的亮度变化与潜在交会发生的轨道位置结合，为检验外部触发假说提供依据。"
+   ],
+   "tags": [
+    "29P",
+    "半人马天体",
+    "彗星爆发",
+    "流星体流",
+    "轨道交会"
+   ],
+   "dateSource": "出版方 ScienceDirect 卷期和 Crossref 印刷日期均为 2014-10，按卷期月份归档。卷期日不代表最早上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.pss.2014.07.001",
+   "sources": [
+    "https://doi.org/10.1016/j.pss.2014.07.001",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0032063314001974",
+    "https://api.crossref.org/works/10.1016%2Fj.pss.2014.07.001"
+   ]
+  },
+  {
+   "title": "Anatomy of outbursts and quiescent activity of Comet 29P/Schwassmann–Wachmann",
+   "zhTitle": "29P/施瓦斯曼–瓦赫曼彗星爆发和静稳期活动的形态与测光分析",
+   "authors": "Richard Miles, George A. Faillace, Stefano Mottola, Herbert Raab, Paul Roche, Jean-François Soulier, Americo Watkins",
+   "journal": "Icarus 272, 327-355",
+   "doi": "10.1016/j.icarus.2015.11.019",
+   "publicationType": "journal-article",
+   "date": "2016-07",
+   "abstract": "作者综合 2010 至 2012 年多滤光片观测、2014 年高时间分辨率测光和 1996 年的哈勃资料，对照静稳期与爆发期彗发的形态和亮度变化。",
+   "summary": "若相似爆发来自随彗核自转重复出现的区域，配对事件提示约 59±4 天的周期。这一数值来自间接推断。",
+   "innovation": [
+    "同时比较爆发形态和事件间隔，用跨历元资料约束难以直接观测的彗核自转。"
+   ],
+   "tags": [
+    "29P",
+    "半人马天体",
+    "彗星爆发",
+    "多波段测光",
+    "自转"
+   ],
+   "dateSource": "出版方 ScienceDirect 卷期和 Crossref 印刷日期均为 2016-07，按卷期月份归档。卷期日不代表最早上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2015.11.019",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2015.11.019",
+    "https://www.sciencedirect.com/science/article/pii/S0019103515005369",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2015.11.019"
+   ]
+  },
+  {
+   "title": "Photometry of the Oort Cloud comet C/2009 P1 (Garradd): Pre-perihelion observations at 5.7 and 2.5 AU",
+   "zhTitle": "奥尔特云彗星 C/2009 P1（Garradd）在近日点前 5.7 和 2.5 天文单位处的测光",
+   "authors": "E. Mazzotta Epifani, C. Snodgrass, D. Perna, M. Dall’Ora, P. Palumbo, V. Della Corte, A. Alvarez-Candal, M. Melita, A. Rotundi",
+   "journal": "Planetary and Space Science 132, 23-31",
+   "doi": "10.1016/j.pss.2016.07.007",
+   "publicationType": "journal-article",
+   "date": "2016-11",
+   "abstract": "研究在两个日距上利用宽带图像分析彗发并模拟尘埃产率。Garradd 在接近 6 天文单位处已有明显尘埃活动，影像还显示喷流状结构和螺旋状外流。",
+   "summary": "这颗彗星在远日距已有活跃尘埃释放。两个历元提供了不同热环境下的比较，尚不足以连续重建整条轨道的活动。",
+   "innovation": [
+    "以不同日距下的形态和测光同时约束长周期彗星的尘埃环境。"
+   ],
+   "tags": [
+    "C/2009 P1",
+    "奥尔特云",
+    "长周期彗星",
+    "尘埃损失",
+    "喷流"
+   ],
+   "dateSource": "出版方 ScienceDirect 卷期和 Crossref 印刷日期均为 2016-11，按卷期月份归档。卷期日不代表最早上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.pss.2016.07.007",
+   "sources": [
+    "https://doi.org/10.1016/j.pss.2016.07.007",
+    "https://www.sciencedirect.com/science/article/pii/S003206331530060X",
+    "https://api.crossref.org/works/10.1016%2Fj.pss.2016.07.007"
+   ]
+  },
+  {
+   "title": "Analysis of R-band observations of an outburst of Comet 29P/Schwassmann-Wachmann 1 to place constraints on the nucleus’ rotation state",
+   "zhTitle": "用 R 波段爆发影像约束 29P/施瓦斯曼–瓦赫曼 1 号彗星的自转状态",
+   "authors": "Charles A. Schambeau, Yanga R. Fernández, Nalin H. Samarasinha, Beatrice E.A. Mueller, Laura M. Woodney",
+   "journal": "Icarus 284, 359-371",
+   "doi": "10.1016/j.icarus.2016.11.026",
+   "publicationType": "journal-article",
+   "date": "2017-03",
+   "abstract": "研究分析 2008 年 9 月一次大爆发后连续五夜的 R 波段影像，测得不对称尘壳的投影膨胀速度约为每秒 0.11±0.02 千米，并在彗发北侧识别出四条线状结构。",
+   "summary": "模拟可由以天计的慢自转、接近视线方向的自转轴或二者结合来解释。观测几何使周期存在多种解。",
+   "innovation": [
+    "利用膨胀尘壳和线状结构随时间的变化，区分自转速度与自转轴方向的共同影响。"
+   ],
+   "tags": [
+    "29P",
+    "半人马天体",
+    "彗星爆发",
+    "尘壳膨胀",
+    "自转"
+   ],
+   "dateSource": "出版方 ScienceDirect 卷期和 Crossref 印刷日期均为 2017-03，按卷期月份归档。卷期日不代表最早上线日。",
+   "recordUrl": "https://doi.org/10.1016/j.icarus.2016.11.026",
+   "sources": [
+    "https://doi.org/10.1016/j.icarus.2016.11.026",
+    "https://www.sciencedirect.com/science/article/pii/S001910351630478X",
+    "https://api.crossref.org/works/10.1016%2Fj.icarus.2016.11.026"
+   ]
+  },
+  {
+   "title": "A New Orbit for Comet C/1830 F1 (Great March Comet)",
+   "zhTitle": "C/1830 F1（三月大彗星）的新轨道解",
+   "authors": "Richard L. Branham Jr.",
+   "journal": "Revista Mexicana de Astronomía y Astrofísica 58(2), 309–314",
+   "doi": "10.22201/ia.01851101p.2022.58.02.11",
+   "publicationType": "journal-article",
+   "date": "2022-10",
+   "abstract": "作者重新处理 428 个赤经观测值和 424 个赤纬观测值，用十二阶预报校正方法计算轨道。新解的偏心率为 0.99792，误差分析显示它与抛物线轨道有显著差异。",
+   "summary": "即使偏心率接近 1，这批历史位置测量仍能区分闭合的高偏心率椭圆与抛物线轨道。作者估计该彗星需数千年才会再度返回。",
+   "innovation": [
+    "利用十九世纪留存的两组坐标观测量和轨道误差，检验过去采用的抛物线近似是否成立。"
+   ],
+   "tags": [
+    "C/1830 F1",
+    "长周期彗星",
+    "轨道重定",
+    "历史天体测量"
+   ],
+   "dateSource": "UNAM 原刊确认第 58 卷第 2 期。SciELO 列卷期为 2022 年 10 月，与 Crossref 的年月相合，按卷期月归档。",
+   "conflict": "SciELO 另列 Epub 2023-03-20，Crossref 列 2022-10-01。不能确认最早上线日期，保留卷期月。",
+   "recordUrl": "https://doi.org/10.22201/ia.01851101p.2022.58.02.11",
+   "sources": [
+    "https://doi.org/10.22201/ia.01851101p.2022.58.02.11",
+    "https://api.crossref.org/works/10.22201%2Fia.01851101p.2022.58.02.11",
+    "https://astronomia.unam.mx/journals/rmxaa/article/view/10.22201.ia.01851101p.2022.58.02.11",
+    "https://www.scielo.org.mx/scielo.php?pid=S0185-11012022000200309&script=sci_arttext_plus&tlng=en"
+   ]
+  },
+  {
+   "title": "First Findings on Cometary Activity from the PTF Comet Sample",
+   "zhTitle": "从帕洛马瞬变工厂彗星样本初探彗星活动",
+   "authors": "N. Mouawad, J. Fraine, J. Chebly, J. M. Bauer, R. Laher, M. S. P. Kelley, D. Bodewits",
+   "journal": "Revista Mexicana de Astronomía y Astrofísica Serie de Conferencias 53, 140–146",
+   "doi": "10.22201/ia.14052059p.2021.53.28",
+   "publicationType": "proceedings-article",
+   "date": "2021",
+   "abstract": "研究使用 2009 年 9 月至 2013 年 3 月帕洛马瞬变工厂观测的 180 多颗彗星。团队把不同孔径测得的星等差与同幅图中亮度相近的恒星比较，按近日点距离分组评估活动比例。",
+   "summary": "在近日点距离较大的组别中，长周期彗星表现活动的比例可能高于短周期彗星。作者明确指出分析仍在进行，尚未检验该差异的统计显著性。",
+   "innovation": [
+    "让同一幅图中的相近亮度恒星提供参照，便于从巡天图像中筛选可能出现彗发的目标。"
+   ],
+   "tags": [
+    "PTF",
+    "长周期彗星",
+    "短周期彗星",
+    "彗星活动",
+    "会议论文"
+   ],
+   "dateSource": "UNAM 会议论文集第 53 卷原文首页标明 2021 年。Crossref 列 9 月 1 日，未见原文确认具体上线日。",
+   "recordUrl": "https://doi.org/10.22201/ia.14052059p.2021.53.28",
+   "sources": [
+    "https://doi.org/10.22201/ia.14052059p.2021.53.28",
+    "https://api.crossref.org/works/10.22201%2Fia.14052059p.2021.53.28",
+    "https://astronomia.unam.mx/journals/rmxac/article/view/ia.14052059p.2021.53.28",
+    "https://www.astroscu.unam.mx/rmaa/RMxAC..53/PDF/RMxAC..53_Mouawad-XXVII.pdf#page=1"
+   ]
+  },
+  {
+   "title": "Determination of some characteristics of comet’s gases by photometry method for comet Hyakutake",
+   "zhTitle": "用测光方法研究百武彗星的气体特征",
+   "authors": "S. Z. Khalaf, Kh. Abrahim",
+   "journal": "Iraqi Journal of Physics 14(29), 175–181",
+   "doi": "10.30723/ijp.v14i29.233",
+   "publicationType": "journal-article",
+   "date": "2016-04",
+   "abstract": "作者从百武彗星的 CCD 影像提取灰度随位置的变化曲线，结合光强与粒子分布的关系估计温度、速度与数密度分布，并讨论彗星新生离子混入太阳风的影响。",
+   "summary": "文章从太阳风负载彗星离子的角度解释离子尾的部分特征。温度和速度来自影像及模型推算，解释时需要考虑从表面亮度换算物理量的假设。",
+   "innovation": [
+    "把影像剖面的强度变化与新生离子改变太阳风平均分子量的过程联系起来。"
+   ],
+   "tags": [
+    "百武彗星",
+    "CCD 测光",
+    "离子尾",
+    "太阳风",
+    "气体分布"
+   ],
+   "dateSource": "巴格达大学期刊原版 PDF 第 175 页标明 Published: Apr. 2016，卷 14 期 29。两位作者均依原文署名。",
+   "conflict": "期刊网站和 Crossref 另列 2019-02-03。此日期晚于 2016 年原文出版月份，不作为新作归周。",
+   "recordUrl": "https://doi.org/10.30723/ijp.v14i29.233",
+   "sources": [
+    "https://doi.org/10.30723/ijp.v14i29.233",
+    "https://api.crossref.org/works/10.30723%2Fijp.v14i29.233",
+    "https://www.ijp.uobaghdad.edu.iq/index.php/physics/article/download/233/221/464#page=1",
+    "https://ijp.uobaghdad.edu.iq/index.php/physics/article/view/233/version/215"
+   ]
+  },
+  {
+   "title": "Cometary Outbursts and Evolution of Ejected Particles",
+   "zhTitle": "彗星爆发与抛射粒子的演化",
+   "authors": "M. Gritsevich, M. Nissinen, J. Ryske, A. J. Castro-Tirado, I. Pérez-García, M. Wesołowski, J. M. Trigo-Rodríguez, E. Peña-Asensio, I. Boaca, T. Prystavski, M. Husárik, O. Ivanova, A. Sánchez, J. M. Llenas",
+   "journal": "Revista Mexicana de Astronomía y Astrofísica Serie de Conferencias 59, 93–100",
+   "doi": "10.22201/ia.14052059p.2025.59.18",
+   "publicationType": "proceedings-article",
+   "date": "2025",
+   "abstract": "作者用 Dust Trail kit 模拟爆发抛出的尘粒在太阳辐射压、天体引力摄动和母彗星作用下的长期运动。研究结合 12P 爆发的近期观测和 17P 的历史资料，比较预报与实际尘迹的演化。",
+   "summary": "模型的预报取决于对初始颗粒性质的假设，爆发后及时取得的观测尤其有价值。论文讨论了远程与机器人望远镜在积累此类观测中的作用。",
+   "innovation": [
+    "把新近爆发的快速跟踪与历史尘迹的长时间跨度观测结合，用来检验同一模型在不同演化阶段的表现。"
+   ],
+   "tags": [
+    "12P/Pons-Brooks",
+    "17P/Holmes",
+    "彗星爆发",
+    "尘迹",
+    "动力学模拟",
+    "会议论文"
+   ],
+   "dateSource": "UNAM 会议论文集原文首页明确卷 59 和 2025 年，未能独立确认 Crossref 的 7 月 1 日为上线日。作者署名按 PDF 补全。",
+   "recordUrl": "https://doi.org/10.22201/ia.14052059p.2025.59.18",
+   "sources": [
+    "https://doi.org/10.22201/ia.14052059p.2025.59.18",
+    "https://api.crossref.org/works/10.22201%2Fia.14052059p.2025.59.18",
+    "https://astronomia.unam.mx/journals/rmxac/article/view/ia.14052059p.2025.59.18",
+    "https://www.astroscu.unam.mx/rmaa/RMxAC..59/PDF/RMxAC..59_mgritsevich-XVIII.pdf#page=1"
+   ]
+  },
+  {
+   "title": "Solitary waves in a cometary plasma with heavy dust ion pairs",
+   "zhTitle": "含正负重尘离子对的彗星等离子体中的孤立波",
+   "authors": "Vineeth S., Shruthy Prabhakar, Sijo Sebastian, Noble P. Abraham",
+   "journal": "Physics of Plasmas 28(3), 033701",
+   "doi": "10.1063/5.0035276",
+   "publicationType": "journal-article",
+   "date": "2021-03",
+   "abstract": "针对哈雷彗星彗发中存在多种正负重离子的情形，作者将较重的原子和分子离子作为尘离子处理，以 κ 分布描述电子和轻离子，求解含多组正负离子对的孤立波。",
+   "summary": "模型显示，增加尘离子对的种类可提高孤立波振幅。轻离子的温度和密度则会影响解在压缩型与稀疏型之间的转变。这些是理论预言。",
+   "innovation": [
+    "把多组重离子对纳入同一模型，分析轻离子参数如何划分两种波形的存在范围。"
+   ],
+   "tags": [
+    "1P/Halley",
+    "彗发",
+    "等离子体",
+    "孤立波",
+    "理论模型"
+   ],
+   "dateSource": "Crossref 登记第 28 卷第 3 期，AIP 同期文章页标明该期为 2021 年 3 月，作者所在高校资料佐证文章号与卷年。未取得本篇原刊具体上线日，保留卷期月份。",
+   "recordUrl": "https://doi.org/10.1063/5.0035276",
+   "sources": [
+    "https://doi.org/10.1063/5.0035276",
+    "https://api.crossref.org/works/10.1063%2F5.0035276",
+    "https://mtct.ac.in/file/2023/07/MTC-Annual-Report-2020-21College-Report-2021-Final-29-3-2021.pdf#page=34",
+    "https://www.mgu.ac.in/uploads/2024/02/Volume-1-2.pdf#page=869",
+    "https://pubs.aip.org/aip/pop/article/28/3/032901/835593/Coalescence-instability-in-chromospheric-partially"
+   ]
+  },
+  {
+   "title": "Radioseismology as a new method of investigations of meteor streams on the Moon and planets",
+   "zhTitle": "利用射电地震学研究月球和行星上的流星体流",
+   "authors": "A. A. Berezhnoi, E. Bervalds, O. B. Khavroshkin, G. Ozolins",
+   "journal": "Meteoroids 2001 Conference, ESA SP-495, p. 185",
+   "doi": "",
+   "arxivId": "astro-ph/0112498",
+   "publicationType": "proceedings-article",
+   "date": "2001-11",
+   "abstract": "研究比较了 1999 年月球非热射电观测与 2000 年狮子座流星群期间的 25 毫米波段监测。2000 年 11 月 17 至 18 日，月面射电通量出现较强振荡，峰值时间与流星群在月球附近可能形成的多个峰值相容。作者讨论了流星体撞击引起的地震活动能否解释这些信号。",
+   "summary": "这项工作探索利用月面射电响应估计彗星来源的流星体流强度。射电峰值与预报时间相容只能提供间接证据。文中提到以往的光学月闪观测，本次测量的是射电通量。",
+   "innovation": [
+    "将狮子座流星群的撞击时段预报与毫米波观测对照，提出用月面震动引起的非热射电信号监测流星体流的思路。"
+   ],
+   "tags": [
+    "狮子座流星群",
+    "55P/Tempel-Tuttle",
+    "撞月监测",
+    "射电观测",
+    "会议论文"
+   ],
+   "dateSource": "ESA SP-495 封面标明 2001 年 11 月，目录第 4 页列文题及起始页 185。arXiv v1 于 2001-12-20 上传，晚于会议文集卷月，未另作新周报。",
+   "recordUrl": "https://arxiv.org/abs/astro-ph/0112498",
+   "sources": [
+    "https://arxiv.org/abs/astro-ph/0112498",
+    "https://arxiv.org/pdf/astro-ph/0112498",
+    "https://www.gbv.de/dms/tib-ub-hannover/345306236.pdf",
+    "https://science.nasa.gov/solar-system/comets/55p-tempel-tuttle/"
+   ]
+  }
+ ]
+}
