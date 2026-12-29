@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: MIT
+// Only the three anonymous search endpoints are available to the bundled page.
+// The bridge has no file, update channel, clipboard, or notebook operations.
+static const NSUInteger ScholarByteLimit = 6 * 1024 * 1024;
+
+static NSURL *ScholarURL(NSString *text) {
+    if (![text isKindOfClass:NSString.class] || text.length > 8192) return nil;
+    BOOL arxiv = [text hasPrefix:@"https://export.arxiv.org/api/query?"];
+    BOOL datacite = [text hasPrefix:@"https://api.datacite.org/dois?"];
+    if (!arxiv && !datacite && ![text hasPrefix:@"https://api.crossref.org/works?"]) return nil;
+    NSString *host = arxiv ? @"export.arxiv.org" : datacite ? @"api.datacite.org" : @"api.crossref.org";
+    NSString *path = arxiv ? @"/api/query" : datacite ? @"/dois" : @"/works";
+    NSURLComponents *parts = [NSURLComponents componentsWithString:text];
+    if (!parts.URL || parts.user || parts.password || parts.port || parts.fragment ||
+        ![parts.scheme isEqual:@"https"] || !parts.queryItems.count ||
+        ![parts.host isEqual:host] ||
+        ![parts.percentEncodedPath isEqual:path]) return nil;
+    NSArray *fields = arxiv ?
+        @[@"search_query",@"id_list",@"start",@"max_results",@"sortBy",@"sortOrder"] :
+        datacite ? @[@"query",@"page[size]",@"page[number]"] :
+        @[@"query",@"query.title",@"query.author",@"query.bibliographic",@"query.container-title",
+          @"filter",@"select",@"rows",@"offset",@"cursor",@"sort",@"order"];
+    NSMutableSet *seen = NSMutableSet.set;
+    BOOL hasQuery = NO;
+    for (NSURLQueryItem *item in parts.queryItems) {
+        NSString *key = item.name, *value = item.value;
+        if (![fields containsObject:key] || [seen containsObject:key] || !value.length ||
+            [value rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location != NSNotFound)
+            return nil;
+        [seen addObject:key];
+        BOOL size = [key isEqual:@"rows"] || [key isEqual:@"max_results"] || [key isEqual:@"page[size]"];
+        BOOL page = [key isEqual:@"page[number]"];
+        if (size || page || [key isEqual:@"offset"] || [key isEqual:@"start"]) {
+            if (value.length > 6 || (page && value.integerValue < 1) ||
+                [value rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"0123456789"].invertedSet].location != NSNotFound ||
+                (size && (value.integerValue < 1 || value.integerValue > 100))) return nil;
+        }
+        if ([key isEqual:@"search_query"] || [key isEqual:@"id_list"] || [key hasPrefix:@"query"])
+            hasQuery = YES;
+    }
+    return hasQuery ? parts.URL : nil;
+}
+
+@interface ScholarDownload : NSObject <NSURLSessionDataDelegate>
+@property(nonatomic,copy) Response reply;
+@property(nonatomic,strong) NSMutableData *bytes;
+@property(nonatomic,copy) NSString *failure;
+@end
+
+@implementation ScholarDownload
+- (void)start:(NSURL *)url reply:(Response)reply {
+    self.reply = reply;
+    self.bytes = NSMutableData.new;
+    NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
+    config.URLCache = nil;
+    config.URLCredentialStorage = nil;
+    config.HTTPCookieStorage = nil;
+    config.HTTPShouldSetCookies = NO;
+    config.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
+    config.timeoutIntervalForRequest = 35;
+    config.timeoutIntervalForResource = 50;
+    NSURLSession *session = [NSURLSession sessionWithConfiguration:config delegate:self
+                                                   delegateQueue:NSOperationQueue.mainQueue];
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    [request setValue:@"SkyLibrary/0.3.0 (https://github.com/Lang990/sky-library)" forHTTPHeaderField:@"User-Agent"];
+    [[session dataTaskWithRequest:request] resume];
+    [session finishTasksAndInvalidate];
+}
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task
+    willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request
+    completionHandler:(void (^)(NSURLRequest *))completion {
+    self.failure = @"检索来源要求跳转，已停止请求。可通过来源网页继续查阅。";
+    completion(nil);
+}
+- (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task
+    didReceiveResponse:(NSURLResponse *)response
+    completionHandler:(void (^)(NSURLSessionResponseDisposition))completion {
+    NSInteger code = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+    if (code == 429) self.failure = @"检索来源暂时限流（429），请稍后再试。";
+    else if (code != 200 && !self.failure)
+        self.failure = [NSString stringWithFormat:@"检索来源暂时无法返回结果（HTTP %ld）。",(long)code];
+    else if (response.expectedContentLength > (int64_t)ScholarByteLimit)
+        self.failure = @"检索结果过大，请缩小查询范围。";
+    completion(self.failure ? NSURLSessionResponseCancel : NSURLSessionResponseAllow);
+}
+- (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveData:(NSData *)chunk {
+    if (chunk.length > ScholarByteLimit - self.bytes.length) {
+        self.failure = @"检索结果过大，请缩小查询范围。";
+        [task cancel];
+        return;
+    }
+    [self.bytes appendData:chunk];
+}
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
+    if (!self.failure && error) {
+        self.failure = error.code == NSURLErrorTimedOut ? @"检索超时，请稍后重试。" : @"无法连接检索来源，请检查网络后重试。";
+    }
+    NSString *text = self.failure ? nil : [[NSString alloc] initWithData:self.bytes encoding:NSUTF8StringEncoding];
+    if (!self.failure && !text.length) self.failure = @"检索来源未返回可读取的数据。";
+    self.reply(self.failure ? nil : text, self.failure);
+}
+@end
+
+@interface Scholar : NSObject <WKScriptMessageHandlerWithReply>
+@property(nonatomic,strong) NSMutableSet<NSString *> *busy;
+@property(nonatomic) NSTimeInterval nextArxiv;
+@end
+@implementation Scholar
+- (instancetype)init {
+    if ((self = [super init])) _busy = NSMutableSet.set;
+    return self;
+}
+- (void)userContentController:(WKUserContentController *)controller
+      didReceiveScriptMessage:(WKScriptMessage *)message replyHandler:(Response)reply {
+    NSURL *source = message.frameInfo.request.URL;
+    NSDictionary *body = message.body;
+    if (!message.frameInfo.isMainFrame || !libraryURL(source) || ![source.path isEqual:@"/index.html"] ||
+        ![body isKindOfClass:NSDictionary.class] || body.count != 1) {
+        reply(nil,@"不支持的检索请求。"); return;
+    }
+    NSURL *url = ScholarURL(body[@"url"]);
+    if (!url) { reply(nil,@"请检查检索地址和参数。"); return; }
+    NSString *host = url.host;
+    // Both WKScriptMessageHandler and the session callbacks run on the main queue.
+    if ([self.busy containsObject:host]) { reply(nil,@"同一来源的上次检索仍在进行，请稍后再试。"); return; }
+    if ([host isEqual:@"export.arxiv.org"]) {
+        NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+        if (now < self.nextArxiv) { reply(nil,@"请间隔 3 秒再查询 arXiv。"); return; }
+        self.nextArxiv = now + 3;
+    }
+    [self.busy addObject:host];
+    [ScholarDownload.new start:url reply:^(id text, NSString *error) {
+        [self.busy removeObject:host];
+        reply(text,error);
+    }];
+}
+@end

@@ -1,0 +1,94 @@
+/* Weekly discovery keeps the original lists in view when the dialog closes. */
+#weeklyButton, #weeklyDialog :is(button,input,select,textarea) {
+  font:inherit; color:inherit; background:white; border:1px solid #cddce6; border-radius:8px;
+  min-width:0; box-sizing:border-box; padding:7px 10px;
+}
+#weeklyButton, #weeklyDialog button {cursor:pointer; font-weight:640}
+#weeklyButton {
+  display:inline-flex; gap:6px; align-items:center; min-height:34px; padding:4px 10px; font-size:.82rem;
+  white-space:nowrap; color:#116669; border-color:#bbd9dc; background:#fff;
+}
+#weeklyButton:hover, #weeklyDialog button:enabled:hover {background:#e1f5f4; border-color:#91c5c8}
+#weeklyDialog {
+  padding:0; width:min(960px,calc(100% - 40px));height:min(780px,calc(100% - 56px));max-height:none;max-width:none;
+  border:0;border-radius:18px;background:#fff;color:#1b3553;box-shadow:0 22px 82px #0c1d3f4d;
+  font-size:14px;line-height:1.55;overflow:hidden;
+}
+#weeklyDialog[open] {display:flex;flex-direction:column}
+#weeklyDialog::backdrop {background:#0d213d80}
+#weeklyDialog [hidden]{display:none!important}
+#weeklyDialog :is(header,footer,.wk-line,#wkSources,#wkStats) {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#weeklyDialog :is(header,footer,.wk-line){justify-content:space-between}
+#weeklyDialog header,#weeklyDialog footer{padding:16px 24px;border-bottom:1px solid #dce5ee}
+#weeklyDialog header {background:#132f50;color:white;flex-wrap:nowrap}
+#weeklyDialog header span {color:#c6d9eb;font-size:13px}
+#weeklyDialog h2 {font-size:1.24rem;margin:0 0 3px;color:white}
+#weeklyDialog #wkClose {background:#ffffff12;color:white;border-color:#ffffff35;padding:0;width:34px;height:34px;font-size:22px;flex:none}
+#weeklyDialog button.primary {color:white;background:#077a79;border-color:#077a79;padding:8px 17px}
+#weeklyDialog button.primary:hover:enabled {background:#006261}
+#weeklyDialog :disabled {opacity:.55;cursor:default}
+#weeklyDialog :focus-visible {outline:3px solid #74c5de;outline-offset:1px}
+#weeklyDialog .wk-body {display:grid;grid-template-columns:300px minmax(0,1fr);flex:1;min-height:0}
+#weeklyDialog section {margin:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:22px 24px}
+#weeklyDialog .wk-controls {background:#f5f9fd;border-right:1px solid #dee7f1;display:flex;flex-direction:column;gap:10px}
+#weeklyDialog .wk-controls>* {flex:none}
+#weeklyDialog :is(#wkDate,#wkGroup,#wkKeywords) {width:100%}
+#weeklyDialog #wkKeywords {resize:vertical;min-height:110px;flex:1;line-height:1.58}
+#weeklyDialog :is(#wkRange,small,#wkNote,#wkLog,.wk-empty) {display:block;font-size:13px;color:#526b86;margin:0}
+#weeklyDialog :is(#wkLast,#wkReset) {color:#176a7d;font-size:13px;padding:4px 0;background:transparent;border:none}
+#weeklyDialog input[type=checkbox] {margin:0 5px 0 0;vertical-align:-2px;width:15px;height:15px;accent-color:#077a79;cursor:pointer}
+#weeklyDialog #wkSources {font-size:13px;gap:5px;justify-content:space-between}
+#weeklyDialog .wk-only {font-size:13px}
+#weeklyDialog .wk-main>.wk-line:first-child {font-size:16px;margin-bottom:12px}
+#weeklyDialog #wkBar {height:7px;width:100%;accent-color:#078989}
+#weeklyDialog #wkStats {margin:8px 0;gap:6px}
+#weeklyDialog #wkStats span {color:#355675;background:#eef4fa;font-size:12px;border-radius:5px;padding:4px 8px}
+#weeklyDialog #wkActions {margin:10px 0}
+#weeklyDialog a {font-size:13px;text-decoration:none;color:#16629c;margin-right:12px}
+#weeklyDialog a:hover {text-decoration:underline}
+#weeklyDialog summary {color:#176a7d;cursor:pointer;font-size:13px}
+#weeklyDialog #wkMore div {max-height:135px;overflow:auto;background:#f5f9fd;padding:5px 10px;font-size:12px;margin:8px 0}
+#weeklyDialog #wkMore p {margin:4px 0}
+#weeklyDialog :is(#wkIntro,.wk-confirm) {margin-top:22px;padding:16px 20px;border-radius:12px;background:#eff8f7;color:#365970}
+#weeklyDialog #wkIntro h3 {font-size:16px;color:#106362;margin:4px 0}
+#weeklyDialog .wk-confirm button {margin:0 6px 8px 0}
+#weeklyDialog #wkReview {padding:14px 0 10px;margin-top:12px;border-top:1px solid #dce6ee}
+#weeklyDialog article {padding:14px 0;border-top:1px solid #e5edf4;overflow-wrap:anywhere;font-size:14px}
+#weeklyDialog article label {font-size:15px;font-weight:650;display:block;line-height:1.45;margin-bottom:6px;cursor:pointer}
+#weeklyDialog article .wk-meta {font-size:13px;margin:4px 0;color:#097674}
+#weeklyDialog :is(.error,#wkNote.error) {color:#a23d2f}
+#weeklyDialog footer {padding:13px 22px;border-top:1px solid #dce5ee}
+#weeklyDialog #wkNote {flex:1;min-width:140px}
+@media(max-width:1650px){.library-bar .update-tools .read-mode{display:none}}
+@media(min-width:1091px) and (max-width:1450px){
+  .library-bar .topics {gap:10px}
+  .library-bar .topics a {font-size:.83rem;gap:4px;padding:0 1px}
+  .library-bar .thesis-prefix {display:none}
+}
+@media(min-width:1091px) and (max-width:1330px){
+  .library-bar .topics a::before {display:none}
+  .library-bar .update-tools button {padding:4px 7px}
+}
+@media(max-width:740px){
+  #weeklyDialog{width:calc(100% - 14px);height:calc(100% - 24px)}
+  #weeklyDialog .wk-body {display:block;overflow:auto}
+  #weeklyDialog :is(section,header,footer){padding:12px 16px}
+  #weeklyDialog #wkKeywords {height:98px}
+  #weeklyDialog section {overflow:visible}
+  #weeklyDialog #wkNote{flex:1 0 100%}
+}
+@media(max-width:540px){
+  .library-bar .update-tools {gap:4px}
+  .library-bar .update-tools button {padding:3px 6px;font-size:.75rem}
+  .library-bar .update-tools svg {display:none}
+  .library-bar .library-name {gap:5px;font-size:.93rem}
+  .library-bar .library-name svg {width:24px;height:24px}
+}
+@media(max-width:380px){
+  .library-bar .library-name svg {display:none}
+  .library-bar .update-tools button {padding:3px 4px;font-size:.7rem}
+}
+
+#weeklyDialog #wkBrief {color:#156775;font-size:13px;padding:5px 10px}
+#weeklyDialog #wkDraft {border:1px solid #d0e2e5;background:#f5fbfb;padding:12px;border-radius:9px;margin:10px 0}
+#weeklyDialog #wkPrompt {display:block;resize:vertical;width:100%;margin:9px 0;font-size:13px;line-height:1.55}

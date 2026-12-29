@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 ASSETS = json.loads((ROOT / 'tools/reader-assets.json').read_bytes())
 LABELS = {'portable': 'Portable', 'windows': 'Windows-x64', 'mac': 'macOS-universal'}
 WIN = ('SkyLibrary.exe', 'SkyLibrary.exe.config', 'Microsoft.Web.WebView2.Core.dll',
@@ -28,7 +28,7 @@ def contents(kind):
     files = {'LICENSE': ROOT/'LICENSE', 'DATA.md': ROOT/'DATA.md',
              'START-HERE.txt': ROOT/'docs/start.txt'}
     if kind == 'mac':
-        app = DIST/'Sky Library.app'
+        app = DIST/'天文文献库.app'
         subprocess.run(['/usr/bin/codesign', '--verify', '--strict', app], check=True)
         archs = subprocess.check_output(['lipo', '-archs', app/'Contents/MacOS/SkyLibrary']).decode()
         if not {'arm64', 'x86_64'} <= set(archs.split()):

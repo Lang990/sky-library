@@ -21,7 +21,13 @@ static BOOL externalURL(NSURL *url) {
 }
 
 #include "Notebook.inc"
+#include "ReaderStore.inc"
 #include "Updates.inc"
+#include "Scholar.inc"
+#include "WeeklyStore.inc"
+#ifdef READER_TEST
+#include "WeeklyTests.inc"
+#endif
 
 @interface Catalog : NSObject <WKURLSchemeHandler>
 @property(nonatomic,copy) NSDictionary<NSString *, NSData *> *hashes;
@@ -115,10 +121,10 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
 }
 - (void)menu {
     NSMenu *bar = NSMenu.new;
-    NSMenu *app = submenu(bar,@"Sky Library");
-    [app addItemWithTitle:@"关于 Sky Library" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
-    [app addItemWithTitle:@"隐藏 Sky Library" action:@selector(hide:) keyEquivalent:@"h"];
-    [app addItemWithTitle:@"退出 Sky Library" action:@selector(terminate:) keyEquivalent:@"q"];
+    NSMenu *app = submenu(bar,@"天文文献库");
+    [app addItemWithTitle:@"关于天文文献库" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
+    [app addItemWithTitle:@"隐藏天文文献库" action:@selector(hide:) keyEquivalent:@"h"];
+    [app addItemWithTitle:@"退出天文文献库" action:@selector(terminate:) keyEquivalent:@"q"];
     NSMenu *file = submenu(bar,@"文献库");
     [file addItemWithTitle:@"文献库首页" action:@selector(goHome:) keyEquivalent:@"1"].target = self;
     [file addItemWithTitle:@"重新载入当前栏目" action:@selector(refresh:) keyEquivalent:@"r"].target = self;
@@ -155,6 +161,8 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
     config.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
     [config.userContentController addScriptMessageHandlerWithReply:Notebook.new contentWorld:WKContentWorld.pageWorld name:@"reading"];
     [config.userContentController addScriptMessageHandlerWithReply:LibraryUpdates.new contentWorld:WKContentWorld.pageWorld name:@"libraryUpdates"];
+    [config.userContentController addScriptMessageHandlerWithReply:Scholar.new contentWorld:WKContentWorld.pageWorld name:@"scholar"];
+    [config.userContentController addScriptMessageHandlerWithReply:WeeklyStore.new contentWorld:WKContentWorld.pageWorld name:@"weeklyStore"];
     [config setURLSchemeHandler:self.catalog forURLScheme:ReaderScheme];
     NSRect frame = NSScreen.mainScreen.visibleFrame;
     NSRect box = NSMakeRect(0, 0, MIN(1190,NSWidth(frame)*0.94), MIN(900, NSHeight(frame)*0.90));
@@ -163,7 +171,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
         backing:NSBackingStoreBuffered defer:NO];
     self.window.releasedWhenClosed = NO;
     self.window.minSize = NSMakeSize(430,420);
-    self.window.title = @"Sky Library";
+    self.window.title = @"天文文献库";
     self.window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
     self.view = [[WKWebView alloc] initWithFrame:box configuration:config];
     self.view.navigationDelegate = self;
@@ -197,15 +205,15 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
 
 - (void)webView:(WKWebView *)view didFinishNavigation:(WKNavigation *)navigation {
     self.recoveryAttempts = 0;
-    self.window.title = @"Sky Library";
+    self.window.title = @"天文文献库";
 }
 - (void)webView:(WKWebView *)view didFailProvisionalNavigation:(WKNavigation *)nav withError:(NSError *)error {
     if (error.code == NSURLErrorCancelled || error.code == 102) return;
-    self.window.title = @"Sky Library · 无法读取随附资料，请重新安装";
+    self.window.title = @"天文文献库 · 无法读取随附资料，请重新安装";
 }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)view {
     if (++self.recoveryAttempts == 1) [self refresh:nil];
-    else self.window.title = @"Sky Library · 请按 ⌘R 重新载入";
+    else self.window.title = @"天文文献库 · 请按 ⌘R 重新载入";
 }
 #ifdef READER_TEST
 #include "ReaderTests.inc"

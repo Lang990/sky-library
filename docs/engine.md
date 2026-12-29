@@ -1,6 +1,6 @@
 # 维护自己的文献库
 
-阅读离线版不需要 Python。只有采集、编辑、构建和备份需要用到这些命令。请在可写的**源码副本**中维护自己的数据，避免用新版安装包覆盖个人资料。所有示例都从项目根目录执行，使用 Python 3.10 或更高版本。Windows PowerShell 中将 `python3` 换成 `py -3`。
+在桌面软件里[联网搜索和每周检索](search.md)无需 Python。本页面向需要核读、编辑和构建公开题录的维护者。请在可写的**源码副本**中维护自己的数据，避免用新版安装包覆盖个人资料。所有示例都从项目根目录执行，使用 Python 3.10 或更高版本。Windows PowerShell 中将 `python3` 换成 `py -3`。
 
 ## 从源码构建
 
@@ -10,6 +10,12 @@ python3 cometbot.py validate
 ```
 
 构建读取 `data/reports.json`、`data/lunar.json` 和 `data/theses.json`，并在存在时读取 `data/periods.json` 及 `data/coverage-evidence.json`。运行后重新打开本目录的 `index.html`，即可使用新的网页数据。已下载的独立应用包内置的副本不会因此自动更新。
+
+## 软件检索、Codex 和维护命令如何配合
+
+软件默认词组见 [weekly-presets.js](../weekly-presets.js)。用户在界面里保存的修改留在本机，下面的命令行采集器有独立的查询逻辑。两者可用的来源、分页和日期筛选会有差异。若要让 Codex 复核同一周，请一并指定周一至周日的日期、所选来源、实际使用的关键词和未完成的分页。仅提供必要信息即可。
+
+Codex 是可选的外部工具。应用不内置模型，运行检索不会自动调用 Codex 或向 GitHub 上传结果。公开题录要经过核读与校验，详见[增量发布步骤](updates.md)。
 
 ## 发现彗星与小天体候选
 

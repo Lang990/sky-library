@@ -1,7 +1,8 @@
-"""Build a universal Sky Library.app, or smoke-test it in a temporary folder."""
+"""Build a universal 天文文献库.app, or smoke-test it in a temporary folder."""
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import plistlib
 import re
@@ -13,10 +14,10 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 MAC = ROOT / "tools" / "mac"
 OUTPUT = ROOT / "dist"
-NAME = "Sky Library"
+NAME = "天文文献库"
 BUNDLE = NAME + ".app"
 IDENTIFIER = "org.skylibrary.reader"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 MINIMUM = "13.0"
 CLANG = ("/usr/bin/clang", "-fobjc-arc", "-Os", f"-mmacosx-version-min={MINIMUM}",
          "-Wno-deprecated-declarations", "-framework", "Cocoa")
@@ -58,7 +59,7 @@ def build(folder, test, identity):
         "-lsqlite3", MAC / "Library.m", "-o", binary)
     info = dict(CFBundleDevelopmentRegion="zh_CN", CFBundleIdentifier=IDENTIFIER,
                 CFBundleName=NAME, CFBundleDisplayName=NAME, CFBundlePackageType="APPL",
-                CFBundleVersion="2", CFBundleShortVersionString=VERSION,
+                CFBundleVersion="3", CFBundleShortVersionString=VERSION,
                 CFBundleExecutable=binary.name, LSMinimumSystemVersion=MINIMUM,
                 NSHighResolutionCapable=True, ReaderAssetHashes=hashes)
     iconset = folder / "Reader.iconset"
@@ -92,7 +93,9 @@ def main():
         folder = Path(td)
         binary = build(folder, args.test, "-" if args.test else args.identity)
         if args.test:
-            run(binary, *(["--preview"] if args.preview else []), timeout=90, cwd=ROOT)
+            # Optional live smoke test includes two search requests and a pause before paging.
+            budget = 165 if os.getenv("SKY_LIVE_CHECK") == "1" else 90
+            run(binary, *(["--preview"] if args.preview else []), timeout=budget, cwd=ROOT)
             return
         target = OUTPUT / BUNDLE
         old = folder / "previous.app"

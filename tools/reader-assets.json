@@ -17,5 +17,13 @@
   "feed-base.js",
   "updates.js",
   "update-panel.js",
-  "update-panel.css"
+  "update-panel.css",
+  "scholar-results.js",
+  "scholar.js",
+  "scholar.css",
+  "weekly-presets.js",
+  "weekly-engine.js",
+  "weekly-store.js",
+  "weekly.js",
+  "weekly.css"
 ]

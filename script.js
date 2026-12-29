@@ -179,7 +179,7 @@ function buildVersionLinks(entries) {
   }
   for (const pair of byID.values()) {
     if (pair.length !== 2) continue;
-    const first = pair.find(item => /arXiv\s*首发/i.test(item.paper.eventType || ""));
+    const first = pair.find(item => /arXiv\s*(?:首发|首次提交)/i.test(item.paper.eventType || ""));
     const last = pair.find(item => isFormalWeekEvent(item.paper));
     if (!first || !last || first.reportId >= last.reportId) continue;
     links.set(first.paper, {target:last, label:"查看正式发表周"});
@@ -254,6 +254,13 @@ function publicationStatus(paper) {
   const history = [...(paper.sourceEvents || []), ...(paper.publicationHistory || [])];
   if (publicationType === "accepted-manuscript" && source === "arXiv" && !paper.withdrawn) {
     return {label:"期刊已接收 · arXiv 版", kind:"accepted"};
+  }
+  if (paper.localOnly && !paper.withdrawn) {
+    if (publicationType === "dissertation") return {label:"学位论文",kind:"thesis"};
+    if (publicationType === "preprint" && !/arxiv/i.test(source)) return {label:"预印本 · 未核实同行评议",kind:"preprint"};
+    if (["presentation","poster","proceedings"].includes(publicationType)) return {label:paper.status||"会议资料",kind:"conference"};
+    if (publicationType === "posted-content") return {label:"平台发布稿 · 待核",kind:"preprint"};
+    if (publicationType === "other") return {label:"出版状态待核实",kind:"unknown"};
   }
   if (paper.withdrawn) return {label:"已撤回", kind:"notice"};
   if (publicationType === "software") return {label:"科研软件 · 版本发布", kind:"notice"};
@@ -467,7 +474,7 @@ function renderWeek(reportId) {
             ${weeklyTags(paper).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
           </div>
           <p class="abstract">${escapeHtml(paper.abstract)}</p>
-          <p class="summary"><strong>周报总结：</strong>${escapeHtml(paper.summary)}</p>
+          <p class="summary">${paper.localOnly && !paper.summary ? "本机收录 · 仅展示来源题录，尚未补充中文解读。" : '<strong>周报总结：</strong>'+escapeHtml(paper.summary)}</p>
           ${renderInnovation(paper.innovation || paper.innovationPoints || [])}
           <div class="actions">
             <a class="button secondary" href="?topic=library&amp;${lunar?"source=lunar&amp;fromTitle="+encodeURIComponent(paper.title):"fromWeek="+encodeURIComponent(report.id)+"&amp;card="+paperIndex}">三栏阅读与笔记</a>

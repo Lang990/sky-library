@@ -34,7 +34,7 @@
     for (const row of rows) for (const s of new Set(fn(row))) if(s) map.set(s,(map.get(s)||0)+1);
     return [...map].sort((a,b)=>b[1]-a[1] || String(a[0]).localeCompare(String(b[0]),"zh-CN"));
   };
-  const sources={comet:"彗星周报",archive:"年月归档",theses:"小天体学位论文",lunar:"月闪文献",simulation:"月闪模拟"};
+  const sources={personal:"本机收录",comet:"彗星周报",archive:"年月归档",theses:"小天体学位论文",lunar:"月闪文献",simulation:"月闪模拟"};
   const presets={all:"全部文献",star:"我的收藏",todo:"待读",reading:"在读",done:"已读",note:"有笔记",pdf:"本地 PDF"};
   const kinds={review:"期刊综述","journal-article":"期刊论文",preprint:"预印本",dissertation:"学位论文","conference-abstract":"会议摘要","proceedings-article":"会议论文",
     "research-note":"研究简报",bulletin:"简报",telegram:"天文电报",circular:"通报",report:"报告",chapter:"章节","book-chapter":"图书章节",
@@ -98,22 +98,23 @@
   // One article can span multiple weeks and appear in more than one catalogue.
   function countsView() {
     const counts={comet:0,lunar:0,theses:0,archive:0}, overlap={lunar:0,theses:0,archive:0};
-    let cards=0;
+    let cards=0,personal=0;
     for (const w of rows) {
-      cards+=w.events.filter(e=>e.source==="comet"&&e.week&&e.index>=0).length;
+      cards+=new Set(w.events.filter(e=>e.source==="comet"&&e.week&&e.index>=0).map(e=>e.week+"/"+e.index)).size;
       let seen=false;
       for (const s of Object.keys(counts)) if (w.sources.includes(s)) {
         counts[s]++;
         if(seen)overlap[s]++;
         seen=true;
       }
+      if(!seen && w.sources.includes("personal")) personal++;
     }
     const extraMoon=counts.lunar-overlap.lunar,extraDegrees=counts.theses-overlap.theses,extraArchive=counts.archive-overlap.archive;
     const line=(name,n,desc)=>`<li><div><strong>${name}</strong><span>${desc}</span></div><b>${fmt(n)}</b></li>`;
     return `<form method="dialog"><button aria-label="关闭" class="dk-close">×</button></form>
       <h2 id="countsHeading">馆藏数量怎么算？</h2>
       <p>${fmt(C.weekCount)} 期彗星周报里有 <strong>${fmt(cards)} 张卡片</strong>。同一篇论文的预印本首发和期刊发表可分属不同周，在三栏阅读中合为一项。</p>
-      <ul>${line("彗星周报",counts.comet,fmt(cards)+" 张卡片按文献归并")}
+      <ul>${personal?line("本机收录",personal,"仅在本机的其他方向文献"):""}${line("彗星周报",counts.comet,fmt(cards)+" 张卡片按文献归并")}
         ${line("月闪文献",extraMoon,"共 "+fmt(counts.lunar)+" 项，与周报重合 "+fmt(overlap.lunar)+" 项")}
         ${line("小天体学位论文",extraDegrees,"共 "+fmt(counts.theses)+" 项，与前两库重合 "+fmt(overlap.theses)+" 项")}
         ${line("年月归档",extraArchive,"共 "+fmt(counts.archive)+" 项，与前三库重合 "+fmt(overlap.archive)+" 项")}</ul>
@@ -340,7 +341,7 @@
       ${esc(w.period.dateSource)}${w.period.conflict?`<p>日期有分歧　${esc(w.period.conflict)}</p>`:""}
       <div>${w.period.evidence.filter(positive).map((v,i)=>`<a rel="noopener noreferrer" target="_blank" href="${esc(v)}">核查来源 ${i+1} ↗</a>`).join("　")}</div></div>`:"";
     const summarize = `${precision}<div class="dk-tags">${pills}</div>
-      ${w.abstract?'<h3>'+(w.metadataOnly?'题录说明':'中文摘要')+'</h3><p>'+esc(w.abstract)+'</p>':""}
+      ${w.abstract?'<h3>'+(w.localOnly?'来源摘要':w.metadataOnly?'题录说明':'中文摘要')+'</h3><p>'+esc(w.abstract)+'</p>':""}
       ${w.summary?'<div class="dk-summary"><h3>研究总结</h3><p>'+esc(w.summary)+'</p></div>':""}
       ${w.innovation?.length&&!w.metadataOnly?'<h3>研究要点</h3><ul>'+w.innovation.map(i=>'<li>'+esc(i)+'</li>').join("")+'</ul>':""}
       ${w.tags.length?'<h3>原文标签</h3><p class="dk-fine">'+esc(w.tags.join("　·　"))+'</p>':""}`;

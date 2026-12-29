@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // This bridge handles catalogue bytes only. The signed reader verifies and
 // parses the feed. It never gets a file path or the ability to choose a host.
-static const NSUInteger UpdateLimit = 64 * 1024 * 1024;
 static NSString *const FeedRoot =
     @"https://raw.githubusercontent.com/Lang990/sky-library/main/updates/v1/";
 
@@ -68,61 +67,6 @@ static NSString *const FeedRoot =
 }
 @end
 
-// One independent SQLite row per installation. A single conditional UPDATE
-// checks the old state and commits the new state even across app instances.
-static id FeedStore(NSData *expected, NSData *next, BOOL *conflict) {
-    NSFileManager *manager = NSFileManager.defaultManager;
-#ifdef READER_TEST
-    NSURL *dir = [NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent
-                    URLByAppendingPathComponent:@"test-updates" isDirectory:YES];
-#else
-    NSURL *base = [manager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
-    NSURL *dir = [base URLByAppendingPathComponent:NSBundle.mainBundle.bundleIdentifier isDirectory:YES];
-#endif
-    NSNumber *link = nil;
-    if (!dir || ![manager createDirectoryAtURL:dir withIntermediateDirectories:YES
-        attributes:@{NSFilePosixPermissions:@0700} error:nil] ||
-        ![dir getResourceValue:&link forKey:NSURLIsSymbolicLinkKey error:nil] || link.boolValue) return nil;
-    NSURL *file = [dir URLByAppendingPathComponent:@"updates-v1.sqlite3"];
-    sqlite3 *db = NULL;
-    sqlite3_stmt *stmt = NULL;
-    id result = nil;
-    int flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_NOFOLLOW;
-    if (sqlite3_open_v2(file.fileSystemRepresentation, &db, flags, NULL) == SQLITE_OK) {
-        sqlite3_busy_timeout(db, 2000);
-        const char *setup = "CREATE TABLE IF NOT EXISTS feed(id INTEGER PRIMARY KEY,body BLOB NOT NULL);"
-                            "INSERT OR IGNORE INTO feed VALUES(1,X'');";
-        const char *sql = next ? "UPDATE feed SET body=? WHERE id=1 AND body=?" :
-                                 "SELECT body FROM feed WHERE id=1";
-        if (sqlite3_exec(db, setup, NULL, NULL, NULL) == SQLITE_OK &&
-            sqlite3_prepare_v2(db, sql, -1, &stmt, NULL) == SQLITE_OK) {
-            if (next) {
-                // Use a non-null pointer for empty values, so SQLite stores a zero-byte blob.
-                if (sqlite3_bind_blob(stmt, 1, next.bytes ?: "", (int)next.length, SQLITE_TRANSIENT) == SQLITE_OK &&
-                    sqlite3_bind_blob(stmt, 2, expected.bytes ?: "", (int)expected.length, SQLITE_TRANSIENT) == SQLITE_OK &&
-                    sqlite3_step(stmt) == SQLITE_DONE) {
-                    if (sqlite3_changes(db) == 1) result = @YES;
-                    else *conflict = YES;
-                }
-            } else if (sqlite3_step(stmt) == SQLITE_ROW) {
-                int size = sqlite3_column_bytes(stmt, 0);
-                if (size >= 0 && (NSUInteger)size <= UpdateLimit)
-                    result = size ? [[NSString alloc] initWithBytes:sqlite3_column_blob(stmt, 0)
-                                     length:size encoding:NSUTF8StringEncoding] : @"";
-            }
-        }
-    }
-    sqlite3_finalize(stmt);
-    sqlite3_close(db);
-    return result;
-}
-
-static NSData *FeedBytes(NSString *value) {
-    if (![value isKindOfClass:NSString.class] || value.length > UpdateLimit) return nil;
-    NSData *data = [value dataUsingEncoding:NSUTF8StringEncoding];
-    return data.length <= UpdateLimit ? data : nil;
-}
-
 @interface LibraryUpdates : NSObject <WKScriptMessageHandlerWithReply>
 @end
 @implementation LibraryUpdates
@@ -144,8 +88,8 @@ static NSData *FeedBytes(NSString *value) {
         id value = nil;
         NSString *error = @"更新参数无效或超过大小限制";
         BOOL writing = [op isEqual:@"write"], conflict = NO;
-        NSData *body = FeedBytes(request[@"body"]);
-        NSData *expected = FeedBytes(request[@"expected"]);
+        NSData *body = ReaderBytes(request[@"body"], UpdateLimit);
+        NSData *expected = ReaderBytes(request[@"expected"], UpdateLimit);
         if ([op isEqual:@"sha256"] && body) {
             unsigned char digest[CC_SHA256_DIGEST_LENGTH];
             CC_SHA256(body.bytes, (CC_LONG)body.length, digest);
@@ -153,7 +97,7 @@ static NSData *FeedBytes(NSString *value) {
             for (NSUInteger i=0; i<sizeof digest; i++) [hex appendFormat:@"%02x", digest[i]];
             value = hex;
         } else if ([op isEqual:@"read"] || (writing && expected && body)) {
-            value = FeedStore(writing ? expected : nil, writing ? body : nil, &conflict);
+            value = ReaderStore(NO, writing ? expected : nil, writing ? body : nil, &conflict);
             error = conflict ? @"文献库已在其他窗口更新，请重新载入" : @"无法读写本机文献更新";
         }
         dispatch_async(dispatch_get_main_queue(), ^{ reply(value, value ? nil : error); });

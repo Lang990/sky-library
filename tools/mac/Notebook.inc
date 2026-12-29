@@ -117,7 +117,7 @@ typedef void (^Response)(id _Nullable, NSString * _Nullable);
         BOOL exporting=[op isEqual:@"export"];
         NSSavePanel *panel=exporting ? NSSavePanel.savePanel : NSOpenPanel.openPanel;
         panel.allowedContentTypes=@[UTTypeJSON];
-        if (exporting) panel.nameFieldStringValue=@"Sky Library-阅读记录.json";
+        if (exporting) panel.nameFieldStringValue=@"天文文献库-阅读记录.json";
         [panel beginSheetModalForWindow:message.webView.window completionHandler:^(NSModalResponse result) {
             if (result!=NSModalResponseOK) {reply(nil,nil);return;}
             if (exporting) {

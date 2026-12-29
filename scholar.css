@@ -1,0 +1,123 @@
+/* The header action remains visible on both reader and weekly-report views. */
+.library-bar .update-tools {gap:8px}
+#scholarButton, #scholarDialog button, #scholarDialog select, #scholarDialog input {
+  font:inherit; color:inherit; border:1px solid #cedcea; background:white; min-width:0;
+  border-radius:8px; padding:7px 11px;
+}
+#scholarButton, #scholarDialog button, #scholarDialog summary, #scholarDialog select {cursor:pointer}
+#scholarButton {
+  display:inline-flex; align-items:center; gap:6px; min-height:34px; white-space:nowrap;
+  font-size:.82rem; font-weight:630; padding:4px 10px; background:#18385e; border-color:#18385e; color:white;
+}
+#scholarButton:hover {background:#255586}
+@media(max-width:1510px) {.library-bar .update-tools .read-mode {display:none}}
+@media(min-width:1091px) and (max-width:1330px) {
+  .library-bar {gap:10px}
+  .library-bar .topics {gap:10px}
+  .library-bar .topics a {font-size:.835rem;gap:4px;padding:0 1px}
+  .library-bar .thesis-prefix {display:none}
+}
+@media(min-width:1091px) and (max-width:1210px) {
+  .library-bar .topics a::before {display:none}
+}
+@media(max-width:420px) {
+  #scholarButton,#updateButton {padding:4px 7px;font-size:.77rem}
+  #scholarButton svg,#updateButton svg {display:none}
+}
+@media(max-width:350px) {.library-name svg{display:none}}
+#scholarDialog {
+  width:min(914px,calc(100% - 40px)); height:min(810px,calc(100% - 60px)); max-width:none;max-height:none;
+  border:0; border-radius:18px; padding:0; color:#192f4b; background:white;
+  font-size:.91rem; line-height:1.55; box-shadow:0 18px 82px #0c1d3f5c; overflow:hidden;
+}
+#scholarDialog[open] {display:flex; flex-direction:column}
+#scholarDialog::backdrop {background:#0d213d80}
+#scholarDialog [hidden] {display:none}
+#scholarDialog header, #scholarDialog header div,.sr-heading,.sr-line,.sr-tags,.sr-links,#srMore,#srStatus,#srStatus>div,#srExamples {
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+#scholarDialog header,.sr-heading {justify-content:space-between}
+#scholarDialog header {padding:16px 26px;border-bottom:1px solid #e2e9f0}
+#scholarDialog header span {font-size:.8rem;color:#5a7087;border-left:1px solid #d8e1ec;padding-left:12px}
+#scholarDialog :is(h2,h3,h4,p) {margin:0}
+#scholarDialog h2 {font-size:1.22rem;letter-spacing:.03em}
+#scholarDialog h3 {font-size:.98rem;overflow-wrap:anywhere}
+#scholarDialog button:hover {color:#0a6975;background:#edf9fa;border-color:#8ec1c5}
+#scholarDialog #srClose {border:none;font-size:1.5rem;background:#f0f4f8;color:#415574;width:32px;height:32px;padding:0;line-height:1}
+#scholarDialog a {color:#155d94;text-decoration:none}
+#scholarDialog a:hover {text-decoration:underline}
+#scholarDialog :focus-visible, #scholarButton:focus-visible {outline:3px solid #6fabdd;outline-offset:2px}
+.sr-body {padding:21px 26px 26px;overflow:auto;overscroll-behavior:contain;flex:1;background:#f6f9fc;scrollbar-gutter:stable}
+.sr-line {flex-wrap:nowrap}
+.sr-box {display:flex;gap:8px;align-items:center;flex:1;min-width:0;border:1px solid #becee0;border-radius:10px;background:white;padding:0 14px;color:#577490}
+.sr-box:focus-within {border-color:#0e868a;box-shadow:0 0 0 3px #09848615}
+#scholarDialog #srQuery {border:0;outline:none;font-size:1rem;flex:1;height:46px;padding:0 2px;color:#182e4b;min-width:0}
+#scholarDialog #srGo {background:#087879;color:white;border-color:#087879;font-size:.98rem;height:48px;padding:0 29px;font-weight:680}
+#scholarDialog #srGo:hover {background:#006563}
+.sr-filters {display:flex;flex-wrap:wrap;gap:10px 18px;position:relative;align-items:center;margin:14px 0 20px;font-size:.83rem;color:#48617c}
+.sr-filters label {display:flex;align-items:center;gap:7px;min-width:0}
+#scholarDialog .sr-filters :is(input,select) {height:34px;padding:4px 8px;color:#1d3e64;font-weight:550;min-width:0}
+#srAdvanced {margin-left:auto}
+#scholarDialog summary {color:#11666e;font-size:.84rem;font-weight:620;width:fit-content}
+#srAdvanced[open] {flex-basis:100%;margin:0;border-top:1px solid #dbe4ed;padding-top:10px}
+#srAdvanced>div {display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#srAuthor {width:130px}
+#scholarDialog #srMessage {color:#963b26;margin-bottom:14px}
+#srInitial {margin-top:6px;border-top:1px solid #dbe4ed;padding-top:24px}
+#srExamples {margin:14px 0;gap:8px}
+#srExamples button {font-size:.86rem;border-radius:20px;color:#21547a}
+.sr-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.sr-pair section,.sr-card {background:white;border-radius:12px;border:1px solid #dce5ee;padding:17px 20px}
+#srInitial p,#srAdvanced p,#srPrivacy {font-size:.84rem;color:#536982;line-height:1.75}
+#srInitial section p {margin-top:6px}
+#srInitial strong {color:#126974;font-size:1rem}
+#scholarDialog #srPrivacy {font-size:.79rem;padding:12px 26px;border-top:1px solid #e1e9f1}
+.sr-heading {padding-top:15px;border-top:1px solid #dbe4ed}
+.sr-heading a {font-size:.83rem}
+.sr-toolbar,#srRefine,#srRefine label,.sr-page-note {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.sr-toolbar {justify-content:space-between;margin:12px 0 16px}
+#srRefine label {gap:5px;color:#405c78;font-size:.81rem;cursor:pointer}
+#srRefine input {margin:0;accent-color:#087879}
+.sr-page-note,#srEmpty {font-size:.84rem;color:#71501c}
+#srStatus {margin:0;gap:7px 16px;font-size:.81rem;color:#4b6078}
+#srStatus>div {gap:6px}
+#srStatus strong {color:#146972}
+#srStatus .sr-fail {color:#995019}
+#srStatus button {padding:1px 8px}
+#srStatus>div::before {content:"";width:6px;height:6px;border-radius:50%;background:#0c9588}
+#srStatus .sr-fail::before {background:#c76728}
+#srStatus .sr-pending::before {background:#699bd3}
+.sr-card {margin:0 0 12px;overflow-wrap:anywhere}
+.sr-tags {gap:7px;font-size:.74rem;color:#405677;font-weight:600}
+.sr-tags span,.sr-tags a {background:#eef3f9;padding:3px 8px;border-radius:6px}
+.sr-tags .sr-arxiv {background:#fcefea;color:#964d2c}
+.sr-tags .sr-crossref {background:#e5efff;color:#255d96}
+#scholarDialog .sr-tags a {margin-left:auto;background:#e3f7f1;color:#166f64}
+#scholarDialog h4 {font-size:1.065rem;line-height:1.44;margin:9px 0 5px}
+#scholarDialog h4 a {color:#193a62}
+#scholarDialog .sr-authors {font-size:.86rem;color:#405876;max-height:4.7em;overflow:auto}
+#scholarDialog .sr-meta {font-size:.82rem;color:#526d86;margin-top:5px}
+.sr-card details {margin-top:10px}
+#scholarDialog .sr-card details p {font-size:.88rem;line-height:1.75;margin-top:7px}
+.sr-links {margin-top:12px;gap:6px 19px;font-size:.81rem}
+#srMore {justify-content:center;margin-top:17px}
+@media(max-width:710px) {
+  #scholarDialog {width:calc(100% - 12px);height:calc(100% - 16px);border-radius:12px}
+  #scholarDialog header,#scholarDialog #srPrivacy,.sr-body {padding:11px 14px}
+  .sr-body {scrollbar-gutter:auto}
+  #scholarDialog #srGo {padding:0 17px}
+  #scholarDialog .sr-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .sr-filters label {display:grid;gap:3px}
+  #srAdvanced {grid-column:1/-1;margin:0}
+  #srAdvanced>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #srAdvanced label:first-child {grid-column:1/-1}
+  #srAdvanced input {width:100%}
+  .sr-pair {grid-template-columns:1fr}
+  .sr-card {padding:14px}
+  #scholarDialog .sr-filters select {width:100%;padding:2px}
+}
+@media(max-height:540px) {
+  #scholarDialog {height:calc(100% - 10px)}
+  #scholarDialog header {padding:6px 12px}
+  #scholarDialog #srPrivacy {padding:5px 12px;line-height:1.4}
+}

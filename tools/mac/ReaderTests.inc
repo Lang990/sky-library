@@ -3,6 +3,7 @@
 - (void)startTests {
     NSURL *folder = NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
     if (![folder.lastPathComponent hasPrefix:@".reader-"]) exit(2);
+    verifyScholarURLs();
     for (NSString *url in @[@"skylibrary://bundle/unknown.js", @"skylibrary://bundle/inner/index.html",
                              @"skylibrary://live/index.html", @"skylibrary://bundle:42/index.html",
                              @"file:///index.html", @"https://bundle/index.html"]) {
@@ -25,6 +26,7 @@
 }
 
 - (void)checkPage {
+    BOOL live = [NSProcessInfo.processInfo.environment[@"SKY_LIVE_CHECK"] isEqual:@"1"];
     static BOOL previewed=NO;
     static int step = 0;
     static int wait = 0;
@@ -47,15 +49,29 @@
          "!SKY_CATALOG.works[0].zhTitle.endsWith('【测试修订】')"),
         (@"q('#updateDialog')?.open && !q('#checkUpdates').disabled && !q('#checkUpdates').hidden && "
          "q('#updateSeq').textContent==='内置 #0' && q('#updateCount').textContent===SKY_FEED_BASE.count.toLocaleString('zh-CN')+' 项'"),
-        @"!q('#updateDialog').open && q('#dkNote')?.value==='测试笔记' && q('#dkTags')?.value==='测试'"
+        @"!q('#updateDialog').open && q('#dkNote')?.value==='测试笔记' && q('#dkTags')?.value==='测试'",
+        (@"q('#scholarDialog')?.open && q('#srQuery').value==='lunar impact flashes' && !q('#srMessage').hidden && "
+          "q('#srOutput').hidden && !!window.webkit.messageHandlers.scholar && window.badSearchRejected && "
+          "q('#scholarButton').getBoundingClientRect().width>0 && document.documentElement.scrollWidth<=innerWidth"),
+        @"!q('#scholarDialog').open && q('#dkNote')?.value==='测试笔记'",
+        (@"q('#weeklyDialog')?.open && q('#wkKeywords')?.value && q('#wkGroup')?.options.length>0 && "
+         "q('#wkDate')?.value && q('#wkRun') && q('#wkSave') && q('#wkReset')"),
+        @"window.reviewed===true",
+        @"!q('#weeklyDialog').open && window.weeklyCheck==='passed' && q('#dkNote')?.value==='测试笔记'",
+        (@"q('#scholarDialog').dataset.state==='ready' && q('#srResults .sr-arxiv') && q('#srResults .sr-crossref') && "
+         "q('#srResults summary') && q('#srResults h4 a')?.href.startsWith('https://') && q('#srMore button')"),
+        @"q('#srNew').checked && !q('.sr-tags a') && document.querySelectorAll('.sr-card').length===window.unmatched",
+        @"q('#scholarDialog').dataset.state==='ready' && document.querySelectorAll('.sr-card').length>window.oldArticles",
+        @"!q('#scholarDialog').open && q('#dkNote')?.value==='测试笔记' && q('#dkTags')?.value==='测试'"
     ];
     NSString *js = [NSString stringWithFormat:
         @"(()=>{const q=s=>document.querySelector(s);return [!!(window.libraryReady && "
-        "location.hostname==='bundle' && (%@)),location.href,q('#bootDetail')?.textContent||'',window.bridgeCheck||''];})()",
+        "location.hostname==='bundle' && (%@)),location.href,q('#bootDetail')?.textContent||'',window.bridgeCheck||'',q('#srStatus')?.textContent||'',q('#srCount')?.textContent||'',window.testProblem||'',window.weeklyCheck||''];})()",
         conditions[step]];
     [self.view evaluateJavaScript:js completionHandler:^(id result, NSError *error) {
         if (error || ![result[0] boolValue]) {
-            if (++wait > 95) {
+            if (wait==12 && step>=18) NSLog(@"Search status %@",result);
+            if (++wait > (step==22 ? 600 : step>=20 ? 490 : 95) || (step>=18 && [result[6] length]>0)) {
                 NSLog(@"WebKit step %d failed %@ %@",step,result,error);
                 exit(7);
             }
@@ -63,7 +79,7 @@
             return;
         }
         // A screenshot for the public documentation, using only this disposable reader.
-        if (step == 0 && [NSProcessInfo.processInfo.arguments containsObject:@"--preview"] && !previewed) {
+        if (step == (live ? 20 : 0) && [NSProcessInfo.processInfo.arguments containsObject:@"--preview"] && !previewed) {
             previewed=YES;
             WKSnapshotConfiguration *config = [WKSnapshotConfiguration new];
             config.snapshotWidth=@1200;
@@ -72,7 +88,7 @@
                 NSBitmapImageRep *bitmap = [NSBitmapImageRep imageRepWithData:image.TIFFRepresentation];
                 NSData *jpeg = [bitmap representationUsingType:NSBitmapImageFileTypeJPEG
                                                   properties:@{NSImageCompressionFactor: @0.86}];
-                if (![jpeg writeToFile:@"docs/preview.jpg" atomically:YES]) exit(10);
+                if (![jpeg writeToFile:(live ? @"docs/online-preview.jpg" : @"docs/preview.jpg") atomically:YES]) exit(10);
                 [self checkPage];
             }];
             return;
@@ -140,9 +156,48 @@
                     "document.querySelector('#updateButton').click()";
                 break;
             case 13: instruction=@"document.querySelector('#closeUpdates').click()"; break;
+            case 14:
+                instruction=@"window.addEventListener('error',e=>window.testProblem=e.message+' '+e.lineno);"
+                    "window.addEventListener('unhandledrejection',e=>window.testProblem=String(e.reason)+' '+e.reason?.stack);"
+                    "document.querySelector('#scholarButton').click();"
+                    "document.querySelector('#srExamples button').click();"
+                    "document.querySelector('#srStart').value='2024-05-01';"
+                    "document.querySelector('#srEnd').value='2024-04-01';"
+                    "document.querySelector('#srForm').requestSubmit();"
+                    "window.webkit.messageHandlers.scholar.postMessage({url:'https://example.invalid/blocked'})"
+                    ".catch(()=>window.badSearchRejected=true);void 0";
+                break;
+            case 15:
+                instruction=@"document.querySelector('#srReset').click();document.querySelector('#srAdvanced').open=false;"
+                    "document.querySelector('#srClose').click()";
+                break;
+            case 16:
+                instruction=@"document.querySelector('#weeklyButton').click()"; break;
+            case 17: instruction=testWeeklyReview(); break;
+            case 18:
+                instruction=exerciseWeeklyStore(); break;
+            case 19:
+                if (!live) {NSLog(@"Reader WebKit verification passed.");exit(0);}
+                instruction=@"document.querySelector('#scholarButton').click();document.querySelector('#srGo').click();void 0";
+                break;
+            case 20:
+                NSLog(@"Online search %@",result);
+                instruction=@"window.oldArticles=document.querySelectorAll('.sr-card').length;"
+                    "window.unmatched=window.oldArticles-document.querySelectorAll('.sr-tags a').length;"
+                    "document.querySelector('#srNew').click()";
+                break;
+            case 21:
+                // Leave time between consecutive requests during the optional live check.
+                instruction=@"document.querySelector('#srNew').click();"
+                    "setTimeout(()=>document.querySelector('#srMore button:last-child').click(),15000);void 0"; break;
+            case 22:
+                NSLog(@"Online pagination %@",result);
+                instruction=@"document.querySelector('#srClose').click()"; break;
             default: NSLog(@"Reader WebKit verification passed."); exit(0);
         }
-        if (instruction) [self.view evaluateJavaScript:instruction completionHandler:nil];
+        if (instruction) [self.view evaluateJavaScript:instruction completionHandler:^(id value,NSError *exception){
+            if (exception) NSLog(@"Test instruction exception %@",exception);
+        }];
         [self performSelector:@selector(checkPage) withObject:nil afterDelay:0.25];
     }];
 }

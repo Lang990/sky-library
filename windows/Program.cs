@@ -29,7 +29,7 @@ namespace SkyLibrary {
 
     Reader(bool smoke) {
       test = smoke;
-      Text = "Sky Library · 天文文献库";
+      Text = "天文文献库";
       Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
       AutoScaleMode = AutoScaleMode.Dpi;
       ClientSize = new Size(1370, 910);
@@ -48,7 +48,7 @@ namespace SkyLibrary {
       if ((url.Scheme != Uri.UriSchemeHttps && url.Scheme != Uri.UriSchemeHttp) ||
           url.Host == Host || url.UserInfo.Length > 0 || url.IsLoopback) return;
       try { Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true }); }
-      catch { MessageBox.Show("请检查默认浏览器设置。", "Sky Library"); }
+      catch { MessageBox.Show("请检查默认浏览器设置。", "天文文献库"); }
     }
 
     async Task StartReader() {
@@ -68,6 +68,7 @@ namespace SkyLibrary {
         view.Settings.AreDevToolsEnabled = false;
         view.Settings.AreDefaultContextMenusEnabled = false;
         view.SetVirtualHostNameToFolderMapping(Host, assets, CoreWebView2HostResourceAccessKind.Deny);
+        Scholar.Register(view, env);
         view.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
         view.NewWindowRequested += (_, e) => {
           e.Handled = true;
@@ -79,7 +80,7 @@ namespace SkyLibrary {
           e.Cancel = true;
           if (e.IsUserInitiated) OpenExternal(u);
         };
-        view.DocumentTitleChanged += (_, __) => Text = "Sky Library · " + view.DocumentTitle;
+        view.DocumentTitleChanged += (_, __) => Text = view.DocumentTitle;
         if (test) view.NavigationCompleted += async (_, e) => {
           try {
             if (!e.IsSuccess) throw new InvalidOperationException(e.WebErrorStatus.ToString());
@@ -87,6 +88,17 @@ namespace SkyLibrary {
               if (await view.ExecuteScriptAsync("window.libraryReady === true && !document.body.classList.contains('starting')") == "true") {
                 if (step == 0) {
                   // This is a disposable WebView2 profile. Open the real dialog without going online.
+                  await Scholar.CheckBridge(view);
+                  await view.ExecuteScriptAsync("document.getElementById('weeklyButton').click()");
+                  bool ready = false;
+                  for (int attempt = 0; attempt < 60; attempt++) {
+                    if (await view.ExecuteScriptAsync(@"!!(document.getElementById('weeklyDialog').open &&
+                        document.getElementById('wkDate').value && document.getElementById('wkKeywords').value &&
+                        !document.getElementById('wkRun').disabled)") == "true") { ready = true; break; }
+                    await Task.Delay(100);
+                  }
+                  if (!ready) throw new InvalidOperationException("Weekly UI or IndexedDB unavailable");
+                  await view.ExecuteScriptAsync("document.getElementById('wkClose').click()");
                   await view.ExecuteScriptAsync("document.getElementById('updateButton').click()");
                   bool opened = false;
                   for (int attempt = 0; attempt < 60; attempt++) {
@@ -119,7 +131,7 @@ namespace SkyLibrary {
     void Fail(Exception error) {
       Environment.ExitCode = 1;
       if (test) File.WriteAllText("smoke-error.txt", error.ToString());
-      else MessageBox.Show(this, "无法打开文献库。请完整解压，并检查 Microsoft Edge WebView2 运行时。也可用浏览器打开 Library 文件夹里的 index.html。\n\n" + error.Message, "Sky Library");
+      else MessageBox.Show(this, "无法打开文献库。请完整解压，并检查 Microsoft Edge WebView2 运行时。也可用浏览器打开 Library 文件夹里的 index.html。\n\n" + error.Message, "天文文献库");
       Close();
     }
   }

@@ -4,8 +4,8 @@ const theses = catalogue.works;
 const pick = s => document.querySelector(s);
 const escapeText = s => String(s ?? "").replace(/[&<>"']/g,
   ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
-const degreeName = code => code === "master" ? "硕士" : "博士";
-const langName = code => ({zh:"中文",en:"英文",ja:"日文",fr:"法文"})[code];
+const degreeName = code => code === "master" ? "硕士" : code === "doctor" ? "博士" : "待核";
+const langName = code => ({zh:"中文",en:"英文",ja:"日文",fr:"法文"})[code] || "待核";
 // Normalize common title and author variants only in the search index.
 const variants = {
   鄭:"郑",賴:"赖",譚:"谭",蘇:"苏",葉:"叶",劉:"刘",謝:"谢",孫:"孙",許:"许",黃:"黄",
@@ -164,7 +164,7 @@ function thesisHTML(p) {
     <summary>
       <span class="thesis-name"><strong>${e(p.zhTitle)}</strong>${hasAltTitle?'<span lang="'+e(p.language)+'">'+e(p.title)+'</span>':""}
         <small>${e(p.authors)} · ${e(p.topic)}${limited?" · 仅有题录":""}</small></span>
-      <span class="thesis-level ${p.degree==='doctor'?'doctoral':'masters'}">${degreeName(p.degree)}</span>
+      <span class="thesis-level ${p.degree==='doctor'?'doctoral':p.degree==='master'?'masters':''}">${degreeName(p.degree)}</span>
       <span class="thesis-institution">${e(p.institution)}</span>
       <span class="thesis-year">${formatYear(p)}</span>
     </summary>
@@ -194,7 +194,7 @@ function initTheses() {
   pick(".literature-search").setAttribute("aria-label","筛选学位论文");
   pick(".literature-search").innerHTML=`
     <div class="search-heading"><div class="degree-tabs" role="group" aria-label="按学位筛选">
-      <button type="button" data-degree="">全部</button><button type="button" data-degree="doctor">博士论文</button><button type="button" data-degree="master">硕士论文</button>
+      <button type="button" data-degree="">全部</button><button type="button" data-degree="doctor">博士论文</button><button type="button" data-degree="master">硕士论文</button>${degreeCount("unknown")?'<button type="button" data-degree="unknown">学位待核</button>':""}
     </div><span id="searchCount" aria-live="polite"></span></div>
     <form class="search-form" id="literatureSearchForm">
       <label><span>关键词</span><input type="search" name="q" placeholder="题名、天体、院校简称或 DOI"></label>

@@ -20,7 +20,7 @@
   byId(active).setAttribute("aria-current", "page");
   document.title = label + " · 天文文献库";
   // WebKit may otherwise reuse a previous local script after a weekly update.
-  const version = native || location.protocol === "file:" ? Date.now() : "sky-0.2.0";
+  const version = native || location.protocol === "file:" ? Date.now() : "sky-0.3.0";
   mode.textContent = native ? "应用内资料" : location.protocol === "file:" ? "离线阅读" : "网页阅读";
   message.textContent = "正在载入" + label + "…";
   retry.addEventListener("click", () => location.reload());
@@ -40,7 +40,7 @@
     finish();
     message.textContent = label + "未能打开";
     detail.textContent = "未能读取或运行 " + file + "。可以先查看其他栏目。" +
-      (native ? "请重新打开 Sky Library 或重新解压完整安装包。" :
+      (native ? "请重新打开 天文文献库 或重新解压完整安装包。" :
        "请解压完整文件夹，检查 index.html 旁的数据脚本，或执行构建命令。");
     retry.hidden = false;
     state.classList.add("boot-error");
@@ -57,6 +57,7 @@
       if (name.endsWith("-data.js") && window.SkyUpdates) {
         await window.SkyUpdates.mount(name.split("-")[0]);
       }
+      if (name.endsWith("-data.js") && window.SkyLocal) await window.SkyLocal.mount(name.split("-")[0]);
       if (!finished) onload();
     };
     document.body.append(script);
