@@ -82,6 +82,7 @@
       if(!terms.length)return true;
       if(!cache.has(w.id)) cache.set(w.id,[
         w.title,w.zhTitle,w.registryTitle,w.authors,...(w.authorNames||[]),w.journal,w.institution,w.doi,w.arxivId,w.abstract,w.summary,w.status,typeName(w),
+        ...(w.versionTitles||[]),...(w.versionDois||[]),w.conceptDoi,w.correctsDoi,
         ...(w.innovation||[]),...w.objects,...w.objects.flatMap(k=>catalog.objectAliases[k]||[]),
         ...w.tags,...w.topics, ...w.events.flatMap(e=>[e.doi,e.arxivId])
       ].map(plain).join(" "));

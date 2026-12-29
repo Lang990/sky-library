@@ -20,7 +20,7 @@
   byId(active).setAttribute("aria-current", "page");
   document.title = label + " · 天文文献库";
   // WebKit may otherwise reuse a previous local script after a weekly update.
-  const version = native || location.protocol === "file:" ? Date.now() : "sky-0.3.0";
+  const version = native || location.protocol === "file:" ? Date.now() : "sky-0.3.1";
   mode.textContent = native ? "应用内资料" : location.protocol === "file:" ? "离线阅读" : "网页阅读";
   message.textContent = "正在载入" + label + "…";
   retry.addEventListener("click", () => location.reload());

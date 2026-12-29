@@ -23,6 +23,9 @@
   "scholar.css",
   "weekly-presets.js",
   "weekly-engine.js",
+  "weekly-notices.js",
+  "weekly-special.js",
+  "weekly-ads.js",
   "weekly-store.js",
   "weekly.js",
   "weekly.css"

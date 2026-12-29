@@ -154,6 +154,7 @@ function searchableText(paper) {
   return normalizeSearchValue([
     paper.title, paper.preprintTitle, paper.zhTitle, paper.batch, paper.batch==="20261222-continuation"?"12月22日补录":"",
     paper.doi, paper.dataDoi, paper.relatedDoi, paper.preprintDoi, paper.arxivId, paper.arxivBaseId, paper.bibcode,
+    ...(paper.versionTitles||[]),...(paper.versionDois||[]),paper.conceptDoi,paper.correctsDoi,
     paper.links?.arxiv?.includes("/abs/") ? paper.links.arxiv.split("/abs/")[1] : "",
     paper.categoryLabel, paper.journal, paper.lunarStatus, paper.eventType,
     paper.abstract, paper.summary, paper.sourceAbstract,

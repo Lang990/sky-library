@@ -37,7 +37,14 @@
 #weeklyDialog :is(#wkRange,small,#wkNote,#wkLog,.wk-empty) {display:block;font-size:13px;color:#526b86;margin:0}
 #weeklyDialog :is(#wkLast,#wkReset) {color:#176a7d;font-size:13px;padding:4px 0;background:transparent;border:none}
 #weeklyDialog input[type=checkbox] {margin:0 5px 0 0;vertical-align:-2px;width:15px;height:15px;accent-color:#077a79;cursor:pointer}
-#weeklyDialog #wkSources {font-size:13px;gap:5px;justify-content:space-between}
+#weeklyDialog #wkSources {display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:5px 10px}
+#weeklyDialog #wkSources label {display:flex;align-items:center;gap:6px;min-height:27px}
+#weeklyDialog #wkPublic {padding:10px 12px;background:#f4f9fb;border-radius:9px;margin:10px 0}
+#weeklyDialog #wkPublic p {font-size:13px;margin:5px 0;overflow-wrap:anywhere}
+#weeklyDialog #wkInstitutes {margin:8px 0;padding:8px 0;border-block:1px solid #d5e4ee}
+#weeklyDialog #wkBib {display:block;width:100%;resize:vertical;margin:6px 0;font-size:13px}
+#weeklyDialog #wkCompared {max-height:220px;overflow:auto}
+#weeklyDialog #wkNext {background:#e7f6f4;color:#116669;border-color:#b7ddda}
 #weeklyDialog .wk-only {font-size:13px}
 #weeklyDialog .wk-main>.wk-line:first-child {font-size:16px;margin-bottom:12px}
 #weeklyDialog #wkBar {height:7px;width:100%;accent-color:#078989}

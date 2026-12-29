@@ -45,19 +45,20 @@
   async function download(url) {
     if(location.protocol==="skylibrary:") return window.webkit.messageHandlers.scholar.postMessage({url});
     const windows=location.hostname==="reader.sky-library.invalid";
+    const cap=["https://mpec.jostjahn.de/MPECS-LIST.tsv","https://www.astronomerstelegram.org/?displayall"].includes(url)?16*1024*1024:CAP;
     const endpoint=windows?"https://scholar.sky-library.invalid/search?url="+encodeURIComponent(url):url;
     const abort=new AbortController(), limit=setTimeout(()=>abort.abort(),49000);
     try {
       const res=await fetch(endpoint,{signal:abort.signal,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
       if(!res.ok) throw new Error(res.status===429?"请求较多（429），请稍后重试。":"服务暂不可用（"+res.status+"）。");
-      if(Number(res.headers.get("content-length"))>CAP) throw new Error("返回内容过大，请缩小搜索范围。");
+      if(Number(res.headers.get("content-length"))>cap) {abort.abort();throw new Error("返回内容过大，请缩小搜索范围。");}
       const reader=res.body.getReader(), decoder=new TextDecoder();
       let size=0,text="";
       while(true) {
         const part=await reader.read();
         if(part.done) break;
         size+=part.value.byteLength;
-        if(size>CAP) {abort.abort(); throw new Error("返回内容过大，请缩小搜索范围。");}
+        if(size>cap) {abort.abort(); throw new Error("返回内容过大，请缩小搜索范围。");}
         text+=decoder.decode(part.value,{stream:true});
       }
       return text+decoder.decode();
@@ -135,7 +136,7 @@
     // Weekly and lunar views normally don't load the unified index.
     loadingCatalog=new Promise(resolve=>{
       const script=el("script");
-      script.src="./catalog-data.js?v=sky-0.3.0";
+      script.src="./catalog-data.js?v=sky-0.3.1";
       script.onload=async()=>{
         try {await window.SkyUpdates?.mount("catalog");await window.SkyLocal?.mount("catalog");} catch { /* local index remains usable */ }
         resolve();

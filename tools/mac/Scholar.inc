@@ -1,10 +1,22 @@
 // SPDX-License-Identifier: MIT
-// Only the three anonymous search endpoints are available to the bundled page.
+// Anonymous bibliographic endpoints and fixed public directory routes only.
 // The bridge has no file, update channel, clipboard, or notebook operations.
 static const NSUInteger ScholarByteLimit = 6 * 1024 * 1024;
 
 static NSURL *ScholarURL(NSString *text) {
     if (![text isKindOfClass:NSString.class] || text.length > 8192) return nil;
+    NSString *directory = @"^https://(?:"
+        "www[.]minorplanetcenter[.]net/mpec/RecentMPECs[.]html|"
+        "mpec[.]jostjahn[.]de/MPECS-LIST[.]tsv|"
+        "cbat[.]eps[.]harvard[.]edu/cbet/RecentCBETs[.]html|"
+        "www[.]astronomerstelegram[.]org/(?:[?]displayall)?|"
+        "aero[.]cst[.]nihon-u[.]ac[.]jp/abe-s/[0-9]{4}/(?:0[1-9]|1[0-2])/(?:page/[1-9][0-9]{0,2}/)?|"
+        "www[.]alpo-astronomy[.]org/Lunar/Programs/ImpactBlog[?]pg=[1-9][0-9]{0,2}|"
+        "britastro[.]org/section_news_item/[a-z0-9][a-z0-9-]{0,180}|"
+        "britastro[.]org/(?:page/[1-9][0-9]{0,2})?[?]s=impact[+]flashes&year=[0-9]{4}&monthnum=(?:[1-9]|1[0-2])|"
+        "api[.]figshare[.]com/v2/articles[?]item_type=8&order=published_date&order_direction=asc&page_size=100&page=[1-9][0-9]{0,2}&published_since=[0-9]{4}-[0-9]{2}-[0-9]{2})$";
+    if ([text rangeOfString:directory options:NSRegularExpressionSearch].length == text.length && text.length)
+        return [NSURL URLWithString:text];
     BOOL arxiv = [text hasPrefix:@"https://export.arxiv.org/api/query?"];
     BOOL datacite = [text hasPrefix:@"https://api.datacite.org/dois?"];
     if (!arxiv && !datacite && ![text hasPrefix:@"https://api.crossref.org/works?"]) return nil;
@@ -45,12 +57,16 @@ static NSURL *ScholarURL(NSString *text) {
 @property(nonatomic,copy) Response reply;
 @property(nonatomic,strong) NSMutableData *bytes;
 @property(nonatomic,copy) NSString *failure;
+@property(nonatomic) NSUInteger limit;
 @end
 
 @implementation ScholarDownload
 - (void)start:(NSURL *)url reply:(Response)reply {
     self.reply = reply;
     self.bytes = NSMutableData.new;
+    self.limit = ([url.absoluteString isEqual:@"https://mpec.jostjahn.de/MPECS-LIST.tsv"] ||
+                  [url.absoluteString isEqual:@"https://www.astronomerstelegram.org/?displayall"])
+        ? 16 * 1024 * 1024 : ScholarByteLimit;
     NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
     config.URLCache = nil;
     config.URLCredentialStorage = nil;
@@ -62,7 +78,7 @@ static NSURL *ScholarURL(NSString *text) {
     NSURLSession *session = [NSURLSession sessionWithConfiguration:config delegate:self
                                                    delegateQueue:NSOperationQueue.mainQueue];
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
-    [request setValue:@"SkyLibrary/0.3.0 (https://github.com/Lang990/sky-library)" forHTTPHeaderField:@"User-Agent"];
+    [request setValue:@"SkyLibrary/0.3.1 (https://github.com/Lang990/sky-library)" forHTTPHeaderField:@"User-Agent"];
     [[session dataTaskWithRequest:request] resume];
     [session finishTasksAndInvalidate];
 }
@@ -79,12 +95,12 @@ static NSURL *ScholarURL(NSString *text) {
     if (code == 429) self.failure = @"检索来源暂时限流（429），请稍后再试。";
     else if (code != 200 && !self.failure)
         self.failure = [NSString stringWithFormat:@"检索来源暂时无法返回结果（HTTP %ld）。",(long)code];
-    else if (response.expectedContentLength > (int64_t)ScholarByteLimit)
+    else if (response.expectedContentLength > (int64_t)self.limit)
         self.failure = @"检索结果过大，请缩小查询范围。";
     completion(self.failure ? NSURLSessionResponseCancel : NSURLSessionResponseAllow);
 }
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveData:(NSData *)chunk {
-    if (chunk.length > ScholarByteLimit - self.bytes.length) {
+    if (chunk.length > self.limit - self.bytes.length) {
         self.failure = @"检索结果过大，请缩小查询范围。";
         [task cancel];
         return;

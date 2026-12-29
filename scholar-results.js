@@ -31,6 +31,26 @@
   const arxivURL = id => id ? "https://arxiv.org/abs/"+id : "";
   const arxivDOI = doi => /^10\.48550\/arxiv\./i.test(doi) ? arxivKey(doi.slice(15)) : "";
   const correction = v => /^(?:(?:erratum|errata|corrigendum|corrigenda|correction|author correction|publisher correction|retraction)\b|勘误|更正|撤稿)/i.test(v);
+  const unique = values => [...new Set(values.filter(Boolean))];
+  // These relations identify a version of the same work. Do not treat a
+  // reference, supplement, dataset or a correction target as a DOI alias.
+  function crossrefRelations(item,doi) {
+    const versions=[], ids=[];
+    for(const key of ["has-preprint","is-preprint-of","is-identical-to"]) {
+      for(const entry of list(item.relation?.[key])) {
+        const ref=doiKey(entry?.id), id=arxivDOI(ref)||arxivKey(entry?.id);
+        if(id) ids.push(id);
+        else if(ref&&ref!==doi) versions.push(ref);
+      }
+    }
+    const result={};
+    if(unique(ids).length===1) result.arxivId=ids[0];
+    if(versions.length) result.versionDois=unique(versions);
+    const targets=list(item["update-to"]).filter(e=>/^(correction|erratum|corrigendum|retraction)$/i.test(text(e?.type)))
+      .map(e=>doiKey(e?.DOI)).filter(d=>d&&d!==doi);
+    if(unique(targets).length===1) result.correctsDoi=targets[0];
+    return result;
+  }
   function dateParts(parts) {
     if (!Array.isArray(parts) || !parts.length || parts.length>3 || !parts.every(Number.isInteger)) return "";
     const [y,m=1,d=1]=parts;
@@ -55,11 +75,11 @@
     for (const item of m.items) {
       const title=first(item?.title) || first(item?.["original-title"]);
       if (!title) continue;
-      const doi=doiKey(item.DOI), arxivId=arxivDOI(doi);
+      const doi=doiKey(item.DOI), relations=crossrefRelations(item,doi), arxivId=arxivDOI(doi)||relations.arxivId||"";
       const authors=list(item.author).map(a=>text(a?.name) || [text(a?.given),text(a?.family)].filter(Boolean).join(" ")).filter(Boolean).join(", ");
       const journal=first(item["container-title"])||first(item.institution?.[0]?.name)||first(item.publisher);
       const preprint=item.type==="posted-content" && item.subtype==="preprint";
-      const kind=correction(title) ? (/^(retraction|撤稿)/i.test(title)?"撤稿通知":"勘误") :
+      const kind=correction(title)||relations.correctsDoi ? (/^(retraction|撤稿)/i.test(title)?"撤稿通知":"勘误") :
         preprint ? "预印本" : types.get(item.type)||"文献资料";
       let date="", dateLabel="";
       const fields=[["published-online","在线出版"],["published-print","印刷出版"],["published","出版"],["issued","发行"]];
@@ -69,7 +89,7 @@
         if (date) { dateLabel=item.type==="posted-content"?"发布":label; break; }
       }
       const doiUrl=doiURL(doi), arxivUrl=arxivURL(arxivId);
-      rows.push({source:"crossref",sources:["crossref"],title,authors,journal,date,dateLabel,
+      rows.push({...relations,source:"crossref",sources:["crossref"],title,authors,journal,date,dateLabel,
         submitted:"",published:date,updated:"",doi,arxivId,abstract:plain(item.abstract),kind,
         url:doiUrl||arxivUrl,doiUrl,arxivUrl,journalRef:"",localId:""});
       if (typeof annotate==="function") annotate(rows[rows.length-1],item);
@@ -103,27 +123,67 @@
   }
 
   const normalize = value => text(value).normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+  const titleKey = s=>normalize(text(s).replace(/\bnear[-‐‑–\s]earth objects?\b/gi, m=>/s$/i.test(m)?"NEOs":"NEO"));
   const primary = row => row.publicationType==="erratum" || /勘误|撤稿/.test(row.kind||"") || correction(text(row.title));
+  const noticeSources=["mpec","cbet","atel"];
+  function sourceURL(row) {
+    const url=text(row.url);
+    if(!/^https:\/\//i.test(url)) return "";
+    if(row.source==="lunarweb" && window.SkySpecial?.isLunarURL(url)) return url;
+    if(row.source==="theses" && window.SkySpecial?.isThesisURL?.(url)) return url;
+    if(noticeSources.includes(row.source)) {
+      const id=window.SkyNotices?.noticeId(url);
+      if(id && id.toLowerCase().startsWith(row.source+" ") && (!row.noticeId||row.noticeId===id)) return url;
+    }
+    return "";
+  }
+  function notice(row) {
+    const url=row.links?.original||row.links?.source||row.links?.record||row.url;
+    const parsed=url && /minorplanetcenter|cbat\.eps\.harvard|astronomerstelegram/.test(url) && window.SkyNotices?.noticeId(url);
+    if(parsed) return normalize(parsed);
+    const title=/^(?:MPEC\s+\d{4}-[A-Z]\d+|(?:CBET|ATel)\s*#?\s*\d+)\b/i.exec(text(row.title));
+    const mpec=/^10\.48377\/mpec\/(\d{4}-[a-z]\d+)$/i.exec(doiKey(row.doi));
+    return normalize(title?.[0]||(mpec?"MPEC "+mpec[1]:""));
+  }
   function family(row) {
     if (primary(row)) return "correction";
     if (row.degree || row.publicationType==="dissertation" || row.kind==="学位论文") return "thesis";
     if (row.publicationType==="dataset" || row.kind==="数据集") return "dataset";
     if (row.publicationType==="software" || row.kind==="软件") return "software";
+    if (["circular","telegram","bulletin"].includes(row.publicationType)) return "notice";
+    if (["conference-abstract","proceedings-article","presentation","poster"].includes(row.publicationType)) return "meeting";
     return "paper";
   }
   function identity(row) {
-    const dois=new Set(), arxivs=new Set();
+    const dois=new Set(), arxivs=new Set(), external=new Set();
     for (const record of [row,...list(row.events)]) {
       const doi=doiKey(record?.doi), id=arxivKey(record?.arxivId)||arxivKey(record?.arxivBaseId)||arxivDOI(doi);
       if (doi && !arxivDOI(doi)) dois.add(doi);
       if (id) arxivs.add(id);
     }
-    const titles=new Set([row.title,row.registryTitle,row.preprintTitle].map(normalize).filter(Boolean));
-    return {row,dois,arxivs,titles,group:family(row)};
+    for(const ref of [...list(row.versionDois),row.preprintDoi]) {
+      const doi=doiKey(ref);
+      if(arxivDOI(doi)) arxivs.add(arxivDOI(doi));
+      else if(doi) dois.add(doi);
+    }
+    const bulletin=notice(row);
+    if(bulletin) external.add(bulletin);
+    const url=row.links?.source||row.links?.record||row.url;
+    const lunarPage=url && window.SkySpecial?.isLunarURL(url);
+    if(lunarPage) {
+      // ALPO's running list moves to subsequent pages over time.
+      external.add(url.includes("alpo-astronomy.org/")?"alpo:"+text(row.date)+":"+titleKey(row.title):url);
+    }
+    if(url && window.SkySpecial?.isThesisURL?.(url)) external.add(url);
+    const titles=new Set([row.title,row.registryTitle,row.preprintTitle,...list(row.versionTitles)].map(titleKey).filter(Boolean));
+    const concept=doiKey(row.conceptDoi);
+    return {row,dois,arxivs,external,titles,concept,group:bulletin?"notice":lunarPage?"lunarweb":family(row)};
   }
   function keys(record) {
-    return [...Array.from(record.dois,x=>"d:"+x),...Array.from(record.arxivs,x=>"a:"+x),
-            ...Array.from(record.titles,x=>"t:"+x)];
+    const out=[...Array.from(record.dois,x=>"d:"+x),...Array.from(record.arxivs,x=>"a:"+x),
+      ...Array.from(record.external,x=>"e:"+x),...Array.from(record.titles,x=>"t:"+x)];
+    if(record.concept) out.push("d:"+record.concept);
+    return out;
   }
   function index(map,record) {
     for (const key of keys(record)) {
@@ -133,15 +193,18 @@
   }
   const common=(a,b)=>Array.from(a).some(v=>b.has(v));
   const clash=(a,b)=>a.size && b.size && !common(a,b);
+  const authorTokens=r=>new Set(text(r.authors).split(/[,;，、\s]+/).slice(0,3).map(normalize).filter(s=>s.length>1));
   function score(a,b) {
-    if (a.group!==b.group || clash(a.dois,b.dois) || clash(a.arxivs,b.arxivs)) return 0;
-    if (common(a.dois,b.dois) || common(a.arxivs,b.arxivs)) return 2;
-    if (!common(a.titles,b.titles)) return 0;
+    if (a.group!==b.group || clash(a.arxivs,b.arxivs)) return 0;
+    if (common(a.dois,b.dois) || common(a.arxivs,b.arxivs) || common(a.external,b.external)) return 3;
+    // A concept DOI can span an entire changing survey. Do not use it as
+    // an unconditional alias across different titles or correction notices.
+    const concept=(a.concept && (a.concept===b.concept || b.dois.has(a.concept))) || (b.concept && a.dois.has(b.concept));
+    if(!common(a.titles,b.titles) || clash(a.external,b.external)) return 0;
+    if(concept) return 2;
+    if(clash(a.dois,b.dois)) return 0;
     const length=Math.max(...Array.from(a.titles,v=>v.length));
-    // A title alone is unreliable for very short notices. Compare author
-    // tokens even when an index represents "Family, Given" in reverse order.
-    const tokens=r=>new Set(text(r.authors).split(/[,;，、\s]+/).slice(0,3).map(normalize).filter(s=>s.length>1));
-    const left=tokens(a.row), right=tokens(b.row);
+    const left=authorTokens(a.row), right=authorTokens(b.row);
     if (clash(left,right) || (!common(left,right) && length<18)) return 0;
     return 1;
   }
@@ -156,15 +219,69 @@
     }
     return found;
   }
+  function versions(a,b,main) {
+    const conceptDoi=doiKey(main.conceptDoi)||doiKey(a.conceptDoi)||doiKey(b.conceptDoi);
+    const versionDois=unique([a.doi,b.doi,...list(a.versionDois),...list(b.versionDois)].map(doiKey))
+      .filter(d=>d!==doiKey(main.doi) && d!==conceptDoi && !arxivDOI(d));
+    const versionTitles=unique([a.title,b.title,...list(a.versionTitles),...list(b.versionTitles)].map(text))
+      .filter(t=>t!==main.title);
+    return {...(conceptDoi?{conceptDoi}:{}),...(versionDois.length?{versionDois}:{}),...(versionTitles.length?{versionTitles}:{})};
+  }
   function combine(a,b) {
-    const [main,other]=a.source==="crossref"?[a,b]:[b,a];
-    const result={...main,sources:[...new Set([...a.sources,...b.sources])]};
+    const priority=r=>(r.noticeId && sourceURL(r)?20:r.publicationType==="journal-article"||r.kind==="期刊论文"?10:0)
+      +(r.source==="crossref"?4:r.source==="arxiv"?1:2);
+    const [main,other]=priority(a)>=priority(b)?[a,b]:[b,a];
+    const result={...main,sources:unique([...(a.sources||[a.source]),...(b.sources||[b.source])])};
     for (const k of ["authors","abstract","submitted","published","updated","journalRef","arxivId","arxivUrl","doi","doiUrl","url"]) {
       result[k]=main[k]||other[k]||"";
+    }
+    Object.assign(result,versions(a,b,result));
+    if(!result.correctsDoi && other.correctsDoi) result.correctsDoi=other.correctsDoi;
+    if(!sourceURL(result) && (sourceURL(other)||other.sourceUrl)) {
+      result.sourceUrl=sourceURL(other)||other.sourceUrl;
+      result.urlSource=sourceURL(other)?other.source:other.urlSource;
     }
     if (a.source==="arxiv" && b.source==="arxiv") {
       result.updated=[a.updated,b.updated].sort().at(-1)||"";
       result.submitted=result.date=[a.date,b.date].filter(Boolean).sort()[0]||"";
+    }
+    return result;
+  }
+  // The current title of a revised arXiv submission may be the only bridge
+  // between a differently titled old card and this week's journal record.
+  // Never turn the revision itself into another first-submission event.
+  function linkRevisions(rows,updated) {
+    if(!updated?.length) return rows;
+    const revisions=new Map();
+    for(const r of updated) if(r.source==="arxiv" && arxivKey(r.arxivId)) index(revisions,identity(r));
+    return rows.map(row=>{
+      if(row.publicationType!=="journal-article" || !doiKey(row.doi) || row.arxivId) return row;
+      const pre=find(revisions,identity(row))?.row;
+      if(!pre || (doiKey(pre.doi) && doiKey(pre.doi)!==doiKey(row.doi))) return row;
+      return combine(row,pre);
+    });
+  }
+  // A revised submission may supply a new DOI before the publication is
+  // discoverable in a weekly title search. Check its publication metadata,
+  // without putting the arXiv revision date into the publication filter.
+  function revisionChecks(run,updated) {
+    if(!run.options?.sources?.includes("crossref") || !updated?.length) return [];
+    const {start,end}=run.week;
+    const seen=new Set([...run.pending,...run.done,...(run.deferred||[])].map(t=>t.id));
+    const known=new Set(run.rows.filter(r=>r.publicationType==="journal-article").map(r=>doiKey(r.doi)));
+    const result=[];
+    for(const row of updated) {
+      const doi=doiKey(row.doi), id="crossref-doi-"+doi;
+      if(row.source!=="arxiv" || !arxivKey(row.arxivId) || !doi || arxivDOI(doi) || doi.includes(",") ||
+        !row.submitted || row.submitted>=start || !(row.updated>=start && row.updated<=end) ||
+        seen.has(id) || known.has(doi)) continue;
+      const url="https://api.crossref.org/works?"+new URLSearchParams({
+        "query.bibliographic":doi,filter:"doi:"+doi,rows:1,offset:0});
+      if(url.length>3500) continue;
+      seen.add(id);
+      result.push({id,source:"crossref",label:"修订稿 DOI 核对 · "+doi,url,page:1,size:1,group:id,
+        start,end,maxPages:1,revision:false,checkDoi:doi,
+        relevance:{topic:row.topic,reason:"修订稿 DOI · "+row.arxivId,simulation:!!row.simulation}});
     }
     return result;
   }
@@ -184,6 +301,30 @@
   }
   // Avoid re-indexing thousands of unmodified local records when paging.
   const cache=new WeakMap();
+  // A changed title with a similar first author is a hint for the reader,
+  // never a key for automatic deduplication or a change to an existing work.
+  const words=s=>new Set(text(s).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)
+    ?.filter(w=>!/^(?:and|the|for|from|with|that|this|are|into|using|new|study|comet|comets|cometary)$/.test(w)));
+  const firstFamily=w=>normalize(text(w.authors).split(/[,;，、]/)[0].trim().split(/\s+/).at(-1));
+  function possibleVersion(row,works) {
+    if(row.publicationType!=="journal-article" || row.arxivId || !doiKey(row.doi)) return;
+    const author=firstFamily(row), title=words(row.title);
+    if(author.length<3 || title.size<5) return;
+    const catalog=cache.get(works);
+    if(!catalog) return;
+    catalog.preprints??=works.filter(w=>w.arxivId && ["preprint","accepted-manuscript"].includes(w.publicationType))
+      .map(w=>({w,author:firstFamily(w),title:words(w.title)}));
+    let found;
+    for(const p of catalog.preprints) {
+      if(p.w.date>row.date || p.author!==author) continue;
+      const n=[...title].filter(t=>p.title.has(t)).length;
+      if(n<5 || n/Math.min(title.size,p.title.size)<0.55) continue;
+      if(found) return;
+      const {id,title:earlier,arxivId,doi}=p.w;
+      found={id,title:earlier,arxivId,doi};
+    }
+    return found;
+  }
   function merge(rows,works=[]) {
     let library=cache.get(works);
     if (!library || library.length!==works.length) {
@@ -197,11 +338,13 @@
       const match=find(online,item);
       if (match) {
         match.row=combine(match.row,item.row);
-        for (const key of ["dois","arxivs","titles"]) for (const val of item[key]) match[key].add(val);
+        for (const key of ["dois","arxivs","titles","external"]) for (const val of item[key]) match[key].add(val);
+        if(!match.concept) match.concept=item.concept;
         index(online,match);
       } else {grouped.push(item);index(online,item);}
     }
     return grouped.map(item=>({...item.row,localId:find(library.map,item)?.row.id||""}));
   }
-  window.SkyResults=Object.freeze({crossref,arxiv,merge,lookup,plain,doiKey,doiURL,arxivDOI,arxivKey,arxivURL});
+  window.SkyResults=Object.freeze({crossref,arxiv,merge,lookup,plain,doiKey,doiURL,arxivDOI,arxivKey,arxivURL,
+    linkRevisions,revisionChecks,possibleVersion,sourceURL,versions});
 })();

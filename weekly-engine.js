@@ -5,6 +5,9 @@
   "use strict";
   const presets = root.SkyWeeklyPresets;
   const sources = ["arxiv","crossref","datacite"];
+  const providers=[...sources,"mpec","cbet","atel","lunarweb","theses"];
+  const moduleFor=s=>["mpec","cbet","atel"].includes(s)?root.SkyNotices:
+    ["lunarweb","theses"].includes(s)?root.SkySpecial:null;
   const day = 86400000;
   const iso = ms=>new Date(ms).toISOString().slice(0,10);
   const lines = v=>Array.isArray(v) ? v : typeof v==="string" ? v.split(/[\n,，;；]+/) : [];
@@ -60,9 +63,9 @@
     return kept;
   }
   const compactDate=s=>s.replace(/-/g,"");
-  function plan({start,end,keywords=presets,sources:allowed=sources,maxPages=2}={}) {
+  function plan({start,end,keywords=presets,sources:allowed=providers,maxPages=0,customOnly=false}={}) {
     if(!dateOk(start)||!dateOk(end)||start>end) throw new Error("请选择有效的检索日期。");
-    if(!Number.isInteger(maxPages)||maxPages<1||maxPages>10) throw new Error("分页数应为 1 到 10 页。");
+    if(!Number.isInteger(maxPages)||maxPages<0||maxPages>10) throw new Error("请选择自动分页或每组 1 到 10 页。");
     const kw=normalize(keywords),tasks=[],counts={arxiv:0,crossref:0,datacite:0};
     function enabled(source){return Array.isArray(allowed)&&allowed.includes(source);}
     function add(source,label,url,size,revision=false) {
@@ -76,7 +79,7 @@
       if(!enabled(source)||!terms.length) return;
       let group=[],part=1;
       for(const term of terms) {
-        if(group.length && (group.length>=limit || build([...group,term]).length>3500)) {
+        if(group.length && (group.length>=limit || build([...group,term]).length>(source==="arxiv"?1900:3500))) {
           add(source,label+" · "+part++,build(group),size);
           group=[];
         }
@@ -145,6 +148,9 @@
       const update=[...anchors,...moon,...kw.custom.slice(0,5)];
       if(update.length && ax(aq(update),true).length<=3500) add("arxiv","近期修订核对",ax(aq(update),true),80,true);
     }
+    if(!customOnly && astro) for(const mod of [root.SkyNotices,root.SkySpecial]) {
+      if(mod) tasks.push(...mod.plan({start,end,keywords:kw,sources:allowed,maxPages}).filter(t=>enabled(t.source)));
+    }
     return tasks;
   }
 
@@ -169,18 +175,18 @@
       const hit=(topic,term,simulation=false)=>({topic,simulation,reason:term});
       const lunar=find.lunar(s,words), sim=find.simulation(s,words);
       const moon=/\b(?:lunar|moon|lunation|cislunar|lcross|smart 1|kaguya)\b|月球|月面|月表|月の|月探査機/.test(s);
-      const light=/\b(?:flashes|flash|luminous efficiency|optical emission|light emission|radiative efficiency|transient light|impact light|light curves?)\b|发光|發光|発光|闪光|閃光|閃焰|闪焰|フラッシュ/.test(s);
       const impact=/\b(?:meteoroids?|meteoric|meteors?|meteorites?|impacts?|impacted|impacting|impactors?|leonids?|meteor shower|hypervelocity)\b|撞击|撞擊|碰撞|衝突/.test(s);
       const project=/\b(?:neliota|pynaple|lumio (?:mission|cubesat|cam)|lunar meteoroid impacts? observer|twin impact lunar telescope|lunar flash investigation)\b/.test(s);
       const lunarMission=/\blumio\b/.test(s) && /\b(?:orbit|cubesat|radio science|mission|trajectory|spacecraft|satellite)\b/.test(s) ||
         /(?:equuleus.*delphinus|delphinus.*equuleus|月探査機搭載カメラ.*delphinus)/.test(s);
-      const lab=impact && light && !/\b(?:jupiter|jovian|venus|martian)\b/.test(s) &&
+      const flash=/\b(?:flashes|flash|luminous efficiency|impact luminosity|impact light|light emission|optical emission|radiative efficiency)\b|闪光|閃光|闪焰|閃焰|发光|發光|発光|フラッシュ/.test(s);
+      const lab=impact && flash && !/\b(?:jupiter|jovian|venus|martian)\b/.test(s) &&
         /\b(?:regolith simulant|hypervelocity|laboratory|experimental|hydrocode|impact experiments?|modeling|modelling)\b|超高速|衝突閃光/.test(s);
       if (lunar && (project || lunarMission || customLunar(s,words) || /月闪|月閃|月面閃光|月面闪光|月面衝突せん光|流星[体體]撞月|ay çarpma parlam/.test(s) ||
-          (moon && light && (impact || /\b(?:lunar|moon) flash(?:es)?\b/.test(s))) ||
-          (moon && impact && /\b(?:monitoring|observations?|observatory|photometric|detections?|lumio|telescope|lroc|meteoroid impacts?|lunar meteors?)\b/.test(s)) ||
-          (moon && /\b(?:lumio|equuleus|delphinus)\b/.test(s)) || lab) ||
-          (generalFlash && ((moon && impact && light)||lunarMission))) {
+          (moon && flash && (impact || /\b(?:lunar|moon) flash(?:es)?\b/.test(s))) ||
+          (moon && impact && /\b(?:lunar impact monitoring|monitoring lunar impacts|meteoroid impacts? on the moon|lunar meteoroid impacts?|lunar meteors?|fresh (?:lunar )?impact craters?)\b/.test(s)) ||
+          (moon && /\b(?:lumio|equuleus)\b/.test(s)) || lab) ||
+          (generalFlash && ((moon && impact && flash)||lunarMission))) {
         return hit("lunar","月闪 · "+(lunar||(lunarMission?"月闪任务":"月面撞击发光"))+(sim?" · "+sim:""),!!sim);
       }
       // Explicitly added words can describe any discipline. Astronomy-only
@@ -188,18 +194,28 @@
       if(custom) return hit("custom","自定义 · "+custom);
       const category=find.categories(s,words), topic=find.topics(s,words);
       const alias=find.aliases(s,words);
+      const provisional=/\b(?:18|19|20)\d\d\s*[A-HJ-Y][A-HJ-Z]\s*\d{0,3}\b/.test(raw);
+      const numbered=/\(\d{3,7}\)\s*(?:\d{4}|[A-Z][a-z]+)/.test(raw);
+      const centaurContext=provisional || numbered ||
+        /\b(?:tno|tnos|trojans|chiron|chariklo|echeclus|giant planets?|high inclination|uranus|neptune|dynamical evolution|minor planets?|planetesimals?|astrometr(?:y|ic)|stellar occultations?|geometric albedo)\b/.test(s);
       const designation=/(?:^|[^\p{L}\p{N}])(?:[cdpxai]\/\s*(?:[12]\d{3})\s*[a-z]\d{1,3}|\d{1,4}[pi]\/\s*[\p{L}’‘ʻ']|\d{1,4}p\b(?=\s+(?:dust|nucleus|coma|jets?|outbursts?|activity)))/iu.test(raw);
-      const astro=designation || /\b(?:comets|exocomets?|asteroids?|meteoroids?|kuiper belt|planetary|solar system|small bodies|trans neptunian|oort cloud|heliocentric|interstellar|aphelion|perihelion|orbital|orbits?|outgassing|dust tails?|rosetta mission|centaur object|sublimation)\b|彗星|小行星|太阳系|太陽系/i.test(s);
+      const astro=designation || row.source==="mpec" || row.source==="cbet" || /\b(?:comets|exocomets?|asteroids?|meteoroids?|kuiper belt|planetary|solar system|small bodies|trans neptunian|oort cloud|heliocentric|interstellar|aphelion|perihelion|orbital|orbits?|outgassing|dust tails?|rosetta mission|centaur object|sublimation)\b|彗星|小行星|太阳系|太陽系/i.test(s);
       if (customClasses(s,words)) return hit("comet","类别 · "+customClasses(s,words));
+      if(!designation && !numbered && !provisional) {
+        if(/\b(?:cellular oxygen metabolism|f actin|filopodia|microtubules?|clonal observation from methylation|comet assay|comet metric|comet scores?|genotoxicity|comet tail (?:artifact|artefact)|double comet conjecture|gilbreath triangle|graph polynomials|prime partitions|comet growing full body|cometary (?:globules?|nebulae?|h ii|hii))\b/.test(s)) return null;
+        if(/\b(?:mythology|greek myth|short story|mount pelion|roman literature)\b/.test(s) && /\b(?:chiron|phaethon|centaurs?)\b/.test(s))return null;
+        if(!category && /\b(?:occurrence download|bycatch|tropicbirds?|phaethon (?:rubricauda|aethereus|lepturus)|seneca|mythology|chiron (?:echelle )?spectrograph|spectrograph chiron|kerr black holes?|atomic number|copper cu)\b/.test(s))return null;
+        if(alias && !category && /\bCHIRON\b/.test(raw) && !/\b(?:centaur|asteroid|comet|2060)\b/.test(s))return null;
+      }
       if (!astro && (/\b(?:cometary (?:globules?|nebulae?|h ii|hii|clouds?)|comet tails? (?:artifact|artefact)|comet scores?|llms?|translation|comet assay|assays?|ultrasound|lymphocytes?|protein|genotoxicity)\b/.test(s) ||
           (/\bCOMET\b/.test(raw) && !/\b(?:dust|tails?|nucleus|coma|jets?|ice|plasma|photometry|mission|activity|outbursts?|fragmentation)\b/.test(s)))) return null;
-      if (category && (!/^(?:centaur|centaurs|jfc)$/i.test(category) || astro || /\b(?:chiron|chariklo|echeclus|giant planets?|high inclination|uranus|neptune|tno|dynamical evolution)\b/.test(s))) {
+      if (category && (!/^(?:centaur|centaurs|jfc)$/i.test(category) || astro || centaurContext)) {
         return hit("comet","类别 · "+category+(topic?" · "+topic:""));
       }
       if (general && designation) return hit("comet","天体编号");
       if (activity && /\basteroids?\b/.test(s) && /\b(?:dust tails?|mass shedding|outgassing|activity|active|dust emission)\b/.test(s))
         return hit("comet","小行星活动");
-      if (alias && (astro || /\b(?:churyumov gerasimenko|oumuamua|chariklo|echeclus|elst pizarro|hale bopp|tsuchinshan atlas|phaethon|67p|29p)\b/.test(s) ||
+      if (alias && (astro || provisional || numbered || /\b(?:churyumov gerasimenko|oumuamua|chariklo|echeclus|elst pizarro|hale bopp|tsuchinshan atlas|67p)\b/.test(s) ||
           /\b(?:light curves?|spectrum|photometry|reflectance|occultation|albedo|coma|jets?|rings?|rosetta|perihelion)\b/.test(s)))
         return hit("comet","对象 · "+alias+(topic?" · "+topic:""));
       return null;
@@ -222,7 +238,7 @@
         type="accepted-manuscript";row.kind="已接收稿（待核正式版本）";
       } else if(/conference abstract|meeting abstract|abstracts? of the|epsc abstracts|egu general assembly/i.test(row.journal)) {
         type="conference-abstract";row.kind="会议摘要";
-      } else if(/astronomer.s telegram|minor planet electronic circular|central bureau electronic telegram/i.test(row.journal)) {
+      } else if(/^10\.48377\/mpec\//i.test(row.doi) || /astronomer.s telegram|minor planet electronic circular|central bureau electronic telegram/i.test(row.journal)) {
         type="circular";row.kind="电报或通报";
       }
       row.publicationType=type;
@@ -249,9 +265,10 @@
     ]);
     for(const entry of data) {
       const a=entry?.attributes;
-      if(!a || array(a.relatedIdentifiers).some(v=>v?.relationType==="HasVersion" && /zenodo/i.test(a.publisher))) continue;
+      if(!a) continue;
       const title=plain(array(a.titles)[0]?.title), journal=plain(a.publisher?.name)||plain(a.publisher);
-      if(!title) continue;
+      const relations=array(a.relatedIdentifiers);
+      if(!title || relations.some(v=>v?.relationType==="HasVersion" && /zenodo/i.test(journal))) continue;
       // Reuse the same DOI validation and URL builder as the DOI search.
       const doi=root.SkyResults.doiKey(a.doi||entry.id), arxivId=root.SkyResults.arxivDOI(doi);
       const doiUrl=root.SkyResults.doiURL(doi), arxivUrl="";
@@ -265,6 +282,21 @@
       else if(/\b(?:thesis|dissertation)\b/i.test(subtype)) [publicationType,kind]=["dissertation","学位论文"];
       else if(/\bpreprint\b/i.test(subtype)) [publicationType,kind]=["preprint","预印本"];
       const extra=publicationType==="dissertation"?{degree:degree(subtype)}:{};
+      const related=types=>[...new Set(relations.filter(v=>types.includes(v?.relationType))
+        .map(v=>root.SkyResults.doiKey(v.relatedIdentifier)).filter(ref=>ref&&ref!==doi))];
+      // A concept DOI supports version matching but is not itself a new
+      // publication. References, citations and supplements are independent.
+      const concepts=related(["IsVersionOf"]);
+      if(concepts.length===1) extra.conceptDoi=concepts[0];
+      const versions=related(["IsIdenticalTo","IsPreprintOf","HasPreprint"]);
+      if(versions.length) extra.versionDois=versions;
+      const corrects=related(["IsCorrectionOf"]);
+      if(corrects.length===1) {
+        extra.correctsDoi=corrects[0];
+        [publicationType,kind]=["erratum","勘误或更正"];
+      }
+      if(plain(a.version)) extra.version=plain(a.version);
+      if(/^10\.48377\/mpec\//i.test(doi)) [publicationType,kind]=["circular","小行星电子通报"];
       const issued=array(a.dates).filter(v=>v?.dateType==="Issued").map(v=>plain(v.date).replace(/^(\d{4}-\d\d-\d\d)T\d\d:.+$/,"$1"));
       // Never use a deposit, creation, acceptance, or last-modified timestamp
       // as a publication date. Conflicting Issued dates need human review.
@@ -279,7 +311,46 @@
     return {total,rows,scanned:data.length};
   }
 
+  // A logical page keeps its original offset even after multiple size reductions.
+  // DataCite has page numbers, so each child size must divide the parent exactly.
+  function sliceTask(task,offset,size,page) {
+    const source=task.api||task.source, base=task.baseSize||task.size;
+    const u=new URL(task.url), params=u.searchParams;
+    if(source==="datacite"){
+      params.set("page[size]",size);params.set("page[number]",1+offset/size);
+    }else{
+      params.set(source==="arxiv"?"max_results":"rows",size);
+      params.set(source==="arxiv"?"start":"offset",offset);
+    }
+    const prefix=task.series||task.source+"-"+task.group;
+    const child={...task,page,baseSize:base,size,offset,url:u.href,
+      id:prefix+"-"+page+(size===base?"":"-at"+offset+"x"+size)};
+    delete child.error;
+    return child;
+  }
+  function split(task) {
+    if(!sources.includes(task.api||task.source)||!Number.isInteger(task.size)||task.size<=1||task.size>100)return [];
+    const offset=task.offset??(task.page-1)*task.size;
+    let size=Math.floor(task.size/2);
+    while(task.size%size!==0)size--;
+    return Array.from({length:task.size/size},(_,i)=>sliceTask(task,offset+i*size,size,task.page));
+  }
+  function pagination(task,{total,scanned,exhausted=false}){
+    const base=task.baseSize||task.size, boundary=task.page*base;
+    if(exhausted||total<=boundary)return {next:null,truncated:false};
+    // Never silently jump past an empty response when the provider promises hits.
+    if(!scanned && (task.offset??boundary-base)<total)
+      throw Error("来源返回空页，仍有未读结果，请重试。");
+    const next=sliceTask(task,boundary,base,task.page+1);
+    if((task.api||task.source)==="crossref" && boundary>=10000)
+      return {next:null,truncated:true,warning:"已到 Crossref 偏移上限，请缩小检索范围。"};
+    const limit=task.stopAt||task.maxPages||12;
+    return task.page<limit?{next,truncated:false}:
+      {next:null,truncated:true,deferred:{...next,stopAt:limit+(task.maxPages||12)}};
+  }
   function parse(task,raw,keywords=presets) {
+    const mod=moduleFor(task?.source);
+    if(mod)return mod.parse(task,raw,keywords);
     if (!sources.includes(task?.source)) throw new Error("请选择可用的文献来源。");
     const page=task.source==="arxiv"?root.SkyResults.arxiv(raw):
       task.source==="crossref"?crossrefPage(raw):dataCitePage(raw);
@@ -287,7 +358,8 @@
     const scanned=page.scanned??page.rows.length;
     const inside=date=>dateOk(date) && task.start<=date && date<=task.end;
     for (const item of page.rows) {
-      const relevance=classify(item);
+      if(task.checkDoi && item.doi!==task.checkDoi)continue;
+      const relevance=classify(item)||(task.checkDoi && task.relevance);
       if(!relevance) continue;
       const datePrecision=dateOk(item.date)?"day":item.date.length===7?"month":item.date.length===4?"year":"unknown";
       const publicationType=item.publicationType||(/勘误/.test(item.kind)?"erratum":"preprint");
@@ -299,17 +371,11 @@
     // Pages are counted against provider hits, never against survivors of the
     // local filter. Last-updated queries are sorted newest first.
     const exhausted=task.revision && page.rows.some(r=>dateOk(r.updated)&&r.updated<task.start);
-    const more=!exhausted && page.total>task.page*task.size;
-    let next=null;
-    if(more && scanned>0 && task.page<task.maxPages) {
-      const url=new URL(task.url), p=task.page+1;
-      if(task.source==="datacite") url.searchParams.set("page[number]",String(p));
-      else url.searchParams.set(task.source==="arxiv"?"start":"offset",String((p-1)*task.size));
-      next={...task,page:p,url:url.href,id:task.source+"-"+task.group+"-"+p};
-    }
     return {rows,updated,undated,total:page.total,scanned,excluded:scanned-rows.length-updated.length-undated.length,
-      next,truncated:more&&!next};
+      ...(task.checkDoi&&!page.rows.some(r=>r.doi===task.checkDoi)?{warning:"未查到该 DOI 的出版元数据，请核对期刊页。"}:{}),
+      ...pagination(task,{total:page.total,scanned,exhausted})};
   }
-  root.SkyWeeklyEngine=Object.freeze({weekOf,lastWeek,normalize,plan,parse});
+  const classify=(row,keywords=presets)=>classifier(normalize(keywords))(row);
+  root.SkyWeeklyEngine=Object.freeze({weekOf,lastWeek,normalize,plan,parse,classify,split,pagination,moduleFor,providers:Object.freeze(providers)});
   if(typeof module==="object" && module.exports) module.exports=root.SkyWeeklyEngine;
 })(typeof window!=="undefined"?window:globalThis);

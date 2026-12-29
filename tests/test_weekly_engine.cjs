@@ -31,7 +31,7 @@ test("ISO weeks respect local dates, year boundaries and daylight saving",()=>{
   assert.equal(engine.weekOf(new Date(2026,2,8,23,0)).start,"2026-03-02");
   assert.throws(()=>engine.weekOf("2026-02-29"));
   assert.throws(()=>engine.plan({start:span.end,end:span.start}));
-  assert.throws(()=>engine.plan({...span,maxPages:0}));
+  assert.throws(()=>engine.plan({...span,maxPages:-1}));
 });
 
 test("editable groups preserve defaults, limit URLs and use each source's search syntax",()=>{
@@ -151,7 +151,7 @@ test("old revisions stay separate, and descending revision scans stop at the wee
 });
 
 test("paginate provider results even if all items are excluded and disclose truncation",()=>{
-  const t=task("crossref");
+  const t={...task("crossref"),maxPages:2};
   const raw=cross(Array.from({length:t.size},()=>item("unrelated")),t.size*4);
   const first=engine.parse(t,raw);
   assert.equal(first.rows.length,0);

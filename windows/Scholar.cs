@@ -4,6 +4,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
@@ -29,7 +30,18 @@ namespace SkyLibrary {
     static readonly HashSet<string> Arxiv = new HashSet<string>(StringComparer.Ordinal) {
       "search_query", "start", "max_results", "sortBy", "sortOrder", "id_list"
     };
+    static readonly Regex DirectoryRoute = new Regex(@"\Ahttps://(?:" +
+      "www[.]minorplanetcenter[.]net/mpec/RecentMPECs[.]html|" +
+      "mpec[.]jostjahn[.]de/MPECS-LIST[.]tsv|" +
+      "cbat[.]eps[.]harvard[.]edu/cbet/RecentCBETs[.]html|" +
+      "www[.]astronomerstelegram[.]org/(?:[?]displayall)?|" +
+      "aero[.]cst[.]nihon-u[.]ac[.]jp/abe-s/[0-9]{4}/(?:0[1-9]|1[0-2])/(?:page/[1-9][0-9]{0,2}/)?|" +
+      "www[.]alpo-astronomy[.]org/Lunar/Programs/ImpactBlog[?]pg=[1-9][0-9]{0,2}|" +
+      "britastro[.]org/section_news_item/[a-z0-9][a-z0-9-]{0,180}|" +
+      "britastro[.]org/(?:page/[1-9][0-9]{0,2})?[?]s=impact[+]flashes&year=[0-9]{4}&monthnum=(?:[1-9]|1[0-2])|" +
+      "api[.]figshare[.]com/v2/articles[?]item_type=8&order=published_date&order_direction=asc&page_size=100&page=[1-9][0-9]{0,2}&published_since=[0-9]{4}-[0-9]{2}-[0-9]{2})\\z",RegexOptions.CultureInvariant);
     static readonly SemaphoreSlim Slots = new SemaphoreSlim(3, 3);
+    sealed class PageTooLarge : IOException { }
     static readonly HttpClient Client = new HttpClient(new HttpClientHandler {
       AllowAutoRedirect = false, UseCookies = false, UseDefaultCredentials = false,
       AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
@@ -43,6 +55,7 @@ namespace SkyLibrary {
       string text = Uri.UnescapeDataString(encoded);
       if (text.Length > 8192 || text.IndexOfAny(new[] {'#', '\\', '\n', '\r', '\0'}) >= 0) return false;
       int split = text.IndexOf('?');
+      if (DirectoryRoute.IsMatch(text)) return Uri.TryCreate(text, UriKind.Absolute, out target);
       if (split < 0) return false;
       HashSet<string> allowed;
       switch (text.Substring(0, split)) {
@@ -76,16 +89,32 @@ namespace SkyLibrary {
 
     static async Task<byte[]> Download(Uri target) {
       using (var request = new HttpRequestMessage(HttpMethod.Get, target)) {
-        request.Headers.UserAgent.ParseAdd("SkyLibrary/0.3.0");
-        // ResponseContentRead applies both timeout and maximum buffer size to the
-        // entire decompressed body. No WebView request headers are forwarded.
-        using (var response = await Client.SendAsync(request, HttpCompletionOption.ResponseContentRead)) {
+        request.Headers.UserAgent.ParseAdd("SkyLibrary/0.3.1");
+        // Return 413 for size failures, not a generic 502. Bound decompressed bytes
+        // while reading. Only the two indivisible public archives have a larger cap.
+        int cap = target.AbsoluteUri == "https://mpec.jostjahn.de/MPECS-LIST.tsv" ||
+                  target.AbsoluteUri == "https://www.astronomerstelegram.org/?displayall" ? 16 * 1024 * 1024 : MaxBytes;
+        using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(47)))
+        using (var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token)) {
           if ((int)response.StatusCode == 429) return null;
+          if ((int)response.StatusCode == 413) throw new PageTooLarge();
           if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException();
-          byte[] data = await response.Content.ReadAsByteArrayAsync();
-          if (data.Length == 0 || data.Length > MaxBytes) throw new InvalidDataException();
-          new UTF8Encoding(false, true).GetCharCount(data);
-          return data;
+          if (response.Content.Headers.ContentLength > cap) throw new PageTooLarge();
+          using (var stream = await response.Content.ReadAsStreamAsync())
+          using (timeout.Token.Register(stream.Dispose))
+          using (var buffer = new MemoryStream()) {
+            var chunk = new byte[32768];
+            int count;
+            while ((count = await stream.ReadAsync(chunk, 0, chunk.Length, timeout.Token)) != 0) {
+              if (buffer.Length + count > cap) throw new PageTooLarge();
+              buffer.Write(chunk, 0, count);
+            }
+            timeout.Token.ThrowIfCancellationRequested();
+            if (buffer.Length == 0) throw new InvalidDataException();
+            var data = buffer.ToArray();
+            new UTF8Encoding(false, true).GetCharCount(data);
+            return data;
+          }
         }
       }
     }
@@ -119,13 +148,15 @@ namespace SkyLibrary {
             return;
           }
           if (!GetTarget(r.Uri, out var target)) { Reply(400, "Bad Request"); return; }
-          if (!Slots.Wait(0)) { Reply(429, "Too Many Requests"); return; }
+          if (!await Slots.WaitAsync(30000)) { Reply(429, "Too Many Requests"); return; }
           try {
             byte[] data = await Download(target);
             if (data == null) Reply(429, "Too Many Requests");
             else Reply(200, "OK", data);
           } finally { Slots.Release(); }
-        } catch (OperationCanceledException) { Reply(504, "Gateway Timeout"); }
+        } catch (PageTooLarge) { Reply(413, "Payload Too Large"); }
+          catch (ObjectDisposedException) { Reply(504, "Gateway Timeout"); }
+          catch (OperationCanceledException) { Reply(504, "Gateway Timeout"); }
           catch (Exception ex) when (ex is HttpRequestException || ex is IOException ||
                                      ex is InvalidDataException || ex is DecoderFallbackException) {
             Reply(502, "Bad Gateway");

@@ -94,6 +94,9 @@ namespace SkyLibrary {
                   for (int attempt = 0; attempt < 60; attempt++) {
                     if (await view.ExecuteScriptAsync(@"!!(document.getElementById('weeklyDialog').open &&
                         document.getElementById('wkDate').value && document.getElementById('wkKeywords').value &&
+                        window.SkyNotices && window.SkyAds && window.SkySpecial &&
+                        document.getElementById('wkLimit').value==='0' &&
+                        document.querySelectorAll('#wkSources input:checked').length===8 &&
                         !document.getElementById('wkRun').disabled)") == "true") { ready = true; break; }
                     await Task.Delay(100);
                   }

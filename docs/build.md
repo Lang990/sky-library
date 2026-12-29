@@ -1,4 +1,4 @@
-# 从源码构建天文文献库 v0.3.0
+# 从源码构建天文文献库 v0.3.1
 
 先运行 `python3 cometbot.py build` 和 `python3 cometbot.py validate`。源数据和生成物放在不同目录时，请保留原来的相对路径。代码检出后要先构建，Git 不保存生成的四个数据脚本和 SQLite 目录。
 
@@ -34,8 +34,8 @@ python3 tools/package.py mac
 dotnet restore windows/SkyLibrary.csproj --locked-mode
 dotnet build windows/SkyLibrary.csproj --no-restore -c Release
 py -3 tools/package.py windows
-Expand-Archive dist/SkyLibrary-0.3.0-Windows-x64.zip -DestinationPath dist/test
-$p = Start-Process dist/test/SkyLibrary-0.3.0-Windows-x64/SkyLibrary.exe -ArgumentList '--smoke-test' -PassThru
+Expand-Archive dist/SkyLibrary-0.3.1-Windows-x64.zip -DestinationPath dist/test
+$p = Start-Process dist/test/SkyLibrary-0.3.1-Windows-x64/SkyLibrary.exe -ArgumentList '--smoke-test' -PassThru
 if (-not $p.WaitForExit(120000) -or $p.ExitCode -ne 0) { throw 'Reader test failed' }
 ```
 
@@ -43,6 +43,6 @@ if (-not $p.WaitForExit(120000) -or $p.ExitCode -ne 0) { throw 'Reader test fail
 
 ## 版本发布
 
-核对 `tools/package.py`、`tools/build_reader.py`、`windows/SkyLibrary.csproj`、`.github/workflows/preview.yml` 的版本号及 `releases/0.3.0.md` 的文件名。三个包均附带 `START-HERE.txt`，由 `docs/start.txt` 生成。在 GitHub Actions 查看 Windows 和 Mac 两个任务，下载包使用文件白名单构建。预发布工作流仅允许原始仓库的 main 分支创建指定版本，已有标签或版本不会被覆盖。发布前抽查题录、链接和日期边界，勿将私人数据、草稿、测试笔记或备份目录加入仓库。
+核对 `tools/package.py`、`tools/build_reader.py`、`windows/SkyLibrary.csproj`、`.github/workflows/preview.yml` 的版本号及 `releases/0.3.1.md` 的文件名。三个包均附带 `START-HERE.txt`，由 `docs/start.txt` 生成。在 GitHub Actions 查看 Windows 和 Mac 两个任务，下载包使用文件白名单构建。预发布工作流仅允许原始仓库的 main 分支创建指定版本，已有标签或版本不会被覆盖。发布前抽查题录、链接和日期边界，勿将私人数据、草稿、测试笔记或备份目录加入仓库。
 
 每周维护只需[发布文献增量](updates.md)，不需要改动安装包或重建基线。

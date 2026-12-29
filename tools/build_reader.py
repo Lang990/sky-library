@@ -17,7 +17,7 @@ OUTPUT = ROOT / "dist"
 NAME = "天文文献库"
 BUNDLE = NAME + ".app"
 IDENTIFIER = "org.skylibrary.reader"
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 MINIMUM = "13.0"
 CLANG = ("/usr/bin/clang", "-fobjc-arc", "-Os", f"-mmacosx-version-min={MINIMUM}",
          "-Wno-deprecated-declarations", "-framework", "Cocoa")
@@ -59,7 +59,7 @@ def build(folder, test, identity):
         "-lsqlite3", MAC / "Library.m", "-o", binary)
     info = dict(CFBundleDevelopmentRegion="zh_CN", CFBundleIdentifier=IDENTIFIER,
                 CFBundleName=NAME, CFBundleDisplayName=NAME, CFBundlePackageType="APPL",
-                CFBundleVersion="3", CFBundleShortVersionString=VERSION,
+                CFBundleVersion="4", CFBundleShortVersionString=VERSION,
                 CFBundleExecutable=binary.name, LSMinimumSystemVersion=MINIMUM,
                 NSHighResolutionCapable=True, ReaderAssetHashes=hashes)
     iconset = folder / "Reader.iconset"

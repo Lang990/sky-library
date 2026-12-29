@@ -4,7 +4,7 @@
   "use strict";
   const engine=g.SkyWeeklyEngine, defaults=g.SkyWeeklyPresets;
   const fresh=()=>({version:1,keywords:engine.normalize(defaults),options:{customOnly:false,
-    sources:["arxiv","crossref","datacite"],maxPages:2},items:[],run:null});
+    sources:[...engine.providers],maxPages:0,searchVersion:2},items:[],run:null});
   const bridge=g.webkit?.messageHandlers?.weeklyStore;
   let database, serial=Promise.resolve(), snapshot;
   const clone=v=>JSON.parse(JSON.stringify(v));
@@ -41,6 +41,11 @@
       const raw=await exchange()||"", value=raw?JSON.parse(raw):fresh();
       if(value.version!==1||!Array.isArray(value.items)||!value.options||!value.keywords)
         throw new Error("本机周报格式无法识别，已停止写入，原数据保留。");
+      // Migrate the old untouched defaults only. A saved search keeps its own
+      // options, page offsets and keywords until the reader starts a new one.
+      const o=value.options;
+      if(!o.searchVersion&&!o.customOnly&&o.maxPages===2&&o.sources?.join(",")==="arxiv,crossref,datacite"
+        &&JSON.stringify(value.keywords)===JSON.stringify(engine.normalize(defaults)))value.options=fresh().options;
       return {raw,value};
     })().catch(e=>{snapshot=null;throw e;});
     return snapshot;
@@ -70,7 +75,7 @@
     "journal-article":"formal",dissertation:"thesis",dataset:"dataset",
     "conference-abstract":"conference","proceedings-article":"meeting",
     "accepted-manuscript":"accepted",preprint:r.source==="arxiv"?"arxiv":"preprint",
-    "posted-content":"posted-content",software:"software",erratum:"correction",circular:"circular"
+    "posted-content":"posted-content",software:"software",erratum:"correction",circular:"circular",telegram:"telegram"
   })[r.publicationType]||"report";
   function linksFor(title,doi,arxivId) {
     const subject=doi?'doi:"'+doi+'"':'title:"'+title.replaceAll('"',"")+'"';
@@ -103,35 +108,61 @@
       /instrument|detection|telescope|camera|instrumentation|仪器/i.test(r.title)?"instrument":
       /flux|population|通量/i.test(r.title)?"flux":simulation.length?"physics":"observation";
     const language=String(r.language||"").split(/[-_]/)[0].toLowerCase();
-    return {id,title:r.title,zhTitle:"",authors:r.authors||"",journal:r.journal||"",doi,arxivId,year,date:r.date,
-      publicationType:r.publicationType,status:r.kind,degree,degreeYear:degree?year:null,institution:degree?r.institution||"待核":"",
+    const external=g.SkyResults.sourceURL(r)||g.SkyResults.sourceURL({source:r.urlSource,url:r.sourceUrl});
+    const links=linksFor(r.title,doi,arxivId), details=g.SkyResults.versions(r,{},r);
+    if(external) links.source=external;
+    if(external && r.noticeId) details.noticeId=r.noticeId;
+    if(r.version) details.version=r.version;
+    if(r.correctsDoi && role==="correction") {
+      details.correctsDoi=g.SkyResults.doiKey(r.correctsDoi);
+      links.original=g.SkyResults.doiURL(details.correctsDoi);
+    }
+    const related=details.conceptDoi||details.versionDois?.[0];
+    if(related && related!==doi) links.related=g.SkyResults.doiURL(related);
+    return {id,title:r.title,zhTitle:"",authors:r.authors||"",journal:r.journal||"",doi,arxivId,year,date:r.date,...details,
+      publicationType:r.publicationType,status:r.kind,degree,degreeYear:degree&&r.degreeYear!==null?year:null,institution:degree?r.institution||"待核":"",
       language:["zh","en","ja","fr","de","tr"].includes(language)?language:"",
       abstract:r.abstract||"",summary:"",innovation:[],tags:unique(["本机收录",r.reason]),sources:unique([source,"personal"]),
-      simulation,lunarCategory,links:linksFor(r.title,doi,arxivId),events,aliases:[],objects:[],topics:[],authorNames:[],localOnly:true};
+      simulation,lunarCategory,links,events,aliases:[],objects:[],topics:[],authorNames:[],localOnly:true};
   }
+  const eligible=row=>row.title && row.datePrecision==="day" && !!(g.SkyResults.doiKey(row.doi) ||
+    g.SkyResults.arxivKey(row.arxivId) || g.SkyResults.sourceURL(row));
   function classify(row,works){
     const old=Array.isArray(works)?(()=>{
       const id=g.SkyResults.merge([row],works)[0].localId;
       return id && works.find(w=>w.id===id);
     })():works.match(row);
     const history=old?.events||[];
-    const formal=old && row.publicationType==="journal-article" && !!g.SkyResults.doiKey(row.doi) &&
+    const formal=old && row.datePrecision==="day" && row.publicationType==="journal-article" && !!g.SkyResults.doiKey(row.doi) &&
       (["preprint","posted-content","accepted-manuscript"].includes(old.publicationType) ||
        history.some(e=>["arxiv","preprint","accepted"].includes(e.role))) &&
-      !history.some(e=>e.role==="formal") && (!old.date||old.date<=row.date);
-    return {match:old?.id||"",formal:!!formal,add:!old||!!formal};
+      !history.some(e=>e.role==="formal");
+    const possibleVersion=!old && Array.isArray(works) && g.SkyResults.possibleVersion(row,works);
+    return {match:old?.id||"",formal:!!formal,add:!!eligible(row)&&(!old||!!formal),
+      ...(possibleVersion?{possibleVersion}:{})};
+  }
+  function publication(old,w){
+    const doi=w.doi||old.doi, arxivId=g.SkyResults.arxivKey(old.arxivId||old.arxivBaseId||w.arxivId);
+    const links={...old.links,...linksFor(old.title,doi,arxivId)};
+    if(old.doi && g.SkyResults.doiKey(old.doi)!==doi)
+      links.preprint=old.links?.preprint||g.SkyResults.doiURL(g.SkyResults.doiKey(old.doi));
+    return {...g.SkyResults.versions(old,w,{...old,doi}),doi,arxivId,links,journal:w.journal||old.journal,
+      currentPublicationMetadata:{...old.currentPublicationMetadata,published:{date:w.date,precision:"day"}}};
+  }
+  function freshEvents(history,events){
+    return events.filter(e=>!history.some(old=>(old.role||old.kind)===(e.role||e.kind) &&
+      (e.date===old.date || (e.role||e.kind)==="arxiv")));
   }
   function combine(old,w,formal){
     if(!old) return w;
     // Never replace a curated title, abstract, Chinese text, or notebook ID.
     const aliases=unique([...(old.aliases||[]),w.id]).filter(id=>id!==old.id);
     const sources=unique([...(old.sources||[]),"personal"]);
-    if(!formal) return {...old,aliases,sources};
-    const doi=w.doi||old.doi, arxivId=old.arxivId||w.arxivId;
-    return {...old,aliases,sources:unique([...sources,...w.sources]),doi,arxivId,
-      journal:w.journal||old.journal,publicationType:w.publicationType,status:w.status,
-      links:{...old.links,...linksFor(old.title,doi,arxivId)},
-      events:[...(old.events||[]),...w.events.map(e=>({...e,arxivId}))]};
+    if(!formal) return {...old,...g.SkyResults.versions(old,w,old),aliases,sources};
+    const meta=publication(old,w), history=old.events||[];
+    return {...old,...meta,aliases,sources:unique([...sources,...w.sources]),
+      publicationType:w.publicationType,status:w.status,
+      events:[...history,...freshEvents(history,w.events).map(e=>({...e,arxivId:meta.arxivId}))]};
   }
   function append(items,rows,works){
     const index=g.SkyResults.lookup(works);
@@ -143,7 +174,6 @@
       index.put(combine(old,toWork(item),classify(item.row,index).formal));
     }
     for(const row of rows){
-      if(!row.title||row.datePrecision!=="day"||(!g.SkyResults.doiKey(row.doi)&&!g.SkyResults.arxivKey(row.arxivId))) continue;
       const state=classify(row,index);
       if(!state.add) continue;
       const id="local-"+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
@@ -164,6 +194,7 @@
     let eventCount=base.eventCount||0, weekCount=base.weekCount||0, newestWeek=base.newestWeek, oldestWeek=base.oldestWeek;
     for(const item of items) {
       const w=toWork(item), old=index.match(item.row), state=classify(item.row,index);
+      if(!old && !state.add) continue;
       if(state.add){
         const event=w.events[0], key=event.source+"|"+event.week;
         const prior=old?.events?.find(e=>e.source===event.source&&e.week===event.week&&e.index>=0);
@@ -172,7 +203,7 @@
         const slot=prior?.index??(positions.get(key)||0);
         if(!prior) positions.set(key,slot+1);
         for(const e of w.events) e.index=slot;
-        eventCount+=w.events.length;
+        eventCount+=freshEvents(old?.events||[],w.events).length;
         if(event.source==="comet" && !prior) {
           if(!newestWeek||event.week>newestWeek){newestWeek=event.week;weekCount++;}
           else if(!oldestWeek||event.week<oldestWeek){oldestWeek=event.week;weekCount++;}
@@ -184,7 +215,23 @@
       else {indexes.set(w.id,works.length);works.push(result);}
       index.put(result);
     }
+    for(const {row} of items) {
+      const correction=correctionLink(row,index);
+      if(!correction) continue;
+      const i=indexes.get(correction.id);
+      works[i]=withCorrection(works[i],correction.url);
+    }
     return {...base,works,weekCount,newestWeek,oldestWeek,eventCount};
+  }
+  function correctionLink(row,index){
+    const doi=g.SkyResults.doiKey(row.correctsDoi);
+    if(!doi || row.publicationType!=="erratum") return;
+    const original=index.match({doi}), note=index.match(row);
+    if(original && note?.doi && original.id!==note.id)
+      return {id:original.id,url:g.SkyResults.doiURL(g.SkyResults.doiKey(note.doi))};
+  }
+  function withCorrection(w,url){
+    return !url||w.links?.correction?w:{...w,links:{...w.links,correction:url}};
   }
   const categoryLabels={observation:"观测事件",flux:"通量与来源",physics:"光变与物理",instrument:"仪器与算法",mission:"任务与联测",
     interstellar:"星际天体",mainbelt:"主带与活跃小天体",core:"彗星与小天体",method:"方法工具"};
@@ -193,10 +240,11 @@
     const category=w.lunarCategory||(/interstellar|ʻ?Oumuamua|Borisov|[123]I\/|星际|星際/i.test(r.title)?"interstellar":
       /main.belt|active asteroids?|asteroid activity|主带|活跃小行星/i.test(r.title)?"mainbelt":
       /instrument|software|algorithm|仪器|算法/i.test(r.title)?"method":"core");
-    const source=({arxiv:"arXiv",crossref:"Crossref",datacite:"DataCite"})[r.source]||"来源待核";
-    const sourceEvents=w.events.map(e=>({kind:["arxiv","formal","dataset","thesis","conference","meeting","preprint"].includes(e.role)?e.role:"report",
+    const source=({arxiv:"arXiv",crossref:"Crossref",datacite:"DataCite",mpec:"MPEC",cbet:"CBET",atel:"ATel",
+      lunarweb:r.journal||"月闪机构网站",theses:"学位论文库"})[r.source]||"来源待核";
+    const sourceEvents=w.events.map(e=>({kind:e.role,doi:e.doi,arxivId:e.arxivId,
       type:e.kind,date:e.date,precision:"day",source:e.role==="arxiv"?"arXiv 首次提交":source+" · "+(r.dateLabel||"发行日期")}));
-    const url=w.links.doi||(w.arxivId?w.links.arxiv:"");
+    const url=w.links.source||w.links.doi||(w.arxivId?w.links.arxiv:"");
     return {...w,zhTitle:w.title,category,categoryLabel:categoryLabels[category],
       datePrecision:"day",dateSource:source+" · "+(r.dateLabel||"发行日期"),source,sources:[url].filter(Boolean),
       eventType:unique(w.events.map(e=>e.kind)).join(" · "),sourceEvents,weekEvents:sourceEvents,
@@ -261,13 +309,13 @@
         for(const {report,position} of locations.get(state.match)) {
           const p=copy[report], prior=p.articles[position];
           const same=p.id===week.id, aggregate=p.id==="all";
-          const arxivId=prior.arxivId||prior.arxivBaseId||a.arxivId;
-          a.arxivId=arxivId;
-          a.links=linksFor(a.title,a.doi,g.SkyResults.arxivKey(arxivId));
-          const enriched={...prior,doi:a.doi,arxivId,journal:a.journal||prior.journal,
-            links:{...prior.links,...linksFor(prior.title,a.doi,g.SkyResults.arxivKey(arxivId))},
-            currentPublicationMetadata:{...prior.currentPublicationMetadata,published:{date:a.date,precision:"day"}},
-            sourceEvents:[...(prior.sourceEvents||[]),...a.sourceEvents]};
+          const meta=publication(prior,a), history=prior.sourceEvents||[];
+          a.arxivId=meta.arxivId;
+          a.links={...a.links,...linksFor(a.title,a.doi,a.arxivId)};
+          if(meta.links.preprint) a.links.preprint=meta.links.preprint;
+          Object.assign(a,g.SkyResults.versions(prior,a,a));
+          const enriched={...prior,...meta,
+            sourceEvents:[...history,...freshEvents(history,a.sourceEvents)]};
           if(same||aggregate){
             done.add(p.id);
             Object.assign(enriched,{publicationType:a.publicationType,status:a.status,lunarStatus:a.lunarStatus,
@@ -284,6 +332,16 @@
         write(i,id==="all"?{...a,weekEvents:[]}:a,j);
         register(a,i,j);
         if(id==="all"&&week.end>copy[i].dateRange.slice(-10))copy[i].dateRange="截至 "+week.end;
+      }
+    }
+    if(!standalone) for(const {row} of items) {
+      if(group(row)!==section) continue;
+      const correction=correctionLink(row,index);
+      if(!correction) continue;
+      for(const {report,position} of locations.get(correction.id)||[]) {
+        const prior=copy[report].articles[position];
+        const next=withCorrection(prior,correction.url);
+        if(next!==prior) write(report,next,position);
       }
     }
     return standalone?copy.sort((a,b)=>b.date.localeCompare(a.date)):
