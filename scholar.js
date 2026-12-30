@@ -47,7 +47,8 @@
     const windows=location.hostname==="reader.sky-library.invalid";
     const cap=["https://mpec.jostjahn.de/MPECS-LIST.tsv","https://www.astronomerstelegram.org/?displayall"].includes(url)?16*1024*1024:CAP;
     const endpoint=windows?"https://scholar.sky-library.invalid/search?url="+encodeURIComponent(url):url;
-    const abort=new AbortController(), limit=setTimeout(()=>abort.abort(),49000);
+    // WebView2 can wait 30 s for a native slot before its 47 s download.
+    const abort=new AbortController(), limit=setTimeout(()=>abort.abort(),windows?82000:49000);
     try {
       const res=await fetch(endpoint,{signal:abort.signal,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
       if(!res.ok) throw new Error(res.status===429?"请求较多（429），请稍后重试。":"服务暂不可用（"+res.status+"）。");
@@ -136,7 +137,7 @@
     // Weekly and lunar views normally don't load the unified index.
     loadingCatalog=new Promise(resolve=>{
       const script=el("script");
-      script.src="./catalog-data.js?v=sky-0.3.1";
+      script.src="./catalog-data.js?v=sky-0.3.2";
       script.onload=async()=>{
         try {await window.SkyUpdates?.mount("catalog");await window.SkyLocal?.mount("catalog");} catch { /* local index remains usable */ }
         resolve();

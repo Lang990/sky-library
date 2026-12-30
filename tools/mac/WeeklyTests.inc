@@ -1,7 +1,30 @@
 // SPDX-License-Identifier: MIT
 // Offline tests compiled only in --test, with the same origins as the deployed reader.
 static void verifyScholarURLs(void) {
+    Scholar *gate = Scholar.new;
+    gate.preferences = WKPreferences.new;
+    if (@available(macOS 14.0, *)) gate.preferences.inactiveSchedulingPolicy = WKInactiveSchedulingPolicyThrottle;
+    [gate beginSearchActivity];
+    NSUInteger earlier = gate.generation;
+    if (@available(macOS 14.0, *)) {
+        if (gate.preferences.inactiveSchedulingPolicy != WKInactiveSchedulingPolicyNone) exit(41);
+    }
+    [gate beginSearchActivity];
+    [gate releaseIfIdle:earlier];
+    if (!gate.activity) exit(42);
+    [gate.busy addObject:@"active"];
+    [gate releaseIfIdle:gate.generation];
+    if (!gate.activity) exit(43);
+    [gate.busy removeAllObjects];
+    [gate releaseIfIdle:gate.generation];
+    if (gate.activity) exit(44);
+    if (@available(macOS 14.0, *)) {
+        if (gate.preferences.inactiveSchedulingPolicy != WKInactiveSchedulingPolicyThrottle) exit(45);
+    }
     for (NSString *text in @[
+        @"https://dataverse.jpl.nasa.gov/api/datasets/:persistentId/?persistentId=doi:10.48577/jpl.ABC123",
+        @"https://archive.stsci.edu/doi/resolve/resolve.html?doi=10.17909/abcd-xy12",
+        @"https://api.figshare.com/v2/articles/12345/versions/1",
         @"https://www.minorplanetcenter.net/mpec/RecentMPECs.html",
         @"https://mpec.jostjahn.de/MPECS-LIST.tsv",
         @"https://cbat.eps.harvard.edu/cbet/RecentCBETs.html",
@@ -17,6 +40,9 @@ static void verifyScholarURLs(void) {
     ]) if (!ScholarURL(text)) { NSLog(@"Rejected valid search: %@", text); exit(13); }
     for (NSString *text in @[
         @"https://www.minorplanetcenter.net/mpec/RecentMPECs.html?other",
+        @"https://api.figshare.com/v2/articles/12345/versions/0",
+        @"https://archive.stsci.edu/doi/resolve/resolve.html?doi=10.17909/abc-xyz&more",
+        @"https://dataverse.jpl.nasa.gov/api/datasets/:persistentId/?persistentId=doi:10.48577/jpl.ABC123&more",
         @"https://mpec.jostjahn.de/other.tsv",
         @"https://www.astronomerstelegram.org/?read=1",
         @"https://britastro.org/section_news_item/../page",
@@ -40,6 +66,9 @@ static void verifyScholarURLs(void) {
 static NSString *exerciseWeeklyStore(void) {
     return @"document.querySelector('#wkClose').click();"
         "(async()=>{"
+        "if(!document.querySelector('#wkFilter option[value=inspect]')||"
+        "!SkyWeeklyEngine.reviewReason({source:'datacite',topic:'comet',title:'New exoplanet orbit',"
+        "abstract:'A 2026 AB orbit uses SMARTS/CHIRON FITS spectra.'}))throw Error('review filter');"
         "const h=window.webkit.messageHandlers;"
         "const read=()=>h.weeklyStore.postMessage({op:'read'});"
         "const write=(expected,body)=>h.weeklyStore.postMessage({op:'write',expected,body});"
@@ -57,29 +86,10 @@ static NSString *exerciseWeeklyStore(void) {
         "})().catch(e=>window.weeklyCheck=String(e));void 0";
 }
 
-// Exercise the *actual* weekly controls with one offline failure and a retry.
-// Simulated data never leaves this disposable application's temporary directory.
+// The test builder runs this isolated app with the repository as its cwd.
 static NSString *testWeeklyReview(void) {
-    return @"(async()=>{const q=s=>document.querySelector(s);"
-      "const wait=async fn=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,40));}"
-      "throw Error(q('#wkNote').textContent+' '+q('#wkLog').textContent);};"
-      "await wait(()=>!q('#wkRun').disabled);"
-      "if(q('#wkLimit').value!=='0'||document.querySelectorAll('#wkSources input:checked').length!==8||"
-      "!window.SkySpecial||!window.SkyNotices||!window.SkyAds||document.querySelectorAll('#wkADS a').length<2)throw Error('new sources');"
-      "q('#wkBib').value='@article{probe,title={Comet SkyReaderDemo123},year={'+q('#wkDate').value.slice(0,4)+'}}';"
-      "q('#wkCompare').click();if(!q('#wkCompared').textContent.includes('SkyReaderDemo123'))throw Error('ADS comparison');q('#wkClear').click();"
-      "const real=window.SkyNetwork;let calls=0;"
-      "window.SkyNetwork={...real,queue:async(k,job)=>job.fetch(),download:async url=>{"
-      "if(!calls++)throw Error('offline');"
-      "return JSON.stringify({message:{items:[{title:['Photometry of skytestquasar'],type:'journal-article',"
-      "DOI:'10.1234/weekly-test',published:{'date-parts':[[2026,12,22]]}}],'total-results':1}});}};"
-      "q('#wkDate').value='2026-12-23';q('#wkOnly').click();q('#wkKeywords').value='skytestquasar';"
-      "for(const n of document.querySelectorAll('#wkSources input'))n.checked=n.value==='crossref';"
-      "q('#wkRun').click();await wait(()=>!q('#wkResume').hidden&&!q('#wkResume').disabled);"
-      "q('#wkResume').click();await wait(()=>q('#wkRows input')&&!q('#wkRun').disabled);"
-      "q('#wkRows input').click();q('#wkAdd').click();await wait(()=>!q('#wkView').hidden&&!q('#wkView').disabled);"
-      "window.SkyNetwork=real;const v=await SkyLocal.read();"
-      "if(v.items.length!==1||v.items[0].week.id!=='2026-w52'||v.keywords.custom[0]!=='skytestquasar'||calls!==2)"
-      "throw Error('weekly save');window.reviewed=true;"
-      "})().catch(e=>window.testProblem=String(e));void 0";
+    NSString *script = [NSString stringWithContentsOfFile:@"tests/weekly_desktop.js"
+                                                 encoding:NSUTF8StringEncoding error:nil];
+    if (!script.length) exit(7);
+    return script;
 }

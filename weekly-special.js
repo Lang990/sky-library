@@ -93,7 +93,7 @@
         add("theses","cr"+i,"Crossref 学位论文 · "+label,urlOf(cr,{"query.title":terms.join(" "),
           filter:"type:dissertation,from-pub-date:"+start+",until-pub-date:"+end,rows:24,offset:0}),{size:24,api:"crossref"});
         add("theses","dc"+i,"DataCite 学位论文 · "+label,urlOf(dc,{query:thesisQuery(terms,start,end),
-          "page[size]":24,"page[number]":1}),{size:24,api:"datacite"});
+          "page[size]":12,"page[number]":1}),{size:12,api:"datacite"});
       });
     }
     return tasks;
@@ -270,6 +270,108 @@
     result.excluded=result.scanned-result.rows.length-result.undated.length;
     return result;
   }
-  g.SkySpecial=Object.freeze({plan,allowed,isLunarURL,isThesisURL,parse,manual});
+  // Refine year/month-only DataCite records using the public repository.
+  // Endpoints come from validated public DOIs, never URLs in a result.
+  const jplBase="https://dataverse.jpl.nasa.gov/api/datasets/:persistentId/?persistentId=doi:10.48577/jpl.";
+  const mastBase="https://archive.stsci.edu/doi/resolve/resolve.html?doi=10.17909/";
+  const figBase="https://api.figshare.com/v2/articles/";
+  function repository(doi){
+    let m=/^10\.48577\/jpl\.([a-z0-9]{6})$/.exec(doi);
+    if(m)return {name:"JPL",url:jplBase+m[1].toUpperCase()};
+    m=/^10\.17909\/([a-z0-9]{2,8}(?:-[a-z0-9]{2,8}){1,3})$/.exec(doi);
+    if(m)return {name:"MAST",url:mastBase+m[1]};
+    m=/^10\.6084\/m9\.figshare\.([1-9]\d{0,11})\.v([1-9]\d{0,5})$/.exec(doi);
+    if(m)return {name:"Figshare",url:figBase+m[1]+"/versions/"+m[2],id:m[1],version:m[2]};
+  }
+  function evidenceURL(url){
+    if(typeof url!=="string"||url.length>200||/[\s\\#]/.test(url))return false;
+    let doi;
+    if(url.startsWith(jplBase))doi="10.48577/jpl."+url.slice(jplBase.length).toLowerCase();
+    if(url.startsWith(mastBase))doi="10.17909/"+url.slice(mastBase.length);
+    if(url.startsWith(figBase))doi="10.6084/m9.figshare."+url.slice(figBase.length).replace("/versions/",".v");
+    return !!doi&&repository(doi)?.url===url;
+  }
+  function evidenceWeek(t){
+    return t?.source==="datacite"&&valid(t.start)&&valid(t.end)&&t.start<=t.end&&
+      Date.parse(t.end)-Date.parse(t.start)<=6*86400000;
+  }
+  function evidenceTasks(task,undated=[]){
+    if(!evidenceWeek(task)||task.evidence)return [];
+    const tasks=[],seen=new Set();
+    for(const row of undated){
+      const doi=R.doiKey(row?.doi),ref=repository(doi);
+      if(!ref||row.source!=="datacite"||!plain(row.title)||seen.has(doi)||
+          row.datePrecision==="day"||valid(row.date)||row.correctsDoi||
+          !["dataset","presentation","poster","software","other","report"].includes(row.publicationType))continue;
+      if(ref.version&&row.version&&String(row.version)!==ref.version)continue;
+      // Persist only citation metadata for a resumed request. The outbound
+      // request contains the public identifier alone.
+      const citation={doi};
+      for(const k of ["title","authors","abstract","date","topic","simulation","reason","publicationType","language"])
+        if(typeof row[k]==="string"||typeof row[k]==="boolean")citation[k]=row[k];
+      const group="evidence-"+doi;
+      tasks.push({source:"datacite",evidence:true,id:"datacite-"+group,group,label:ref.name+" · 仓储公开日 · "+doi,
+        start:task.start,end:task.end,page:1,size:1,maxPages:1,url:ref.url,citation});
+      seen.add(doi);
+    }
+    return tasks;
+  }
+  function mastMetadata(raw){
+    const html=raw.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|noscript)\b[^<>]*>[\s\S]*?<\/\1>/gi," ");
+    function value(k){
+      const re=new RegExp("<(div|span)\\b[^<>]*?\\sid=[\"']contentPlaceHolder_doi"+k+"[\"'][^<>]*>([^<>]*)<\\/\\1>","gi");
+      const m=re.exec(html);
+      return m&&!re.exec(html)?plain(m[2]):"";
+    }
+    return {doi:value("Header"),title:value("Title"),date:value("PubDate"),
+      journal:"STScI/MAST",kind:"MAST 观测数据集",publicationType:"dataset"};
+  }
+  function evidenceMetadata(ref,doi,raw){
+    if(ref.name==="MAST")return mastMetadata(raw);
+    let data;
+    try{data=JSON.parse(raw);}catch{throw Error(ref.name+" 未返回可读的公开元数据。");}
+    if(ref.name==="JPL"){
+      const d=data?.data,v=d?.latestVersion;
+      if(data?.status!=="OK"||v?.versionState!=="RELEASED"||R.doiKey(d.persistentUrl)!==doi||
+        R.doiKey(v.datasetPersistentId)!==doi||R.doiKey(d.authority+"/"+d.identifier)!==doi)return;
+      const fields=v.metadataBlocks?.citation?.fields;
+      const title=Array.isArray(fields)&&fields.find(f=>f?.typeName==="title")?.value;
+      // The repository publicationDate is independent of the production,
+      // update, citation and journal publication dates.
+      return {doi,title,date:d.publicationDate,journal:"JPL Open Repository",
+        kind:"JPL 仓储资料（非期刊发表事件）",publicationType:"other"};
+    }
+    if(data?.is_public!==true||data.status!=="public"||data.is_confidential||data.is_embargoed||
+      String(data.id)!==ref.id||String(data.version)!==ref.version)return;
+    const kind=({presentation:"会议演示",dataset:"数据集",poster:"会议海报",software:"软件",report:"报告"})[data.defined_type_name];
+    if(typeof kind!=="string")return;
+    return {doi:data.doi,title:data.title,date:data.published_date,journal:"Figshare",
+      kind:kind+"（Figshare v"+ref.version+" 仓储公开）",publicationType:data.defined_type_name,
+      version:ref.version,conceptDoi:doi.replace(/\.v\d+$/,"")};
+  }
+  function parseEvidence(task,raw){
+    const c=task?.citation,doi=R.doiKey(c?.doi),ref=repository(doi);
+    if(!evidenceWeek(task)||task.evidence!==true||!ref||task.url!==ref.url||!evidenceURL(task.url)||
+      typeof raw!=="string")throw Error("仓储核对来源或题录无效。");
+    const result={rows:[],updated:[],undated:[],scanned:1,total:1,excluded:1,next:null,truncated:false};
+    const meta=evidenceMetadata(ref,doi,raw);
+    const norm=s=>plain(s).normalize("NFKC").toLowerCase().replace(/\s+/g," ");
+    if(!meta||R.doiKey(meta.doi)!==doi||!norm(meta.title)||norm(meta.title)!==norm(c.title))
+      return {...result,warning:ref.name+" 公开状态、DOI 或题名未能核实，保留日期待核。"};
+    const {date:stamp,title, ...info}=meta;
+    const date=/^(\d{4}-\d{2}-\d{2})(?:[T ](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)? ?Z)?$/.exec(stamp)?.[1];
+    if(!valid(date)||c.date&&!date.startsWith(c.date+"-"))
+      return {...result,warning:ref.name+" 公开日缺失、精度不足或与登记日期不符。"};
+    if(date<task.start||date>task.end)return {...result,warning:ref.name+" 仓储公开日 "+date+" 在所选周外。"};
+    const doiUrl=R.doiURL(doi);
+    const revision=Number(ref.version)>1;
+    (revision?result.updated:result.rows).push({...c,...info,source:"datacite",sources:["datacite"],doi,doiUrl,url:doiUrl,
+      arxivId:"",arxivUrl:"",localId:"",journalRef:"",submitted:"",updated:revision?date:"",published:revision?"":date,
+      date,datePrecision:"day",dateLabel:ref.name+(revision?" 仓储修订日":" 仓储公开日"),dateEvidenceUrl:task.url});
+    result.excluded=0;
+    return result;
+  }
+  g.SkySpecial=Object.freeze({plan,allowed,isLunarURL,isThesisURL,parse,manual,
+    evidenceTasks,evidenceURL,parseEvidence});
   if(typeof module==="object"&&module.exports)module.exports=g.SkySpecial;
 })(typeof window!=="undefined"?window:globalThis);

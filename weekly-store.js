@@ -4,7 +4,7 @@
   "use strict";
   const engine=g.SkyWeeklyEngine, defaults=g.SkyWeeklyPresets;
   const fresh=()=>({version:1,keywords:engine.normalize(defaults),options:{customOnly:false,
-    sources:[...engine.providers],maxPages:0,searchVersion:2},items:[],run:null});
+    sources:[...engine.providers],maxPages:0,searchVersion:2},items:[],run:null,history:[]});
   const bridge=g.webkit?.messageHandlers?.weeklyStore;
   let database, serial=Promise.resolve(), snapshot;
   const clone=v=>JSON.parse(JSON.stringify(v));
@@ -55,8 +55,13 @@
     const action=serial.then(async()=>{
       const prev=await init(), value=clone(prev.value);
       change(value);
-      const raw=JSON.stringify(value);
-      if(new TextEncoder().encode(raw).length>50*1024*1024)
+      let raw=JSON.stringify(value);
+      // Prefer evicting old, read-only comparisons over losing a new page.
+      while(bytes(raw)>50*1024*1024 && value.history?.length>1){
+        value.history.pop();
+        raw=JSON.stringify(value);
+      }
+      if(bytes(raw)>50*1024*1024)
         throw Error("本机检索数据超过 50 MB，请减少分页或分批检索。");
       if(raw!==prev.raw && await exchange(prev.raw,raw)!==true) throw Error("未能保存本机周报。");
       snapshot=Promise.resolve({raw,value});
@@ -64,6 +69,94 @@
     });
     serial=action.catch(()=>{});
     return action;
+  }
+  // The only resumable run stays in state.run. On replacement we save a
+  // compact citation snapshot in the same transaction, without URLs for
+  // searches, pasted ADS data, abstracts, library IDs, keywords or notes.
+  const bytes=s=>new TextEncoder().encode(s).length;
+  const historyLimit=20,historyBytes=2*1024*1024;
+  function historyRow(row){
+    const R=g.SkyResults, url=R.sourceURL(row), out={};
+    for(const k of ["source","date","datePrecision","title","kind","publicationType","version","noticeId"]){
+      if(typeof row[k]==="string" && row[k])out[k]=row[k];
+    }
+    if(row.authors)out.authors=String(row.authors).slice(0,180);
+    for(const k of ["doi","conceptDoi","preprintDoi","correctsDoi"]){
+      const d=R.doiKey(row[k]); if(d)out[k]=d;
+    }
+    const id=R.arxivKey(row.arxivId||row.arxivBaseId);
+    if(id)out.arxivId=id;
+    if(url)out.url=url;
+    if(row.versionDois?.length)out.versionDois=unique(row.versionDois.map(R.doiKey));
+    if(row.versionTitles?.length)out.versionTitles=unique(row.versionTitles.filter(t=>typeof t==="string"));
+    return out;
+  }
+  function historySnapshot(run){
+    const {week,options={},keywords={},done=[],pending=[],deferred=[]}=run;
+    const issues=[];
+    function issue(t,type,why){
+      const part=t.part||(Number.isInteger(t.offset)&&t.size?t.offset+1+"–"+(t.offset+t.size):"");
+      issues.push({type,source:t.source,label:t.label,page:t.page,part,why:String(why||"").slice(0,200)});
+    }
+    for(const t of pending) issue(t,t.error?"失败":"未读",t.error);
+    for(const t of deferred) issue(t,"后续分页");
+    for(const t of done) if(t.warning||t.truncated)issue(t,"待核",t.warning);
+    const saved={week:{id:week.id,start:week.start,end:week.end},startedAt:run.startedAt||"",
+      sources:(options.sources||[]).filter(k=>!options.customOnly||!engine.moduleFor(k)),
+      terms:Object.values(keywords).reduce((n,v)=>n+(Array.isArray(v)?v.length:0),0),
+      customOnly:!!options.customOnly,maxPages:options.maxPages||0,read:done.length,
+      failed:pending.filter(t=>t.error).length,pending:pending.length,deferred:deferred.length,
+      checks:run.checks?.length||0,retries:run.retries?.length||0,
+      issueCount:issues.length,issues:issues.slice(0,200),counts:{}};
+    for(const key of ["rows","undated","updated"]){
+      saved[key]=(run[key]||[]).map(historyRow);
+      saved.counts[key]=saved[key].length;
+    }
+    return saved;
+  }
+  function startRun(state,fields,next){
+    const now=new Date().toISOString();
+    if(state.run){
+      const entry=historySnapshot(state.run);
+      entry.archivedAt=now;
+      // If one search alone exceeds the cap, keep its summary and never
+      // produce an apparently complete comparison from a truncated list.
+      if(bytes(JSON.stringify(entry))>historyBytes-2){
+        entry.summaryOnly=true;
+        entry.rows=[];entry.updated=[];entry.undated=[];
+      }
+      const history=[entry,...(state.history||[])].slice(0,historyLimit);
+      while(history.length>1 && bytes(JSON.stringify(history))>historyBytes)history.pop();
+      state.history=history;
+    }
+    next.startedAt ||= now;
+    Object.assign(state,fields,{run:clone(next)});
+  }
+  function compareHistory(previous,current){
+    if(previous.week.id!==current.week.id)throw Error("只能比较同一周的检索。");
+    if(previous.summaryOnly||current.summaryOnly)throw Error("该次检索仅保留摘要，无法逐条对比。");
+    const index=rows=>g.SkyResults.lookup(rows.map((r,id)=>({...r,id})));
+    const after=index(current.rows), before=index(previous.rows);
+    const byNew=current.rows.map(()=>[]), missing=[], added=[], merged=[], shared=[];
+    // A former list can contain several versions now represented by one
+    // citation. Resolve old to new first and check the reverse for splits.
+    const oldSeen=new Set();
+    previous.rows.forEach((row,i)=>{
+      const match=after.match(row);
+      if(match){byNew[match.id].push(row);oldSeen.add(i);}
+    });
+    current.rows.forEach((row,i)=>{
+      const older=byNew[i];
+      if(!older.length){
+        const match=before.match(row);
+        if(!match){added.push(row);return;}
+        older.push(previous.rows[match.id]);oldSeen.add(match.id);
+      }
+      shared.push(row);
+      if(older.length>1)merged.push({row,older});
+    });
+    previous.rows.forEach((row,i)=>{if(!oldSeen.has(i))missing.push(row);});
+    return {added,missing,merged,shared};
   }
   function group(r){
     if(r.topic==="custom") return "personal";
@@ -361,5 +454,6 @@
       seen.add(next);g[key]=next;
     } catch(e) {g.SkyWeeklyLoadError=String(e.message||e);}
   }
-  g.SkyLocal=Object.freeze({read,edit,mount,append,classify,catalogue,reports,fresh});
+  g.SkyLocal=Object.freeze({read,edit,mount,append,classify,catalogue,reports,fresh,
+    historySnapshot,compareHistory,startRun,historyLimit});
 })(typeof window==="undefined"?globalThis:window);

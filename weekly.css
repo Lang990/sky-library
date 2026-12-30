@@ -40,6 +40,19 @@
 #weeklyDialog #wkSources {display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:5px 10px}
 #weeklyDialog #wkSources label {display:flex;align-items:center;gap:6px;min-height:27px}
 #weeklyDialog #wkPublic {padding:10px 12px;background:#f4f9fb;border-radius:9px;margin:10px 0}
+#weeklyDialog #wkHistory {margin:10px 0;padding:10px 12px;border:1px solid #d9e8ed;border-radius:9px;background:#f7fbfc;overflow-wrap:anywhere}
+#weeklyDialog #wkHistory>summary {font-weight:650}
+#weeklyDialog .wk-history-choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:10px 0}
+#weeklyDialog .wk-history-choices label {min-width:0;font-size:12px;color:#365775}
+#weeklyDialog #wkHistory select {width:100%;margin-top:4px;font-size:13px;color:#1b3553}
+#weeklyDialog #wkHistory p {font-size:13px;margin:5px 0}
+#weeklyDialog #wkHistorySummary small,#weeklyDialog #wkHistoryHint {font-size:12px}
+#weeklyDialog #wkHistorySummary .wk-history-delta {border-top:1px solid #d9e8ed;margin-top:8px;padding-top:8px;font-weight:650;color:#096d69}
+#weeklyDialog #wkHistoryList {max-height:230px;overflow:auto;overscroll-behavior:contain;background:white;border:1px solid #e2ebf1;border-radius:8px;margin:8px 0;padding:0 10px}
+#weeklyDialog #wkHistoryList>small {padding:8px 0}
+#weeklyDialog .wk-history-cite {padding:8px 0;font-size:13px}
+#weeklyDialog .wk-history-cite+.wk-history-cite {border-top:1px solid #e2ebf1}
+#weeklyDialog .wk-history-cite details {margin-top:4px;padding-left:10px;border-left:2px solid #9ecbd4}
 #weeklyDialog #wkPublic p {font-size:13px;margin:5px 0;overflow-wrap:anywhere}
 #weeklyDialog #wkInstitutes {margin:8px 0;padding:8px 0;border-block:1px solid #d5e4ee}
 #weeklyDialog #wkBib {display:block;width:100%;resize:vertical;margin:6px 0;font-size:13px}

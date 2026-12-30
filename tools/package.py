@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
-VERSION = '0.3.1'
+VERSION = '0.3.2'
 ASSETS = json.loads((ROOT / 'tools/reader-assets.json').read_bytes())
 LABELS = {'portable': 'Portable', 'windows': 'Windows-x64', 'mac': 'macOS-universal'}
 WIN = ('SkyLibrary.exe', 'SkyLibrary.exe.config', 'Microsoft.Web.WebView2.Core.dll',

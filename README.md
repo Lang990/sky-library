@@ -2,24 +2,24 @@
   <img src="tools/mac/Icon.svg" alt="" width="92" />
   <h1>天文文献库 · Sky Library</h1>
   <p>在 Windows 和 macOS 上离线阅读、联网搜索，按自己的关键词整理每周文献。</p>
-  <p><a href="https://github.com/Lang990/sky-library/releases/tag/v0.3.1"><strong>下载试用版</strong></a> · <a href="docs/search.md">每周检索指南</a> · <a href="https://github.com/Lang990/sky-library/issues">反馈问题</a></p>
+  <p><a href="https://github.com/Lang990/sky-library/releases/tag/v0.3.2"><strong>下载试用版</strong></a> · <a href="docs/search.md">每周检索指南</a> · <a href="https://github.com/Lang990/sky-library/issues">反馈问题</a></p>
 </div>
 
 ![Sky Library 的三栏阅读界面，左侧选择分库，中间选择文献，右侧查看中文导读、研究来源及笔记](docs/preview.jpg)
 
-## 下载 v0.3.1 试用版
+## 下载 v0.3.2 试用版
 
-从[发布页](https://github.com/Lang990/sky-library/releases/tag/v0.3.1)选择一个 ZIP，完整解压。联网搜索、每周检索和公共更新都在同一个应用里。无需单独安装搜索工具，也无需 Python、GitHub 账号、Codex 或 ADS 令牌。
+从[发布页](https://github.com/Lang990/sky-library/releases/tag/v0.3.2)选择一个 ZIP，完整解压。联网搜索、每周检索和公共更新都在同一个应用里。无需单独安装搜索工具，也无需 Python、GitHub 账号、Codex 或 ADS 令牌。
 
 | 平台 | 下载 | 解压后打开 |
 |---|---|---|
-| Windows 10 / 11 x64 | [Windows 桌面版](https://github.com/Lang990/sky-library/releases/download/v0.3.1/SkyLibrary-0.3.1-Windows-x64.zip) | `SkyLibrary.exe`，保留相邻文件和 `Library` 文件夹 |
-| macOS 13 及以上，Apple 芯片或 Intel | [Mac 通用版](https://github.com/Lang990/sky-library/releases/download/v0.3.1/SkyLibrary-0.3.1-macOS-universal.zip) | `天文文献库.app` |
-| 现代桌面浏览器 | [便携网页版](https://github.com/Lang990/sky-library/releases/download/v0.3.1/SkyLibrary-0.3.1-Portable.zip) | `index.html`，保留同目录的所有资源 |
+| Windows 10 / 11 x64 | [Windows 桌面版](https://github.com/Lang990/sky-library/releases/download/v0.3.2/SkyLibrary-0.3.2-Windows-x64.zip) | `SkyLibrary.exe`，保留相邻文件和 `Library` 文件夹 |
+| macOS 13 及以上，Apple 芯片或 Intel | [Mac 通用版](https://github.com/Lang990/sky-library/releases/download/v0.3.2/SkyLibrary-0.3.2-macOS-universal.zip) | `天文文献库.app` |
+| 现代桌面浏览器 | [便携网页版](https://github.com/Lang990/sky-library/releases/download/v0.3.2/SkyLibrary-0.3.2-Portable.zip) | `index.html`，保留同目录的所有资源 |
 
 Windows 版使用 .NET Framework 4.8 和 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 版未签名，Mac 版使用本地签名，尚未经过 Apple 公证。系统拦截时可使用便携网页版。浏览器可能限制联网检索或本地保存。GitHub 自动附带的 Source code 需要自行构建。
 
-**从 v0.1.0 或 v0.2.0 升级**，先导出阅读记录，保留 PDF 原件，退出旧版，再完整解压新版。沿用原系统账户打开新版。Mac 的 `Sky Library.app` 更名为 `天文文献库.app`，应用标识和存储目录不变。Windows 沿用原 WebView2 用户目录。核对收藏和笔记后再移除旧程序。网页版请使用原浏览器、用户配置和文件路径。[升级与恢复说明](docs/updates.md)
+**从 v0.1.0 至 v0.3.1 升级**，先导出阅读记录，保留 PDF 原件，退出旧版，再完整解压新版。沿用原系统账户打开新版。Mac 的 `Sky Library.app` 更名为 `天文文献库.app`，应用标识和存储目录不变。Windows 沿用原 WebView2 用户目录。核对收藏和笔记后再移除旧程序。网页版请使用原浏览器、用户配置和文件路径。[升级与恢复说明](docs/updates.md)
 
 ## 三个入口，各做什么
 
@@ -29,7 +29,11 @@ Windows 版使用 .NET Framework 4.8 和 [Microsoft Edge WebView2 运行时](htt
 | 自己查上周的论文，筛选后留在本机 | **每周检索** | 可查论文、通报、电报、月闪机构消息和学位论文，逐项确认收录 |
 | 获取维护者核读后发布的题录与订正 | **公共更新** | 检查并下载缺失批次，重新载入后生效，支持回退 |
 
-第一次使用时，打开「每周检索」，核对上一个完整周的起止日期，选好来源即可开始。默认词覆盖彗星、活跃小天体、半人马、星际天体、月闪与模拟等方向。可按组改词，也可切换到「仅自定义词（保留排除词）」。网络中断后可以继续，未读完的来源仍需核对。ADS 提供网页复核链接，点击后由浏览器打开。Codex 可另行协助核读，应用不内置模型，也不会自动发布个人收录。
+**自己更新一周文献**，打开「每周检索」→「回到上周」→「检索上周」。核对候选的日期和来源，勾选后点「收录所选」。升级前的未完成任务可以继续，新检索会将上一轮结果归档。
+
+**复核同一周**，点击「继续未完成检索」重试失败页，点击「继续后续分页」读取余页。重新检索后，展开「检索历史与同周对比」即可查看新增、未再命中和版本合并。日期待核与关联不确定的候选有独立分组。零失败仍可能有未读页。
+
+默认词覆盖彗星、活跃小天体、半人马、星际天体、月闪与模拟等方向。可按组改词，也可切换到「仅自定义词（保留排除词）」。ADS 提供网页复核链接，点击后由浏览器打开。Codex 可另行协助核读，应用不内置模型，也不会自动发布个人收录。
 
 [查看检索示例和收录方法](docs/search.md) · [了解文献更新和每周发布](docs/updates.md)
 
@@ -66,4 +70,4 @@ python3 cometbot.py validate
 
 ---
 
-**English** · Sky Library is a Chinese-language desktop reader for comet, active small-body and lunar impact flash research. Extract one [v0.3.1 package](https://github.com/Lang990/sky-library/releases/tag/v0.3.1) and open `天文文献库.app` on Mac, `SkyLibrary.exe` on Windows or `index.html` in a browser. Use 联网搜索 for a one-off search, 每周检索 to review a week with your own keywords, and 文献更新 for curated public updates. Notes stay on your device. The code is MIT licensed. See [data terms](DATA.md) for the bibliography.
+**English** · Sky Library is a Chinese-language desktop reader for comet, active small-body and lunar impact flash research. Extract one [v0.3.2 package](https://github.com/Lang990/sky-library/releases/tag/v0.3.2) and open `天文文献库.app` on Mac, `SkyLibrary.exe` on Windows or `index.html` in a browser. Use 联网搜索 for a one-off search, 每周检索 to review a week with your own keywords, and 公共更新 for curated public updates. Notes stay on your device. The code is MIT licensed. See [data terms](DATA.md) for the bibliography.

@@ -5,7 +5,12 @@ for(const f of ["scholar-results","weekly-presets","weekly-engine","weekly-notic
   require("../"+f+".js");
 const W=require("../weekly.js"),E=SkyWeeklyEngine,week=E.weekOf("2026-12-16");
 const job=(source="datacite",maxPages=0)=>W.create(week,{custom:["comet"]},{customOnly:true,sources:[source],maxPages});
-const run=(r,fn,live=()=>true)=>W.execute(r,live,()=>{}, {queue:(_,q)=>q.fetch(),download:url=>fn(new URL(url).searchParams)});
+const run=(r,fn,live=()=>true)=>W.execute(r,live,()=>{}, {backoff:()=>0,queue:(_,q)=>q.fetch(),download:url=>fn(new URL(url).searchParams)});
+// Resume pre-upgrade jobs on their original 50-record grid.
+function legacyJob(){
+  const r=job(),t=r.pending[0],u=new URL(t.url);
+  t.size=50;u.searchParams.set("page[size]",t.size);t.url=u.href;return r;
+}
 const page=(offset,size,total=127)=>JSON.stringify({meta:{total},data:Array.from({length:Math.min(total-offset,size)},(_,i)=>({
   id:"10.1234/test"+(offset+i),attributes:{titles:[{title:"Comet record "+(offset+i)}],types:{resourceTypeGeneral:"Dataset"},
     dates:[{dateType:"Issued",date:week.start}]}}))});
@@ -22,7 +27,7 @@ test("defaults include all eight sources, ADS batches keep every keyword and cus
   assert.ok(custom.pending.every(t=>!E.moduleFor(t.source)));
 });
 test("split oversized first and subsequent DataCite pages without gaps or content duplication, even across a pause",async()=>{
-  let r=job(), requests=[],seen=[];
+  let r=legacyJob(), requests=[],seen=[];
   function get(p){
     const [a,n]=position(p);requests.push([a,n]);
     if(n===50&&a===0)throw Error("返回内容过大");
@@ -52,7 +57,7 @@ test("a single oversized record stays retryable while the rest of the range and 
   assert.equal(r.rows.length,63);
 });
 test("short DataCite result is rechecked from the same offset, 429 is not split",async()=>{
-  const r=job();
+  const r=legacyJob();
   await run(r,()=>{throw Error("429");});
   assert.equal(r.splits.length,0);assert.equal(r.pending.length,1);
   await run(r,p=>{
@@ -66,7 +71,7 @@ test("automatic paging follows raw totals past page two, can continue after the 
     let r=job("crossref",limit),hits=[];
     const get=p=>{
       hits.push(Number(p.get("offset")));
-      return JSON.stringify({message:{"total-results":301,items:[{title:["no matches"]}]}});
+      return JSON.stringify({message:{"total-results":301,items:Array(Math.min(24,301-Number(p.get("offset")))).fill({title:["no matches"]})}});
     };
     await run(r,get);
     assert.equal(r.done.length,limit||12);assert.equal(r.deferred.length,1);

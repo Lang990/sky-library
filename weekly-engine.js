@@ -96,12 +96,15 @@
     // queries for the main classes, then require local phrase or context evidence.
     const cr=text=>fields("https://api.crossref.org/works",{
       "query.title":text,filter:"from-pub-date:"+start+",until-pub-date:"+end,rows:24,offset:0});
-    const dc=terms=>{
+    // Small physical pages keep large DataCite descriptions from stalling a
+    // whole group. Restored jobs retain the size encoded in their own URL.
+    const dcSize=20;
+    const dc=(terms,titlesOnly=false)=>{
       const options=terms.map(s=>'"'+s+'"').join(" OR ");
-      const match="(titles.title:("+options+") OR descriptions.description:("+options+"))";
+      const match=titlesOnly?"titles.title:("+options+")":"(titles.title:("+options+") OR descriptions.description:("+options+"))";
       // Registration is only a discovery signal. Never assign its date to a paper.
       const when="(dates.date:["+start+" TO "+end+"] OR created:["+start+"T00:00:00Z TO "+end+"T23:59:59.999Z])";
-      return fields("https://api.datacite.org/dois",{query:match+" AND "+when,"page[size]":50,"page[number]":1});
+      return fields("https://api.datacite.org/dois",{query:match+" AND "+when,"page[size]":dcSize,"page[number]":1});
     };
     const groups=[
       ["类别与活动",kw.categories],["月闪与观测",kw.lunar],["自定义",kw.custom],["对象与别名",kw.aliases]
@@ -113,7 +116,7 @@
     for (const [label,terms] of groups) {
       const reduced=reduceTerms(terms);
       batch("arxiv",label,reduced,t=>ax(aq(t)),80,65);
-      batch("datacite",label,reduced,dc,50,45);
+      batch("datacite",label,reduced,dc,dcSize,45);
     }
     // Broad single terms such as "orbit" or "simulation" are meaningful only
     // in combination with appropriate astronomical or optical signatures.
@@ -141,6 +144,30 @@
     }
     batch("crossref","自定义",kw.custom,t=>cr(t.join(" ")),24,kw.custom.length<=8?1:8);
     batch("crossref","对象与别名",kw.aliases,t=>cr(t.join(" ")),24,38);
+    // A print issue can precede the online publication date. Search the
+    // online window independently and still require a precise date locally.
+    if(!customOnly && astro){
+      for(const [group,term] of [["categories","comet"],["categories","comets"],
+          ["categories","cometary"],["categories","Centaur"],["lunar","lunar impact flash"]]){
+        if(!includes(group,term))continue;
+        const url=fields("https://api.crossref.org/works",{"query.title":term,
+          filter:"from-online-pub-date:"+start+",until-online-pub-date:"+end,rows:24,offset:0});
+        add("crossref","在线出版 · "+term,url,24);
+      }
+      // Mission and diagnostic studies may only mention comets in the
+      // abstract. Avoid limiting these two fields of research to titles.
+      for(const [group,term] of [["categories","Comet Interceptor"],["topics","cometary coma"]]){
+        if(includes(group,term)&&kw.categories.length)add("crossref","任务与彗发 · "+term,
+          fields("https://api.crossref.org/works",{query:'"'+term+'"',
+            filter:"from-online-pub-date:"+start+",until-online-pub-date:"+end,rows:24,offset:0}),24);
+      }
+      // A title-only pass prevents broad description hits from crowding
+      // out small-body studies. Do not add any terms the reader removed.
+      const focus=["Centaur","Centaurs","active asteroid","dark comet","dark comets",
+        "main-belt comet","active asteroids","asteroid activity","Oort cloud","彗星","主带彗星"]
+        .filter(t=>includes("categories",t));
+      if(focus.length)add("datacite","小天体题名补查",dc(focus,true),dcSize);
+    }
     // An older v1 revised last week must stay out of the new-paper list.
     if(astro || kw.custom.length) {
       const anchors=["comet","comets","cometary","active asteroid","Oort cloud","interstellar object","Centaur"].filter(t=>includes("categories",t));
@@ -154,11 +181,51 @@
     return tasks;
   }
 
+  // Some journal papers are uploaded to arXiv after publication. Only use
+  // those later submissions as DOI hints, never as events of the earlier week.
+  function laterTask(run,now=new Date()){
+    const {week,keywords,options}=run, sources=options?.sources;
+    if(!week||!keywords||options?.customOnly||!sources?.includes("crossref")||
+        !sources.includes("arxiv")||!dateOk(week.end))return;
+    const end=dayStamp(week.end), until=Math.min(end+14*day,dayStamp(now));
+    if(until<=end)return;
+    const group="later-v1", series="arxiv-"+group;
+    if([...run.done,...run.pending,...(run.deferred||[])].some(t=>t.id.startsWith(series+"-")))return;
+    // Reuse the exact enabled anchors and exclusions for this saved run.
+    const base=plan({...week,keywords,sources:["arxiv"],maxPages:options.maxPages}).find(t=>t.revision);
+    if(!base)return;
+    const url=new URL(base.url), q=url.searchParams;
+    const range=compactDate(iso(end+day))+"0000 TO "+compactDate(iso(until))+"2359";
+    q.set("search_query","("+q.get("search_query")+") AND submittedDate:["+range+"]");
+    q.set("sortBy","submittedDate");
+    if(url.href.length>3500)return;
+    return {...base,group,series,id:series+"-1",revision:false,laterUntil:iso(until),
+      label:"后发预印本 · 仅核对当周期刊 DOI",url:url.href};
+  }
+
   // Use exact words and phrases, not word fragments such as "thermometer"
   // or "centauri". Keep substring matching for scripts without word spaces.
   function matcher(items) {
     const terms=items.map(term=>[term,hasCJK(term),hasCJK(term)?key(term):tokens(term)]);
     return (s,words)=>terms.find(([,asian,value])=>value.trim() && (asian?s:words).includes(value))?.[0] || "";
+  }
+  // Source descriptions and linked works can mention "comets" even when the
+  // record itself is about an ordinary asteroid or an unrelated star system.
+  // Keep the full metadata on the row, but don't use these sections as evidence.
+  function subjectText(row) {
+    let body=(row.abstract||"").split(/\b(?:related (?:outputs|publications|datasets|works)|other works by the author|bibliography)\s*[:：]/i,1)[0];
+    if(/^MPEC\b/i.test(row.title)||row.source==="mpec")
+      body=body.replace(/(?:the )?minor planet electronic circulars contain information on [^.]*\./gi,"");
+    return (row.title+" "+body).normalize("NFKC");
+  }
+  // Remove only incidental uses. An independent comet or exocomet observation
+  // in the same work must still be able to match the user's terms.
+  function cometEvidence(raw) {
+    let text=raw.replace(/\bcomet(?:ary)?(?:[- ](?:like|shaped))? (?:disclinations?|nematic defects?)\b/gi," ")
+      .replace(/\bno (?:catalogu?ed|known|listed) asteroids? or comets?\b/gi," ");
+    if(/\b(?:exoplanets?|disintegrating planets?|evaporating planets?)\b/i.test(raw))
+      text=text.replace(/\bcomet[-‐–−‑— ]like (?:dust )?tails?\b/gi," ");
+    return text;
   }
   function classifier(kw) {
     const find=Object.fromEntries(Object.entries(kw).map(([k,v])=>[k,matcher(v)]));
@@ -168,18 +235,18 @@
     const activity=kw.categories.some(s=>/asteroid|小行星/.test(s));
     const generalFlash=kw.lunar.some(s=>/^(?:lunar impact flashes|lunar impact flash|impact flashes?|月闪|月閃)$/i.test(s));
     return row=>{
-      const raw=(row.title+" "+(row.abstract||"")).normalize("NFKC");
-      const s=key(raw), words=tokens(s);
+      const raw=subjectText(row);
+      let s=key(raw), words=tokens(s);
       if(find.exclude(s,words)) return null;
       const custom=find.custom(s,words);
       const hit=(topic,term,simulation=false)=>({topic,simulation,reason:term});
       const lunar=find.lunar(s,words), sim=find.simulation(s,words);
       const moon=/\b(?:lunar|moon|lunation|cislunar|lcross|smart 1|kaguya)\b|月球|月面|月表|月の|月探査機/.test(s);
-      const impact=/\b(?:meteoroids?|meteoric|meteors?|meteorites?|impacts?|impacted|impacting|impactors?|leonids?|meteor shower|hypervelocity)\b|撞击|撞擊|碰撞|衝突/.test(s);
+      const impact=/\b(?:meteoroids?|meteoric|meteors?|meteorites?|impacts?|impacted|impacting|impactors?|leonids?|meteor shower|hypervelocity)\b|撞击|撞擊|碰撞|衝突|インパクト|撞月/.test(s);
       const project=/\b(?:neliota|pynaple|lumio (?:mission|cubesat|cam)|lunar meteoroid impacts? observer|twin impact lunar telescope|lunar flash investigation)\b/.test(s);
       const lunarMission=/\blumio\b/.test(s) && /\b(?:orbit|cubesat|radio science|mission|trajectory|spacecraft|satellite)\b/.test(s) ||
         /(?:equuleus.*delphinus|delphinus.*equuleus|月探査機搭載カメラ.*delphinus)/.test(s);
-      const flash=/\b(?:flashes|flash|luminous efficiency|impact luminosity|impact light|light emission|optical emission|radiative efficiency)\b|闪光|閃光|闪焰|閃焰|发光|發光|発光|フラッシュ/.test(s);
+      const flash=/\b(?:flashes|flash|luminous efficiency|impact luminosity|impact light|light emission|optical emission|radiative efficiency|impact luminosities)\b|闪光|閃光|闪焰|閃焰|发光|發光|発光|フラッシュ|せん光|亮闪/.test(s);
       const lab=impact && flash && !/\b(?:jupiter|jovian|venus|martian)\b/.test(s) &&
         /\b(?:regolith simulant|hypervelocity|laboratory|experimental|hydrocode|impact experiments?|modeling|modelling)\b|超高速|衝突閃光/.test(s);
       if (lunar && (project || lunarMission || customLunar(s,words) || /月闪|月閃|月面閃光|月面闪光|月面衝突せん光|流星[体體]撞月|ay çarpma parlam/.test(s) ||
@@ -192,15 +259,24 @@
       // Explicitly added words can describe any discipline. Astronomy-only
       // contextual filters apply below, never to the user's own subject.
       if(custom) return hit("custom","自定义 · "+custom);
+      const evidence=cometEvidence(raw);
+      if(evidence!==raw) {s=key(evidence);words=tokens(s);}
       const category=find.categories(s,words), topic=find.topics(s,words);
       const alias=find.aliases(s,words);
       const provisional=/\b(?:18|19|20)\d\d\s*[A-HJ-Y][A-HJ-Z]\s*\d{0,3}\b/.test(raw);
       const numbered=/\(\d{3,7}\)\s*(?:\d{4}|[A-Z][a-z]+)/.test(raw);
       const centaurContext=provisional || numbered ||
-        /\b(?:tno|tnos|trojans|chiron|chariklo|echeclus|giant planets?|high inclination|uranus|neptune|dynamical evolution|minor planets?|planetesimals?|astrometr(?:y|ic)|stellar occultations?|geometric albedo)\b/.test(s);
+        /\b(?:tno|tnos|trojans|chiron|chariklo|echeclus|giant planets?|high inclination|uranus|neptune|saturn crossing|dynamical evolution|minor planets?|planetesimals?|astrometr(?:y|ic)|stellar occultations?|geometric albedo|transneptunian|scattered disk|ring systems?)\b/.test(s);
       const designation=/(?:^|[^\p{L}\p{N}])(?:[cdpxai]\/\s*(?:[12]\d{3})\s*[a-z]\d{1,3}|\d{1,4}[pi]\/\s*[\p{L}’‘ʻ']|\d{1,4}p\b(?=\s+(?:dust|nucleus|coma|jets?|outbursts?|activity)))/iu.test(raw);
       const astro=designation || row.source==="mpec" || row.source==="cbet" || /\b(?:comets|exocomets?|asteroids?|meteoroids?|kuiper belt|planetary|solar system|small bodies|trans neptunian|oort cloud|heliocentric|interstellar|aphelion|perihelion|orbital|orbits?|outgassing|dust tails?|rosetta mission|centaur object|sublimation)\b|彗星|小行星|太阳系|太陽系/i.test(s);
       if (customClasses(s,words)) return hit("comet","类别 · "+customClasses(s,words));
+      // Muscular dystrophy subtypes, e.g. "2I/R9", resemble interstellar
+      // designations. Require an independent astronomical signal in clinical text.
+      const clinical=/\b(?:muscular dystroph(?:y|ies)|lgmd\w*|placebo controlled|randomi[sz]ed double blind|patients? with|dose escalation|treatment arms?|genetic disorders?|comet assays?)\b|肌营养不良|肌營養不良|安慰剂|安慰劑/.test(s);
+      const ambiguousType=/\b\d+i\s*\/\s*[a-z]\d+\b/i.test(raw);
+      if((clinical||ambiguousType) && !/\b(?:cometary nuclei|cometary dust|interstellar (?:comets?|objects?)|asteroids?|oort cloud|solar system|perihelion|exocomets?|outgassing|heliocentric|astrometry|orbital elements)\b|太阳系|太陽系|星际天体|星際天體/.test(s)) return null;
+      if(/\b(?:threat intelligence|cybersecurity|malware analysis)\b/i.test(row.title) &&
+         !/\b(?:astrometry|heliocentric|perihelion|outgassing|photometry|cometary|orbital elements)\b/.test(s)) return null;
       if(!designation && !numbered && !provisional) {
         if(/\b(?:cellular oxygen metabolism|f actin|filopodia|microtubules?|clonal observation from methylation|comet assay|comet metric|comet scores?|genotoxicity|comet tail (?:artifact|artefact)|double comet conjecture|gilbreath triangle|graph polynomials|prime partitions|comet growing full body|cometary (?:globules?|nebulae?|h ii|hii))\b/.test(s)) return null;
         if(/\b(?:mythology|greek myth|short story|mount pelion|roman literature)\b/.test(s) && /\b(?:chiron|phaethon|centaurs?)\b/.test(s))return null;
@@ -213,7 +289,9 @@
         return hit("comet","类别 · "+category+(topic?" · "+topic:""));
       }
       if (general && designation) return hit("comet","天体编号");
-      if (activity && /\basteroids?\b/.test(s) && /\b(?:dust tails?|mass shedding|outgassing|activity|active|dust emission)\b/.test(s))
+      if (activity && (/\b(?:asteroids?|minor planets?|near earth objects?|neos?)\b/.test(s)||provisional||numbered) &&
+          (/\b(?:dust tails?|mass shedding|outgassing|dust emission|dust activity|(?:non ?gravitational|transverse) accelerations?|comae)\b/.test(s) ||
+           /\b(?:(?:active |activity (?:of|on|in|from) (?:the |an? )?)(?:(?:main belt|near earth) )?(?:asteroids?|minor planets?)|asteroids? (?:showing|exhibiting|displaying|for) activity)\b/.test(s)))
         return hit("comet","小行星活动");
       if (alias && (astro || provisional || numbered || /\b(?:churyumov gerasimenko|oumuamua|chariklo|echeclus|elst pizarro|hale bopp|tsuchinshan atlas|67p)\b/.test(s) ||
           /\b(?:light curves?|spectrum|photometry|reflectance|occultation|albedo|coma|jets?|rings?|rosetta|perihelion)\b/.test(s)))
@@ -227,7 +305,7 @@
   }
   function crossrefPage(raw) {
     return root.SkyResults.crossref(raw,(row,item)=>{
-      const versions=array(item.license).map(x=>x?.["content-version"]);
+      const versions=[...array(item.license),...array(item.link)].map(x=>x?.["content-version"]);
       const posted=item.type==="posted-content";
       const known=["journal-article","proceedings-article","dissertation","book-chapter","report","posted-content","dataset"];
       let type=known.includes(item.type)?item.type:"other";
@@ -307,6 +385,7 @@
         submitted:"",published:publicationType==="preprint"?"":date,updated:"",doi,arxivId,abstract,kind,publicationType,
         ...extra,language:plain(a.language),url:doiUrl,doiUrl,arxivUrl,journalRef:"",localId:""});
     }
+    if(!data.length&&(!Number.isSafeInteger(meta?.total)||meta.total<0))throw Error("DataCite 返回空页且未给出有效总数。");
     const total=Number.isSafeInteger(meta?.total)&&meta.total>=0?meta.total:data.length;
     return {total,rows,scanned:data.length};
   }
@@ -335,18 +414,37 @@
     while(task.size%size!==0)size--;
     return Array.from({length:task.size/size},(_,i)=>sliceTask(task,offset+i*size,size,task.page));
   }
+  function remainder(task,scanned,expected) {
+    if(!["crossref","arxiv"].includes(task.api||task.source)||!Number.isInteger(scanned)||
+       scanned<=0||scanned>=expected||expected>task.size)return null;
+    const start=task.offset??(task.page-1)*(task.baseSize||task.size);
+    return sliceTask(task,start+scanned,expected-scanned,task.page);
+  }
+  function pageBudget(task){
+    if(task.maxPages)return task.maxPages;
+    // Preserve the previous 12 x 50 (12 x 24 for dissertations) record
+    // window even when network requests are deliberately made smaller.
+    const size=task.baseSize||task.size;
+    if((task.api||task.source)==="datacite"){
+      if(task.api==="datacite"&&size===12)return 24;
+      if(!task.api&&size===20)return 30;
+    }
+    return 12;
+  }
   function pagination(task,{total,scanned,exhausted=false}){
     const base=task.baseSize||task.size, boundary=task.page*base;
-    if(exhausted||total<=boundary)return {next:null,truncated:false};
+    if(exhausted)return {next:null,truncated:false};
     // Never silently jump past an empty response when the provider promises hits.
     if(!scanned && (task.offset??boundary-base)<total)
-      throw Error("来源返回空页，仍有未读结果，请重试。");
+      throw Object.assign(Error("来源返回空页，仍有未读结果，请重试。"),{reportedTotal:total});
+    // A falling total must not drop a previously advertised last page.
+    if(Math.max(total,task.expectedTotal||0)<=boundary)return {next:null,truncated:false};
     const next=sliceTask(task,boundary,base,task.page+1);
     if((task.api||task.source)==="crossref" && boundary>=10000)
       return {next:null,truncated:true,warning:"已到 Crossref 偏移上限，请缩小检索范围。"};
-    const limit=task.stopAt||task.maxPages||12;
+    const budget=pageBudget(task),limit=task.stopAt||budget;
     return task.page<limit?{next,truncated:false}:
-      {next:null,truncated:true,deferred:{...next,stopAt:limit+(task.maxPages||12)}};
+      {next:null,truncated:true,deferred:{...next,stopAt:limit+budget}};
   }
   function parse(task,raw,keywords=presets) {
     const mod=moduleFor(task?.source);
@@ -354,7 +452,7 @@
     if (!sources.includes(task?.source)) throw new Error("请选择可用的文献来源。");
     const page=task.source==="arxiv"?root.SkyResults.arxiv(raw):
       task.source==="crossref"?crossrefPage(raw):dataCitePage(raw);
-    const classify=classifier(normalize(keywords)), rows=[],updated=[],undated=[];
+    const classify=classifier(normalize(keywords)), rows=[],updated=[],undated=[],later=[];
     const scanned=page.scanned??page.rows.length;
     const inside=date=>dateOk(date) && task.start<=date && date<=task.end;
     for (const item of page.rows) {
@@ -364,6 +462,18 @@
       const datePrecision=dateOk(item.date)?"day":item.date.length===7?"month":item.date.length===4?"year":"unknown";
       const publicationType=item.publicationType||(/勘误/.test(item.kind)?"erratum":"preprint");
       const row={...item,...relevance,datePrecision,publicationType};
+      if(task.laterUntil){
+        if(row.source==="arxiv"&&datePrecision==="day"&&row.date>task.end&&
+           row.date<=task.laterUntil&&row.doi&&publicationType!=="erratum")later.push(row);
+        continue;
+      }
+      if(task.laterId){
+        if(!task.checkDoi||row.source!=="crossref"||publicationType!=="journal-article"||
+            !inside(row.date)||row.arxivId&&row.arxivId!==task.laterId)continue;
+        row.arxivId=task.laterId;
+        row.arxivUrl=root.SkyResults.arxivURL(task.laterId);
+        row.reason+=" · 后发预印本 DOI 核对";
+      }
       if(inside(row.date)) rows.push(row);
       else if(row.source==="arxiv" && row.date<task.start && datePrecision==="day" && inside(row.updated)) updated.push(row);
       else if(datePrecision!=="day" && (!row.date || (row.date>=task.start.slice(0,row.date.length) && row.date<=task.end.slice(0,row.date.length)))) undated.push(row);
@@ -371,11 +481,44 @@
     // Pages are counted against provider hits, never against survivors of the
     // local filter. Last-updated queries are sorted newest first.
     const exhausted=task.revision && page.rows.some(r=>dateOk(r.updated)&&r.updated<task.start);
-    return {rows,updated,undated,total:page.total,scanned,excluded:scanned-rows.length-updated.length-undated.length,
+    return {rows,updated,undated,later,total:page.total,scanned,exhausted,excluded:scanned-rows.length-updated.length-undated.length,
       ...(task.checkDoi&&!page.rows.some(r=>r.doi===task.checkDoi)?{warning:"未查到该 DOI 的出版元数据，请核对期刊页。"}:{}),
       ...pagination(task,{total:page.total,scanned,exhausted})};
   }
   const classify=(row,keywords=presets)=>classifier(normalize(keywords))(row);
-  root.SkyWeeklyEngine=Object.freeze({weekOf,lastWeek,normalize,plan,parse,classify,split,pagination,moduleFor,providers:Object.freeze(providers)});
+  function abstractOnly(row,keywords=presets){
+    if(!row.abstract||!sources.includes(row.source)||row.topic==="custom")return false;
+    const check=classifier(normalize(keywords));
+    return !!check(row)&&!check({...row,abstract:""});
+  }
+  // Ambiguous contexts are retained for individual review. Never silently
+  // lose an interdisciplinary hit or select it in a bulk import.
+  function reviewReason(row,keywords=presets){
+    if(row.topic!=="comet"||!sources.includes(row.source))return "";
+    const body=subjectText(row), text=key(body), title=key(row.title);
+    if(/\bfilenames?\b/i.test(body)&&/\b[^\s()]*comet[^\s()]*\.(?:epub|mobi|azw3?)\b/i.test(body))
+      return "关键词出现在电子书文件名中，请核对是否有天文学研究内容。";
+    if(!abstractOnly(row,keywords))return "";
+    if(/\b(?:artist|author|illustrator|cartoonist|pseudonym)\b.{0,40}\b(?:dr )?comet\b/i.test(text)&&
+        /\b(?:aka|comic|pen name|pseudonym)\b/.test(text))
+      return "Comet 可能是作者名或艺名。";
+    if(/\b(?:SMARTS[\s/]+CHIRON|CHIRON\s+(?:FITS|spectr\w+|radial velocities))\b/.test(body)
+        &&!/\b(?:2060|95p|centaurs?|asteroids?|comets?|cometary)\b/.test(text))
+      return "CHIRON 可能指光谱仪，请确认研究对象是否为凯龙。";
+    if(/\b(?:cometary activity|dust production|cometary nuclei|cometary coma|cometary outbursts|cometary gas|outgassing|heliocentric distance|perihelion|stellar occultations?|non gravitational acceleration)\b/.test(text))return "";
+    if(/\bcomet\b/.test(text)&&/\b(?:experiment tracking|training runs?|failed trainings?|mlflow|clearml|weights and biases)\b/.test(text))
+      return "Comet 可能指实验跟踪软件，请核对是否包含天文观测。";
+    if(/\bcometary style\b/.test(text)||/\bcomet rain\b/.test(text)&&/\b(?:fermi paradox|great filter|universe)\b/.test(title))
+      return "摘要中的彗星可能只是类比或推演，请核对直接研究证据。";
+    if(/\b(?:ufo group|religious movements?|collective suicide|biblical prophecy|religious beliefs?|archaeology|archaeological|ancient monument)\b/.test(text))
+      return "文中可能仅将彗星作为历史或文化背景。";
+    if(/\b(?:sungrazing|sun grazing)\b/.test(text)&&!/\b(?:comets?|cometary|kreutz|sungrazers?)\b/.test(text))
+      return "掠日轨道也可能属于非彗星天体，请核对天体类型。";
+    if(/\b(?:cosmological model|cosmic model|cosmic (?:\w+ )?framework|cosmology|unified field|whole universe|medicine|metaphysics|pyramids?|algebraic domains|metabolic)\b/.test(title)||
+       /\b(?:asteroids and or comets|analogy with comets)\b/.test(text))
+      return "摘要提及彗星或其储库，可能仅作背景、类比或举例。";
+    return "";
+  }
+  root.SkyWeeklyEngine=Object.freeze({weekOf,lastWeek,normalize,plan,parse,classify,abstractOnly,reviewReason,split,remainder,pagination,pageBudget,laterTask,moduleFor,providers:Object.freeze(providers)});
   if(typeof module==="object" && module.exports) module.exports=root.SkyWeeklyEngine;
 })(typeof window!=="undefined"?window:globalThis);

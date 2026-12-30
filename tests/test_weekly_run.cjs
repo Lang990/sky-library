@@ -17,7 +17,7 @@ const words={...SkyWeeklyPresets,custom:["cloud physics"]};
 const week=E.weekOf("2026-12-23");
 const hit={DOI:"10.1234/example",title:["Advances in cloud physics"],
   type:"journal-article","published-online":{"date-parts":[[2026,12,24]]}};
-const page=JSON.stringify({message:{items:[hit],"total-results":25}});
+const page=JSON.stringify({message:{items:Array(24).fill(hit),"total-results":25}});
 test("one failed page is retryable after reload, without replaying earlier pages",async()=>{
   const job=create(week,words,opt);
   assert.equal(job.pending.length,1);

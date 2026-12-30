@@ -39,9 +39,13 @@ namespace SkyLibrary {
       "www[.]alpo-astronomy[.]org/Lunar/Programs/ImpactBlog[?]pg=[1-9][0-9]{0,2}|" +
       "britastro[.]org/section_news_item/[a-z0-9][a-z0-9-]{0,180}|" +
       "britastro[.]org/(?:page/[1-9][0-9]{0,2})?[?]s=impact[+]flashes&year=[0-9]{4}&monthnum=(?:[1-9]|1[0-2])|" +
+      "dataverse[.]jpl[.]nasa[.]gov/api/datasets/:persistentId/[?]persistentId=doi:10[.]48577/jpl[.][A-Z0-9]{6}|" +
+      "archive[.]stsci[.]edu/doi/resolve/resolve[.]html[?]doi=10[.]17909/[a-z0-9]{2,8}(?:-[a-z0-9]{2,8}){1,3}|" +
+      "api[.]figshare[.]com/v2/articles/[1-9][0-9]{0,11}/versions/[1-9][0-9]{0,5}|" +
       "api[.]figshare[.]com/v2/articles[?]item_type=8&order=published_date&order_direction=asc&page_size=100&page=[1-9][0-9]{0,2}&published_since=[0-9]{4}-[0-9]{2}-[0-9]{2})\\z",RegexOptions.CultureInvariant);
     static readonly SemaphoreSlim Slots = new SemaphoreSlim(3, 3);
     sealed class PageTooLarge : IOException { }
+    sealed class Unavailable : IOException { }
     static readonly HttpClient Client = new HttpClient(new HttpClientHandler {
       AllowAutoRedirect = false, UseCookies = false, UseDefaultCredentials = false,
       AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
@@ -89,7 +93,7 @@ namespace SkyLibrary {
 
     static async Task<byte[]> Download(Uri target) {
       using (var request = new HttpRequestMessage(HttpMethod.Get, target)) {
-        request.Headers.UserAgent.ParseAdd("SkyLibrary/0.3.1");
+        request.Headers.UserAgent.ParseAdd("SkyLibrary/0.3.2");
         // Return 413 for size failures, not a generic 502. Bound decompressed bytes
         // while reading. Only the two indivisible public archives have a larger cap.
         int cap = target.AbsoluteUri == "https://mpec.jostjahn.de/MPECS-LIST.tsv" ||
@@ -98,6 +102,7 @@ namespace SkyLibrary {
         using (var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token)) {
           if ((int)response.StatusCode == 429) return null;
           if ((int)response.StatusCode == 413) throw new PageTooLarge();
+          if ((int)response.StatusCode == 503) throw new Unavailable();
           if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException();
           if (response.Content.Headers.ContentLength > cap) throw new PageTooLarge();
           using (var stream = await response.Content.ReadAsStreamAsync())
@@ -155,6 +160,7 @@ namespace SkyLibrary {
             else Reply(200, "OK", data);
           } finally { Slots.Release(); }
         } catch (PageTooLarge) { Reply(413, "Payload Too Large"); }
+          catch (Unavailable) { Reply(503, "Service Unavailable"); }
           catch (ObjectDisposedException) { Reply(504, "Gateway Timeout"); }
           catch (OperationCanceledException) { Reply(504, "Gateway Timeout"); }
           catch (Exception ex) when (ex is HttpRequestException || ex is IOException ||

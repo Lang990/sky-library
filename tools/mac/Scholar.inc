@@ -14,6 +14,9 @@ static NSURL *ScholarURL(NSString *text) {
         "www[.]alpo-astronomy[.]org/Lunar/Programs/ImpactBlog[?]pg=[1-9][0-9]{0,2}|"
         "britastro[.]org/section_news_item/[a-z0-9][a-z0-9-]{0,180}|"
         "britastro[.]org/(?:page/[1-9][0-9]{0,2})?[?]s=impact[+]flashes&year=[0-9]{4}&monthnum=(?:[1-9]|1[0-2])|"
+        "dataverse[.]jpl[.]nasa[.]gov/api/datasets/:persistentId/[?]persistentId=doi:10[.]48577/jpl[.][A-Z0-9]{6}|"
+        "archive[.]stsci[.]edu/doi/resolve/resolve[.]html[?]doi=10[.]17909/[a-z0-9]{2,8}(?:-[a-z0-9]{2,8}){1,3}|"
+        "api[.]figshare[.]com/v2/articles/[1-9][0-9]{0,11}/versions/[1-9][0-9]{0,5}|"
         "api[.]figshare[.]com/v2/articles[?]item_type=8&order=published_date&order_direction=asc&page_size=100&page=[1-9][0-9]{0,2}&published_since=[0-9]{4}-[0-9]{2}-[0-9]{2})$";
     if ([text rangeOfString:directory options:NSRegularExpressionSearch].length == text.length && text.length)
         return [NSURL URLWithString:text];
@@ -78,7 +81,7 @@ static NSURL *ScholarURL(NSString *text) {
     NSURLSession *session = [NSURLSession sessionWithConfiguration:config delegate:self
                                                    delegateQueue:NSOperationQueue.mainQueue];
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
-    [request setValue:@"SkyLibrary/0.3.1 (https://github.com/Lang990/sky-library)" forHTTPHeaderField:@"User-Agent"];
+    [request setValue:@"SkyLibrary/0.3.2 (https://github.com/Lang990/sky-library)" forHTTPHeaderField:@"User-Agent"];
     [[session dataTaskWithRequest:request] resume];
     [session finishTasksAndInvalidate];
 }
@@ -120,11 +123,43 @@ static NSURL *ScholarURL(NSString *text) {
 @interface Scholar : NSObject <WKScriptMessageHandlerWithReply>
 @property(nonatomic,strong) NSMutableSet<NSString *> *busy;
 @property(nonatomic) NSTimeInterval nextArxiv;
+@property(nonatomic,strong) WKPreferences *preferences;
+@property(nonatomic,strong) id activity;
+@property(nonatomic) NSInteger previousPolicy;
+@property(nonatomic) NSUInteger generation;
 @end
 @implementation Scholar
 - (instancetype)init {
     if ((self = [super init])) _busy = NSMutableSet.set;
     return self;
+}
+// Keep request callbacks and the page saver responsive in a background
+// window. Do not keep the display or computer awake. The short grace period
+// covers a final SQLite save and the normal delay before the next request.
+- (void)beginSearchActivity {
+    self.generation++;
+    if (self.activity) return;
+    self.activity = [NSProcessInfo.processInfo
+        beginActivityWithOptions:NSActivityUserInitiatedAllowingIdleSystemSleep
+        reason:@"检索文献并保存分页进度"];
+    if (@available(macOS 14.0, *)) {
+        self.previousPolicy = self.preferences.inactiveSchedulingPolicy;
+        self.preferences.inactiveSchedulingPolicy = WKInactiveSchedulingPolicyNone;
+    }
+}
+- (void)releaseIfIdle:(NSUInteger)generation {
+    if (generation != self.generation || self.busy.count || !self.activity) return;
+    if (@available(macOS 14.0, *))
+        self.preferences.inactiveSchedulingPolicy = (WKInactiveSchedulingPolicy)self.previousPolicy;
+    [NSProcessInfo.processInfo endActivity:self.activity];
+    self.activity = nil;
+}
+- (void)finishSearchActivityIfIdle {
+    if (self.busy.count || !self.activity) return;
+    NSUInteger generation = self.generation;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 8 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        [self releaseIfIdle:generation];
+    });
 }
 - (void)userContentController:(WKUserContentController *)controller
       didReceiveScriptMessage:(WKScriptMessage *)message replyHandler:(Response)reply {
@@ -145,9 +180,11 @@ static NSURL *ScholarURL(NSString *text) {
         self.nextArxiv = now + 3;
     }
     [self.busy addObject:host];
+    [self beginSearchActivity];
     [ScholarDownload.new start:url reply:^(id text, NSString *error) {
         [self.busy removeObject:host];
         reply(text,error);
+        [self finishSearchActivityIfIdle];
     }];
 }
 @end

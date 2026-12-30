@@ -73,3 +73,14 @@ test('Refine only the loaded pages by all title words and unmatched records',()=
   assert.equal(refine(all,'main belt comet',true,false).length,2);
   assert.equal(refine(all,'main belt comet',false,false).length,3);
 });
+
+test("Windows allows for the local queue before timing out the download",async()=>{
+  for(const [hostname,limit] of [["reader.sky-library.invalid",82000],["localhost",49000]]){
+    let delay,cleared=false;
+    const {download}=units({location:{hostname},setTimeout:(_,ms)=>{delay=ms;return 12;},
+      clearTimeout:id=>{cleared=id===12;},fetch:async()=>new Response("content")});
+    assert.equal(await download("https://api.crossref.org/works?query=comet"),"content");
+    assert.equal(delay,limit);
+    assert.equal(cleared,true);
+  }
+});

@@ -161,8 +161,11 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
     config.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
     [config.userContentController addScriptMessageHandlerWithReply:Notebook.new contentWorld:WKContentWorld.pageWorld name:@"reading"];
     [config.userContentController addScriptMessageHandlerWithReply:LibraryUpdates.new contentWorld:WKContentWorld.pageWorld name:@"libraryUpdates"];
-    [config.userContentController addScriptMessageHandlerWithReply:Scholar.new contentWorld:WKContentWorld.pageWorld name:@"scholar"];
+    Scholar *scholar = Scholar.new;
+    scholar.preferences = config.preferences;
+    [config.userContentController addScriptMessageHandlerWithReply:scholar contentWorld:WKContentWorld.pageWorld name:@"scholar"];
     [config.userContentController addScriptMessageHandlerWithReply:WeeklyStore.new contentWorld:WKContentWorld.pageWorld name:@"weeklyStore"];
+    [WeeklyLaunch install:config.userContentController];
     [config setURLSchemeHandler:self.catalog forURLScheme:ReaderScheme];
     NSRect frame = NSScreen.mainScreen.visibleFrame;
     NSRect box = NSMakeRect(0, 0, MIN(1190,NSWidth(frame)*0.94), MIN(900, NSHeight(frame)*0.90));

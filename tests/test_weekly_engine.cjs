@@ -52,8 +52,9 @@ test("editable groups preserve defaults, limit URLs and use each source's search
       else assert.equal(p.get("sortBy"),"lastUpdatedDate");
     }
     if(t.source==="crossref"){
-      assert.doesNotMatch(p.get("query.title"),/\b(?:AND|OR)\b/);
-      assert.equal(p.get("filter"),"from-pub-date:2026-12-28,until-pub-date:2027-01-03");
+      assert.doesNotMatch(p.get("query.title")||p.get("query"),/\b(?:AND|OR)\b/);
+      const field=/^(在线出版|任务与彗发)/.test(t.label)?"online-pub-date":"pub-date";
+      assert.equal(p.get("filter"),"from-"+field+":2026-12-28,until-"+field+":2027-01-03");
     }
     if(t.source==="datacite") {
       assert.match(p.get("query"),/dates.date:\[2026-12-28 TO 2027-01-03\]/);

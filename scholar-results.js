@@ -94,6 +94,7 @@
         url:doiUrl||arxivUrl,doiUrl,arxivUrl,journalRef:"",localId:""});
       if (typeof annotate==="function") annotate(rows[rows.length-1],item);
     }
+    if (!m.items.length && number(m["total-results"],-1)<0) throw new Error("Crossref 返回空页且未给出有效总数。");
     return {total:number(m["total-results"],m.items.length), rows, scanned:m.items.length};
   }
   function arxiv(raw) {
@@ -264,24 +265,30 @@
   // A revised submission may supply a new DOI before the publication is
   // discoverable in a weekly title search. Check its publication metadata,
   // without putting the arXiv revision date into the publication filter.
-  function revisionChecks(run,updated) {
-    if(!run.options?.sources?.includes("crossref") || !updated?.length) return [];
+  function revisionChecks(run,updated=[],later=[]) {
+    if(!run.options?.sources?.includes("crossref") || !(updated?.length||later?.length)) return [];
     const {start,end}=run.week;
     const seen=new Set([...run.pending,...run.done,...(run.deferred||[])].map(t=>t.id));
     const known=new Set(run.rows.filter(r=>r.publicationType==="journal-article").map(r=>doiKey(r.doi)));
     const result=[];
-    for(const row of updated) {
+    for(const row of [...(updated||[]),...(later||[])]) {
       const doi=doiKey(row.doi), id="crossref-doi-"+doi;
+      const post=later?.includes(row);
+      const valid=post ? run.options.sources.includes("arxiv") && row.submitted>end &&
+        Date.parse(row.submitted)<=Date.parse(end)+14*86400000 :
+        row.submitted<start && row.updated>=start && row.updated<=end;
       if(row.source!=="arxiv" || !arxivKey(row.arxivId) || !doi || arxivDOI(doi) || doi.includes(",") ||
-        !row.submitted || row.submitted>=start || !(row.updated>=start && row.updated<=end) ||
+        !row.submitted || !valid ||
         seen.has(id) || known.has(doi)) continue;
       const url="https://api.crossref.org/works?"+new URLSearchParams({
         "query.bibliographic":doi,filter:"doi:"+doi,rows:1,offset:0});
       if(url.length>3500) continue;
       seen.add(id);
-      result.push({id,source:"crossref",label:"修订稿 DOI 核对 · "+doi,url,page:1,size:1,group:id,
+      const kind=post?"后发预印本":"修订稿";
+      result.push({id,source:"crossref",label:kind+" DOI 核对 · "+doi,url,page:1,size:1,group:id,
         start,end,maxPages:1,revision:false,checkDoi:doi,
-        relevance:{topic:row.topic,reason:"修订稿 DOI · "+row.arxivId,simulation:!!row.simulation}});
+        ...(post?{laterId:arxivKey(row.arxivId)}:{}),
+        relevance:{topic:row.topic,reason:kind+" DOI · "+row.arxivId,simulation:!!row.simulation}});
     }
     return result;
   }

@@ -101,6 +101,16 @@ namespace SkyLibrary {
                     await Task.Delay(100);
                   }
                   if (!ready) throw new InvalidOperationException("Weekly UI or IndexedDB unavailable");
+                  using (var script = new StreamReader(typeof(Reader).Assembly.GetManifestResourceStream("WeeklyDesktopTest"))) {
+                    await view.ExecuteScriptAsync(script.ReadToEnd());
+                  }
+                  for (int attempt = 0; ; attempt++) {
+                    string result = await view.ExecuteScriptAsync("window.reviewed === true ? true : (window.testProblem || false)");
+                    if (result == "true") break;
+                    if (result != "false" || attempt >= 150)
+                      throw new InvalidOperationException("Weekly import / history check: " + result);
+                    await Task.Delay(100);
+                  }
                   await view.ExecuteScriptAsync("document.getElementById('wkClose').click()");
                   await view.ExecuteScriptAsync("document.getElementById('updateButton').click()");
                   bool opened = false;
