@@ -1,5 +1,6 @@
 """Build a universal 天文文献库.app, or smoke-test it in a temporary folder."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -10,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MAC = ROOT / "tools" / "mac"
@@ -17,7 +19,7 @@ OUTPUT = ROOT / "dist"
 NAME = "天文文献库"
 BUNDLE = NAME + ".app"
 IDENTIFIER = "org.skylibrary.reader"
-VERSION = "0.3.2"
+VERSION = "0.3.3"
 MINIMUM = "13.0"
 CLANG = ("/usr/bin/clang", "-fobjc-arc", "-Os", f"-mmacosx-version-min={MINIMUM}",
          "-Wno-deprecated-declarations", "-framework", "Cocoa")
@@ -56,12 +58,14 @@ def build(folder, test, identity):
     binary.parent.mkdir()
     arch = ["-DREADER_TEST=1"] if test else ["-arch", "arm64", "-arch", "x86_64"]
     run(*CLANG, *arch, "-framework", "WebKit", "-framework", "UniformTypeIdentifiers",
-        "-lsqlite3", MAC / "Library.m", "-o", binary)
+        "-framework", "Security", "-lsqlite3", MAC / "Library.m", "-o", binary)
     info = dict(CFBundleDevelopmentRegion="zh_CN", CFBundleIdentifier=IDENTIFIER,
                 CFBundleName=NAME, CFBundleDisplayName=NAME, CFBundlePackageType="APPL",
-                CFBundleVersion="5", CFBundleShortVersionString=VERSION,
+                CFBundleVersion="6", CFBundleShortVersionString=VERSION,
                 CFBundleExecutable=binary.name, LSMinimumSystemVersion=MINIMUM,
-                NSHighResolutionCapable=True, ReaderAssetHashes=hashes)
+                NSHighResolutionCapable=True, ReaderAssetHashes=hashes,
+                ReaderUpdateKey=base64.b64decode((ROOT / "tools/update-public.b64").read_bytes().strip(),
+                                                 validate=True))
     iconset = folder / "Reader.iconset"
     iconset.mkdir()
     run(*CLANG, MAC / "Icon.m", "-o", folder / "icon")
@@ -74,6 +78,23 @@ def build(folder, test, identity):
         *signing, app)
     run("/usr/bin/codesign", "--verify", "--strict", app)
     return binary
+
+
+def test_package(folder):
+    """Exercise the real archive layout and codesign checks without touching a real install."""
+    release = '9999.0.0'
+    root = folder / ('SkyLibrary-' + release + '-macOS-universal')
+    candidate = root / BUNDLE
+    shutil.copytree(folder / BUNDLE, candidate)
+    path = candidate / 'Contents/Info.plist'
+    info = plistlib.loads(path.read_bytes())
+    info['CFBundleShortVersionString'] = release
+    path.write_bytes(plistlib.dumps(info))
+    run('/usr/bin/codesign', '--force', '--sign', '-', '--options', 'runtime', candidate)
+    with zipfile.ZipFile(folder / 'mock-update.zip', 'w', zipfile.ZIP_DEFLATED) as package:
+        for file in candidate.rglob('*'):
+            if file.is_file():
+                package.write(file, file.relative_to(folder))
 
 
 def main():
@@ -93,6 +114,7 @@ def main():
         folder = Path(td)
         binary = build(folder, args.test, "-" if args.test else args.identity)
         if args.test:
+            test_package(folder)
             # Optional live smoke test includes two search requests and a pause before paging.
             budget = 165 if os.getenv("SKY_LIVE_CHECK") == "1" else 90
             run(binary, *(["--preview"] if args.preview else []), timeout=budget, cwd=ROOT)

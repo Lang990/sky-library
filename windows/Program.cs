@@ -17,8 +17,7 @@ namespace SkyLibrary {
     readonly string[] routes = { "library", "objects", "comet", "theses", "lunar", "charts", "coverage" };
     readonly Timer watchdog = new Timer { Interval = 90000 };
 
-    [STAThread]
-    static int Main(string[] args) {
+    internal static int Launch(string[] args) {
       bool test = args.Length == 1 && args[0] == "--smoke-test";
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
@@ -62,13 +61,33 @@ namespace SkyLibrary {
         await web.EnsureCoreWebView2Async(env);
         var view = web.CoreWebView2;
         view.Settings.AreHostObjectsAllowed = false;
-        view.Settings.IsWebMessageEnabled = false;
+        view.Settings.IsWebMessageEnabled = true;
         view.Settings.IsPasswordAutosaveEnabled = false;
         view.Settings.IsGeneralAutofillEnabled = false;
         view.Settings.AreDevToolsEnabled = false;
         view.Settings.AreDefaultContextMenusEnabled = false;
         view.SetVirtualHostNameToFolderMapping(Host, assets, CoreWebView2HostResourceAccessKind.Deny);
         Scholar.Register(view, env);
+        AppUpdate.Register(this, view, test);
+        if (Updater.Confirming) {
+          watchdog.Start();
+          view.NavigationCompleted += async (_, e) => {
+            if (!Updater.Confirming) return;
+            try {
+              if (e.IsSuccess) {
+                for (int i = 0; i < 200; i++) {
+                  if (await view.ExecuteScriptAsync("window.libraryReady === true && !document.body.classList.contains('starting')") == "true") {
+                    Updater.Confirm();
+                    watchdog.Stop();
+                    return;
+                  }
+                  await Task.Delay(100);
+                }
+              }
+            } catch { }
+            if (!IsDisposed) Close();
+          };
+        }
         view.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
         view.NewWindowRequested += (_, e) => {
           e.Handled = true;
@@ -89,6 +108,7 @@ namespace SkyLibrary {
                 if (step == 0) {
                   // This is a disposable WebView2 profile. Open the real dialog without going online.
                   await Scholar.CheckBridge(view);
+                  await AppUpdate.SmokeTest(view);
                   await view.ExecuteScriptAsync("document.getElementById('weeklyButton').click()");
                   bool ready = false;
                   for (int attempt = 0; attempt < 60; attempt++) {
@@ -144,6 +164,7 @@ namespace SkyLibrary {
     void Fail(Exception error) {
       Environment.ExitCode = 1;
       if (test) File.WriteAllText("smoke-error.txt", error.ToString());
+      else if (Updater.Confirming) { Close(); return; }
       else MessageBox.Show(this, "无法打开文献库。请完整解压，并检查 Microsoft Edge WebView2 运行时。也可用浏览器打开 Library 文件夹里的 index.html。\n\n" + error.Message, "天文文献库");
       Close();
     }

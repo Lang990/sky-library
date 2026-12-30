@@ -81,7 +81,7 @@ static NSURL *ScholarURL(NSString *text) {
     NSURLSession *session = [NSURLSession sessionWithConfiguration:config delegate:self
                                                    delegateQueue:NSOperationQueue.mainQueue];
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
-    [request setValue:@"SkyLibrary/0.3.2 (https://github.com/Lang990/sky-library)" forHTTPHeaderField:@"User-Agent"];
+    [request setValue:@"SkyLibrary/0.3.3 (https://github.com/Lang990/sky-library)" forHTTPHeaderField:@"User-Agent"];
     [[session dataTaskWithRequest:request] resume];
     [session finishTasksAndInvalidate];
 }

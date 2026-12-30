@@ -49,7 +49,7 @@
          "!SKY_CATALOG.works[0].zhTitle.endsWith('【测试修订】')"),
         (@"q('#updateDialog')?.open && !q('#checkUpdates').disabled && !q('#checkUpdates').hidden && "
          "q('#updateSeq').textContent==='内置 #0' && q('#updateCount').textContent===SKY_FEED_BASE.count.toLocaleString('zh-CN')+' 项'"),
-        @"!q('#updateDialog').open && q('#dkNote')?.value==='测试笔记' && q('#dkTags')?.value==='测试'",
+        @"window.checkedApp && !q('#updateDialog').open && q('#dkNote')?.value==='测试笔记' && q('#dkTags')?.value==='测试'",
         (@"q('#scholarDialog')?.open && q('#srQuery').value==='lunar impact flashes' && !q('#srMessage').hidden && "
           "q('#srOutput').hidden && !!window.webkit.messageHandlers.scholar && window.badSearchRejected && "
           "q('#scholarButton').getBoundingClientRect().width>0 && document.documentElement.scrollWidth<=innerWidth"),
@@ -71,7 +71,7 @@
     [self.view evaluateJavaScript:js completionHandler:^(id result, NSError *error) {
         if (error || ![result[0] boolValue]) {
             if (wait==12 && step>=18) NSLog(@"Search status %@",result);
-            if (++wait > (step==22 ? 600 : step>=20 ? 490 : 95) || (step>=18 && [result[6] length]>0)) {
+            if (++wait > (step==22 ? 600 : step>=20 || step==14 ? 490 : 95) || ((step>=18 || step==14) && [result[6] length]>0)) {
                 NSLog(@"WebKit step %d failed %@ %@",step,result,error);
                 exit(7);
             }
@@ -109,6 +109,10 @@
                     "const send=(op,x={})=>window.webkit.messageHandlers.libraryUpdates.postMessage({op,...x});"
                     "const check=(ok,msg)=>{if(!ok)throw Error(msg)};"
                     "const fails=p=>p.then(()=>false,()=>true);"
+                    "const software=window.webkit.messageHandlers.appUpdate;"
+                    "check((await software.postMessage('status')).state==='idle','status');"
+                    "check((await software.postMessage('install')).state==='error','install without check');"
+                    "check(await fails(software.postMessage({url:'https://example.invalid/'})),'invalid request');"
                     "check(await send('read')==='', 'initial read');"
                     "check(await send('sha256',{body:'文献库'})==="
                     "'9eb06853848a2343b93f5d565eb27619bc728a5f7e48d5b9e2d3c119058e1de1', 'utf8 hash');"
@@ -155,7 +159,20 @@
                 instruction=@"document.querySelector('[data-tab=notes]').click();"
                     "document.querySelector('#updateButton').click()";
                 break;
-            case 13: instruction=@"document.querySelector('#closeUpdates').click()"; break;
+            case 13:
+                instruction=[NSString stringWithFormat:
+                    @"(async()=>{const q=s=>document.querySelector(s);"
+                    "async function wait(){for(let i=0;i<1000;++i){if(!q('#softwareCheck').disabled)return;"
+                    "await new Promise(done=>setTimeout(done,50));}throw Error('app timeout');}"
+                    "q('#softwareTab').click();await wait();"
+                    "if(q('#softwareCheck').hidden||!q('#softwareInstall').hidden||q('#softwarePane').hidden||"
+                    "q('#softwareCurrent').textContent!=='v%@'||window.SkySoftware.canRestart())throw Error('app status');"
+                    "if(%@){q('#softwareCheck').click();await wait();if(q('#softwareMessage').dataset.kind!=='success')"
+                    "throw Error(q('#softwareDetail').textContent);}"
+                    "q('#dataTab').click();q('#closeUpdates').click();window.checkedApp=true;"
+                    "})().catch(e=>window.testProblem=String(e));void 0",installedRelease(),
+                    [NSProcessInfo.processInfo.environment[@"SKY_LIVE_SOFTWARE"] isEqual:@"1"] ? @"true" : @"false"];
+                break;
             case 14:
                 instruction=@"window.addEventListener('error',e=>window.testProblem=e.message+' '+e.lineno);"
                     "window.addEventListener('unhandledrejection',e=>window.testProblem=String(e.reason)+' '+e.reason?.stack);"

@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>SkyLibrary</AssemblyName>
     <Product>Sky Library</Product>
-    <Version>0.3.2</Version>
+    <Version>0.3.3</Version>
     <RootNamespace>SkyLibrary</RootNamespace>
     <Deterministic>true</Deterministic>
     <DebugType>none</DebugType>
@@ -19,6 +19,12 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../tests/weekly_desktop.js" LogicalName="WeeklyDesktopTest" />
+    <EmbeddedResource Include="../tools/update-public.xml" LogicalName="SoftwarePublicKey" />
+    <EmbeddedResource Include="../tests/fixtures/software-0.3.2.json" LogicalName="SignedUpdateFixture" />
+    <EmbeddedResource Include="../tools/reader-assets.json" LogicalName="ReaderAssets" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Net.Http" />

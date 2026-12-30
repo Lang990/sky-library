@@ -1,0 +1,36 @@
+name: Verify signed desktop update
+on:
+  push:
+    branches: [main]
+    paths: ['software/v1.json']
+  pull_request:
+    paths: ['software/v1.json']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Verify signature against both embedded public keys
+        run: python -m tools.software_release --verify
+      - name: Check the exact published Windows and Mac downloads
+        run: |
+          python - <<'PY'
+          import tempfile
+          from pathlib import Path
+          from tools import software_release as sr
+          keys = sr.public_keys(sr.ROOT)
+          signed = sr.verify((sr.ROOT / sr.FEED).read_bytes(), keys[1])
+          with tempfile.TemporaryDirectory() as folder:
+              sr.download(Path(folder), signed['version'])
+              packages = sr.archives(Path(folder), sr.ROOT, signed['version'], keys)
+              if any(signed[name] != packages[name] for name in sr.PLATFORMS):
+                  raise SystemExit('Signed metadata does not match published archives')
+          PY

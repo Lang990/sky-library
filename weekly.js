@@ -275,6 +275,9 @@
   const last=()=>E.lastWeek(), selected=()=>E.weekOf($("wkDate").value||last().start);
   let draft,group="categories", run=null,busy=false,initial=false,working=false,changed=false,library=[],runnable=false;
   let pause=false,added=[],mapping=[],picked=new Set();
+  // Let the native installer check for unfinished work without reading any notes or query text.
+  g.SkyWeeklyActivity=()=>busy||working?"请先暂停每周检索，等待进度保存后再安装。":
+    changed?"每周检索的设置尚未保存。请先打开每周检索，点击「保存设置」。":"";
   function weekLabel(w){return w.id.slice(0,4)+" 年第 "+Number(w.id.slice(-2))+" 周";}
   function options(){return {customOnly:$("wkOnly").checked,sources:checks.filter(c=>c.checked).map(c=>c.value),maxPages:Number($("wkLimit").value),searchVersion:2};}
   function words(){draft[group]=$("wkKeywords").value.split(/\r?\n/);return E.normalize(draft);}

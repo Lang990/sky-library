@@ -25,8 +25,10 @@ static BOOL externalURL(NSURL *url) {
 #include "Updates.inc"
 #include "Scholar.inc"
 #include "WeeklyStore.inc"
+#include "AppUpdate.inc"
 #ifdef READER_TEST
 #include "WeeklyTests.inc"
+#include "AppUpdateTests.inc"
 #endif
 
 @interface Catalog : NSObject <WKURLSchemeHandler>
@@ -165,6 +167,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
     scholar.preferences = config.preferences;
     [config.userContentController addScriptMessageHandlerWithReply:scholar contentWorld:WKContentWorld.pageWorld name:@"scholar"];
     [config.userContentController addScriptMessageHandlerWithReply:WeeklyStore.new contentWorld:WKContentWorld.pageWorld name:@"weeklyStore"];
+    [config.userContentController addScriptMessageHandlerWithReply:AppUpdate.new contentWorld:WKContentWorld.pageWorld name:@"appUpdate"];
     [WeeklyLaunch install:config.userContentController];
     [config setURLSchemeHandler:self.catalog forURLScheme:ReaderScheme];
     NSRect frame = NSScreen.mainScreen.visibleFrame;
@@ -183,11 +186,15 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
     self.window.contentView = self.view;
     [self.window center];
 #ifdef READER_TEST
+    if (updateChannel()) { [self goHome:nil];return; }
+    verifyAppUpdates();
     [self startTests];
 #else
     [self.window setFrameAutosaveName:@"SkyLibraryMain"];
-    [self.window makeKeyAndOrderFront:nil];
-    [NSApp activateIgnoringOtherApps:YES];
+    if (!updateChannel()) {
+        [self.window makeKeyAndOrderFront:nil];
+        [NSApp activateIgnoringOtherApps:YES];
+    }
     [self goHome:nil];
 #endif
 }
@@ -208,6 +215,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
 
 - (void)webView:(WKWebView *)view didFinishNavigation:(WKNavigation *)navigation {
     self.recoveryAttempts = 0;
+    announceUpdateWhenReady(view);
     self.window.title = @"天文文献库";
 }
 - (void)webView:(WKWebView *)view didFailProvisionalNavigation:(WKNavigation *)nav withError:(NSError *)error {

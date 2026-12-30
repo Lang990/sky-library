@@ -7,11 +7,11 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>天文文献库</title>
-    <link rel="stylesheet" href="./styles.css?v=sky-0.3.2" />
-    <link rel="stylesheet" href="./desk.css?v=sky-0.3.2" />
-    <link rel="stylesheet" href="./update-panel.css?v=sky-0.3.2" />
-    <link rel="stylesheet" href="./scholar.css?v=sky-0.3.2" />
-    <link rel="stylesheet" href="./weekly.css?v=sky-0.3.2" />
+    <link rel="stylesheet" href="./styles.css?v=sky-0.3.3" />
+    <link rel="stylesheet" href="./desk.css?v=sky-0.3.3" />
+    <link rel="stylesheet" href="./update-panel.css?v=sky-0.3.3" />
+    <link rel="stylesheet" href="./scholar.css?v=sky-0.3.3" />
+    <link rel="stylesheet" href="./weekly.css?v=sky-0.3.3" />
   </head>
   <body class="starting">
     <main class="shell">
@@ -53,7 +53,7 @@
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 4v6h6M21 20v-6h-6M3.5 10a8.7 8.7 0 0 1 16.7-1M20.5 14a8.7 8.7 0 0 1-16.7 1"/>
             </svg>
-            <span id="updateLabel">公共更新</span>
+            <span id="updateLabel">更新中心</span>
           </button>
         </div>
       </header>
@@ -220,11 +220,16 @@
       <p id="srPrivacy">点击搜索才会向所选来源发送检索条件。结果临时显示，不自动写入文献库，也不会上传笔记、收藏或 PDF。</p>
     </dialog>
 
-    <dialog id="updateDialog" aria-labelledby="updateHeading" aria-describedby="updatePrivacy" lang="zh-CN">
+    <dialog id="updateDialog" aria-labelledby="updateHeading" lang="zh-CN">
       <header>
-        <h2 id="updateHeading">公共题录更新</h2>
-        <button type="button" id="closeUpdates" aria-label="关闭文献更新">×</button>
+        <h2 id="updateHeading">更新中心</h2>
+        <button type="button" id="closeUpdates" aria-label="关闭更新中心">×</button>
       </header>
+      <div class="update-switch" role="group" aria-label="选择更新内容">
+        <button type="button" id="dataTab" aria-pressed="true" aria-controls="dataPane">公共题录</button>
+        <button type="button" id="softwareTab" aria-pressed="false" aria-controls="softwarePane">软件更新</button>
+      </div>
+      <div id="dataPane" role="region" aria-labelledby="dataTab">
       <dl class="update-local">
         <div><dt>公共库周次</dt><dd id="updateWeek">—</dd></div>
         <div><dt>公共库总数</dt><dd id="updateCount">—</dd></div>
@@ -247,21 +252,46 @@
         <button type="button" id="confirmUpdateChange" class="update-primary" hidden>确认回退</button>
         <button type="button" id="reloadUpdates" class="update-primary" hidden>重新载入</button>
       </footer>
+      </div>
+      <div id="softwarePane" role="region" aria-labelledby="softwareTab" hidden>
+        <div class="software-banner">
+          <svg viewBox="0 0 40 40" width="46" height="46" aria-hidden="true">
+            <rect x="0.5" y="0.5" width="39" height="39" rx="10" fill="#142649" stroke="#ffffff50"/>
+            <path d="M8 22Q17 11 33 7Q25 11 16 24Z" fill="#49d7d5"/>
+            <path d="M13 29Q17 21 34 13Q21 22 18 29Z" fill="#77bff8"/>
+            <circle cx="12.7" cy="25.5" r="5.5" fill="white"/>
+            <path d="M12 6L13 9L16 10L13 11L12 14L11 11L8 10L11 9Z" fill="#ffd385"/>
+          </svg>
+          <div><strong>天文文献库</strong><span id="softwarePlatform">桌面版</span></div>
+          <span id="softwareCurrent"></span>
+        </div>
+        <div class="update-feedback" role="status" aria-atomic="true">
+          <strong id="softwareMessage">检查软件版本</strong>
+          <p id="softwareDetail"></p>
+          <progress id="softwareProgress" aria-label="软件更新进度" hidden></progress>
+        </div>
+        <p id="softwarePrivacy">确认安装后，应用将重新启动。个人收录、笔记、收藏和检索设置保留在本机。</p>
+        <div class="software-actions">
+          <a id="softwareManual" rel="noopener noreferrer" target="_blank" href="https://github.com/Lang990/sky-library/releases">查看发布记录 ↗</a>
+          <button id="softwareCheck" class="update-primary" type="button">检查软件更新</button>
+          <button id="softwareInstall" class="update-primary" type="button" hidden>下载并安装</button>
+        </div>
+      </div>
     </dialog>
 
-    <script src="./sky-ui.js?v=sky-0.3.2"></script>
-    <script src="./feed-base.js?v=sky-0.3.2"></script>
-    <script src="./updates.js?v=sky-0.3.2"></script>
-    <script src="./update-panel.js?v=sky-0.3.2"></script>
-    <script src="./scholar-results.js?v=sky-0.3.2"></script>
-    <script src="./scholar.js?v=sky-0.3.2"></script>
-    <script src="./weekly-presets.js?v=sky-0.3.2"></script>
-    <script src="./weekly-engine.js?v=sky-0.3.2"></script>
-    <script src="./weekly-notices.js?v=sky-0.3.2"></script>
-    <script src="./weekly-special.js?v=sky-0.3.2"></script>
-    <script src="./weekly-ads.js?v=sky-0.3.2"></script>
-    <script src="./weekly-store.js?v=sky-0.3.2"></script>
-    <script src="./weekly.js?v=sky-0.3.2"></script>
-    <script src="./boot.js?v=sky-0.3.2"></script>
+    <script src="./sky-ui.js?v=sky-0.3.3"></script>
+    <script src="./feed-base.js?v=sky-0.3.3"></script>
+    <script src="./updates.js?v=sky-0.3.3"></script>
+    <script src="./update-panel.js?v=sky-0.3.3"></script>
+    <script src="./scholar-results.js?v=sky-0.3.3"></script>
+    <script src="./scholar.js?v=sky-0.3.3"></script>
+    <script src="./weekly-presets.js?v=sky-0.3.3"></script>
+    <script src="./weekly-engine.js?v=sky-0.3.3"></script>
+    <script src="./weekly-notices.js?v=sky-0.3.3"></script>
+    <script src="./weekly-special.js?v=sky-0.3.3"></script>
+    <script src="./weekly-ads.js?v=sky-0.3.3"></script>
+    <script src="./weekly-store.js?v=sky-0.3.3"></script>
+    <script src="./weekly.js?v=sky-0.3.3"></script>
+    <script src="./boot.js?v=sky-0.3.3"></script>
   </body>
 </html>

@@ -68,3 +68,38 @@
   .update-local dt {font-size:.72rem;}
   #updateDialog footer button {font-size:.81rem; padding-inline:10px;}
 }
+
+/* Software releases and catalogue batches have separate states and actions. */
+.update-switch {
+  margin:16px 0 0; display:grid; grid-template-columns:1fr 1fr;
+  padding:4px; background:#edf3f8; border-radius:11px;
+}
+#updateDialog .update-switch button {min-height:34px; border:none; background:transparent; color:#485e78;}
+#updateDialog .update-switch button[aria-pressed=true] {
+  background:#fff; color:#066e73; box-shadow:0 1px 5px #13385821;
+}
+#updateDialog .update-switch button[aria-pressed=false]:hover {background:#e0ebf3;}
+.software-banner {
+  display:flex; align-items:center; gap:12px; border-radius:12px; color:white; padding:17px;
+  margin-top:16px; background:var(--stars,none) center/480px 192px,linear-gradient(120deg,#132a48,#174866);
+}
+.software-banner strong {display:block;font-size:1.05rem;}
+#softwarePlatform {font-size:.8rem; color:#c0deeb;}
+#softwareCurrent {margin-left:auto; font-size:.86rem; letter-spacing:.02em; white-space:nowrap; font-variant-numeric:tabular-nums;}
+#softwareMessage {color:#183656;font-size:.97rem;}
+#softwareMessage[data-kind="success"] {color:#056d65;}
+#softwareMessage[data-kind="error"] {color:#98411a;}
+#softwareDetail {margin:6px 0 0;color:#4e6279;white-space:pre-wrap;max-height:28vh;overflow:auto;}
+#softwareDetail:empty {display:none;}
+#softwareProgress {display:block; width:100%; margin:14px 0 0; height:7px; accent-color:var(--teal);}
+#softwarePrivacy {margin:0; color:#576c83; font-size:.8rem; border-top:1px solid var(--line); padding:14px 0 18px;}
+.software-actions {display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:flex-end;}
+.software-actions a {color:#2a6188; margin-right:auto; font-size:.82rem;}
+#updateDialog .software-actions button {margin:0;}
+#updateDialog .software-actions button:not(.update-primary) {font-size:.8rem;padding-inline:10px;}
+@media(max-width:410px){
+  .software-banner {padding:12px;gap:8px;}
+  .software-banner svg {width:35px;height:35px;}
+  #softwareCurrent {font-size:.78rem;}
+  .software-actions a {flex-basis:100%;}
+}

@@ -48,8 +48,9 @@
   // Closing the dialog does not cancel a write. Reopening it shows the same
   // progress or the pending reload, never a second concurrent operation.
   async function run(message, task) {
-    if (working) return;
+    if (working || appBusy) return;
     working = true;
+    appControls();
     feedback(message);
     progress.removeAttribute("value");
     progress.hidden = false;
@@ -63,19 +64,157 @@
     } finally {
       progress.hidden = true;
       working = false;
+      appControls();
       if (next) actions(...next);
       else controls();
     }
   }
+
+  // Native code selects the host, verifies the signed offer and requires a
+  // separate system confirmation. No URLs, paths or version data are sent by the page.
+  const dataTab = byId("dataTab"), softwareTab = byId("softwareTab");
+  const softwareCheck = byId("softwareCheck"), softwareInstall = byId("softwareInstall");
+  const close = byId("closeUpdates");
+  const mac = location.protocol === "skylibrary:" && window.webkit?.messageHandlers?.appUpdate;
+  const win = location.hostname === "reader.sky-library.invalid" && window.chrome?.webview;
+  const desktop = !!(mac || win) && !window.SkyPrivate;
+  let appBusy = false, installing = false, appReady = false, appOffer = null;
+  const version = v => typeof v === "string" && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v);
+
+  function restartBlock() {
+    if (working || needsReload) return "请先完成公共题录更新并重新载入。";
+    if (window.SkyDesk?.busy?.()) return "请先确认当前笔记和标签已保存。";
+    if (byId("scholarDialog")?.dataset.state === "loading") return "请先等待联网搜索完成。";
+    return window.SkyWeeklyActivity?.() || "";
+  }
+  window.SkySoftware = Object.freeze({canRestart:() => desktop && installing && dialog.open && !restartBlock()});
+  function native(op) {
+    if (mac) return mac.postMessage(op);
+    if (!win) throw Error("请从桌面应用打开软件更新。");
+    return new Promise((resolve, reject) => {
+      function finish() {
+        clearTimeout(timer);
+        win.removeEventListener("message", receive);
+      }
+      function receive(event) {
+        const value = event.data;
+        if (value?.type !== "sky-app-update" || value.op !== op) return;
+        finish();
+        resolve(value);
+      }
+      // Installation has a native confirmation sheet. Do not unfreeze the
+      // page while waiting for the user to decide or the host to finish.
+      const timer = op === "install" ? null : setTimeout(() => {
+        finish();
+        reject(Error("未收到桌面应用的响应，请稍后再试。"));
+      }, op === "status" ? 8000 : 90000);
+      win.addEventListener("message", receive);
+      try { win.postMessage({type:"sky-app-update", op}); }
+      catch (e) { finish(); reject(e); }
+    });
+  }
+  function appFeedback(message, detail = "", kind = "") {
+    byId("softwareMessage").textContent = message;
+    byId("softwareMessage").dataset.kind = kind;
+    byId("softwareDetail").textContent = detail;
+  }
+  function appControls() {
+    close.disabled = installing;
+    softwareTab.disabled = working || appBusy;
+    dataTab.disabled = appBusy;
+    softwareCheck.hidden = !desktop || installing;
+    softwareCheck.disabled = appBusy;
+    softwareCheck.textContent = appOffer ? "重新检查" : "检查软件更新";
+    softwareCheck.className = appOffer ? "" : "update-primary";
+    softwareInstall.hidden = !appOffer || installing;
+    softwareInstall.disabled = appBusy;
+    byId("softwareProgress").hidden = !appBusy;
+    byId("softwareManual").hidden = installing;
+  }
+  function renderApp(info) {
+    if (!info || typeof info !== "object") throw Error("未收到有效的软件更新信息。");
+    if (version(info.current)) byId("softwareCurrent").textContent = "v" + info.current;
+    appOffer = null;
+    if (info.state === "restarting") {
+      appFeedback("正在重新启动天文文献库…", "请等待新版本打开。");
+      return;
+    }
+    if (info.state === "available" && version(info.version) && Number.isSafeInteger(info.size) && info.size > 0) {
+      appOffer = info;
+      appFeedback("发现新版 v" + info.version + " · " + size(info.size),
+        [info.message, info.notes].filter(Boolean).join("\n"), "success");
+    } else if (info.state === "current") {
+      appFeedback("已是最新版本", info.message || "当前版本与已签名的软件更新清单一致。", "success");
+    } else if (info.state === "idle") {
+      appFeedback("检查天文文献库的新版本", info.message || "检查后可先查看更新内容和下载大小，再决定是否安装。");
+    } else {
+      appFeedback("未能完成软件更新", info.message || "请检查网络后重试。当前版本仍可继续使用。", "error");
+    }
+  }
+  async function appAction(op) {
+    if (!desktop || working || appBusy) return;
+    if (op === "install") {
+      if (!appOffer) return;
+      const reason = restartBlock();
+      if (reason) { appFeedback("暂时无法安装", reason, "error"); return; }
+    }
+    appBusy = true;
+    installing = op === "install";
+    appControls();
+    appFeedback(installing ? "正在准备安装…" : op === "status" ? "正在读取本机版本…" : "正在检查软件更新…",
+      installing ? "请按系统提示确认。下载和校验期间请保持应用打开。" : "");
+    let restarting = false;
+    try {
+      const reply = await native(op);
+      if (op !== "install" && reply?.state === "restarting") throw Error("软件状态异常，请重新检查。");
+      renderApp(reply);
+      restarting = reply.state === "restarting";
+      appReady = true;
+    } catch (error) {
+      appOffer = null;
+      appFeedback("未能完成软件更新", String(error?.message || error || "请检查网络后重试。").slice(0,400), "error");
+    } finally {
+      appBusy = installing = restarting;
+      appControls();
+    }
+  }
+  function selectPane(software) {
+    byId("dataPane").hidden = software;
+    byId("softwarePane").hidden = !software;
+    dataTab.setAttribute("aria-pressed", String(!software));
+    softwareTab.setAttribute("aria-pressed", String(software));
+    appControls();
+  }
+  dataTab.addEventListener("click", () => {if (!appBusy) selectPane(false);});
+  softwareTab.addEventListener("click", () => {
+    if (appBusy || working) return;
+    selectPane(true);
+    if (appReady) return;
+    byId("softwarePlatform").textContent = window.SkyPrivate ? "个人维护版" : mac ? "macOS 通用版" :
+      win ? "Windows x64" : "便携网页版";
+    if (desktop) return appAction("status");
+    byId("softwareCurrent").textContent = window.SkyPrivate ? "" : "v0.3.3";
+    appFeedback(window.SkyPrivate ? "个人维护版单独更新" : "浏览器无法替换本地程序",
+      window.SkyPrivate ? "这份应用使用本机完整研究库，请通过本机维护项目更新。公开版不会覆盖此应用。" :
+      "可在发布记录中获取新版。希望直接在应用中安装后续更新，请使用 Mac 或 Windows 桌面版。");
+    byId("softwarePrivacy").textContent = "公共题录可在相邻栏目独立更新。请保留原来的个人资料和阅读记录。";
+    appReady = true;
+  });
+  softwareCheck.addEventListener("click", () => appAction("check"));
+  softwareInstall.addEventListener("click", () => appAction("install"));
+  dialog.addEventListener("cancel", event => { if (installing) event.preventDefault(); });
+
   trigger.addEventListener("click", () => {
     dialog.showModal();
+    if (appBusy) return;
+    selectPane(false);
     if (working || needsReload) return;
     run("正在读取本机版本…", async () => {
       describe(await api.status());
       initial();
     });
   });
-  byId("closeUpdates").addEventListener("click", () => dialog.close());
+  byId("closeUpdates").addEventListener("click", () => { if (!installing) dialog.close(); });
 
   check.addEventListener("click", () => run("正在检查文献更新…", async () => {
     const offer = await api.check();
@@ -99,7 +238,7 @@
     describe(status);
     needsReload = true;
     trigger.setAttribute("data-reload", "");
-    byId("updateLabel").textContent = "载入新版本";
+    byId("updateLabel").textContent = "载入新题录";
     feedback(message, "重新载入当前页面后，所有栏目将使用这版题录。", "success");
   }
   install.addEventListener("click", () => run("正在准备更新…", async () => {
@@ -120,6 +259,7 @@
     else saved(await api.rollback(), "已回退文献库");
   }));
   reload.addEventListener("click", () => {
+    if (appBusy) return;
     if (window.SkyDesk?.busy?.()) {
       feedback("请先确认笔记已保存", "检查当前笔记的保存状态，再重新载入文献库。", "error");
       return;

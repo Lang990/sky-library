@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths-ignore: ['updates/v1/**']
+    paths-ignore: ['updates/v1/**', 'software/v1.json']
   workflow_dispatch:
 
 permissions:
@@ -61,7 +61,7 @@ jobs:
           if ($LASTEXITCODE) { throw "Windows build failed" }
           python tools/package.py windows
           if ($LASTEXITCODE) { throw "Packaging failed" }
-          $name = "SkyLibrary-0.3.2-Windows-x64"
+          $name = "SkyLibrary-0.3.3-Windows-x64"
           Expand-Archive "dist/$name.zip" -DestinationPath dist/test
           $app = Resolve-Path "dist/test/$name/SkyLibrary.exe"
           $p = Start-Process -FilePath $app.Path -ArgumentList '--smoke-test' -PassThru
@@ -77,14 +77,14 @@ jobs:
           retention-days: 7
 
   preview:
-    name: Publish v0.3.2 once
+    name: Publish v0.3.3 once
     needs: build
     if: github.repository == 'Lang990/sky-library' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    concurrency: sky-library-preview-0.3.2
+    concurrency: sky-library-preview-0.3.3
     steps:
       - uses: actions/checkout@v7
         with:
@@ -100,15 +100,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v0.3.2 >/dev/null 2>&1; then exit 0; fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.3.2" >/dev/null 2>&1; then
+          if gh release view v0.3.3 >/dev/null 2>&1; then exit 0; fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.3.3" >/dev/null 2>&1; then
             echo 'Tag already exists. Review the previous release.'; exit 1
           fi
           cd dist
           for platform in Portable Windows-x64 macOS-universal; do
-            unzip -tq "SkyLibrary-0.3.2-$platform.zip"
+            unzip -tq "SkyLibrary-0.3.3-$platform.zip"
           done
-          sha256sum SkyLibrary-0.3.2-*.zip > SHA256SUMS.txt
-          gh release create v0.3.2 SkyLibrary-0.3.2-*.zip SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --prerelease --title "天文文献库 v0.3.2 · 每周检索续查与同周对比" \
-            --notes-file ../releases/0.3.2.md
+          sha256sum SkyLibrary-0.3.3-*.zip > SHA256SUMS.txt
+          gh release create v0.3.3 SkyLibrary-0.3.3-*.zip SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease --title "天文文献库 v0.3.3 · 桌面软件在线更新" \
+            --notes-file ../releases/0.3.3.md
