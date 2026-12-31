@@ -116,7 +116,9 @@
     if(task.api!==(task.url.startsWith(cr)?"crossref":"datacite"))throw Error("学位论文来源不匹配。");
     const result=E.parse({...task,source:task.api},raw,keywords);
     for(const k of ["rows","undated","updated"]) {
+      const count=result[k].length;
       result[k]=result[k].filter(row=>row.publicationType==="dissertation");
+      result.rejected.otherType=(result.rejected.otherType||0)+count-result[k].length;
       for(const row of result[k])row.sources=unique([...(row.sources||[]),"theses"]);
     }
     for(const k of ["next","deferred"])if(result[k])result[k].source=task.source;
@@ -136,7 +138,8 @@
   function parse(task,raw,keywords) {
     if(!allowed(task?.url,task?.source)||typeof raw!=="string")throw Error("专项检索来源无效。");
     if(task.url.startsWith(cr)||task.url.startsWith(dc))return doiPage(task,raw,keywords);
-    const result={rows:[],updated:[],undated:[],scanned:0,total:0,excluded:0,truncated:false,next:null,extra:[]};
+    const result={rows:[],updated:[],undated:[],scanned:0,total:0,excluded:0,rejected:{metadata:0,date:0,topic:0},
+      truncated:false,next:null,extra:[]};
     const next=task.page+1;
     function follow(url) {
       if(!allowed(url,task.source)) {
@@ -157,10 +160,11 @@
       result.scanned++;
       const institution=task.source==="lunarweb";
       const accurate=valid(date);
-      if(accurate&&(date<task.start||date>task.end))return;
+      if(accurate&&(date<task.start||date>task.end)){result.rejected.date++;return;}
       const match=E.classify({title,abstract},keywords);
-      if(!match||institution&&match.topic!=="lunar")return;
+      if(!match||institution&&match.topic!=="lunar"){result.rejected.topic++;return;}
       if(!title||!url||institution&&!isLunarURL(url)) {
+        result.rejected.metadata++;
         result.warning="部分记录缺少可核实的题名或原文地址，请查看原始目录。";
         return;
       }

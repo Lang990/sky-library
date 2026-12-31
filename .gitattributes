@@ -3,3 +3,5 @@
 *.png binary
 *.jpg binary
 data/*.json linguist-generated=true
+pdf-core.js linguist-vendored=true
+pdf-worker.js linguist-vendored=true

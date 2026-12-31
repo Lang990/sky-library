@@ -28,7 +28,6 @@ static BOOL externalURL(NSURL *url) {
 #include "AppUpdate.inc"
 #ifdef READER_TEST
 #include "WeeklyTests.inc"
-#include "AppUpdateTests.inc"
 #endif
 
 @interface Catalog : NSObject <WKURLSchemeHandler>
@@ -90,7 +89,51 @@ static BOOL externalURL(NSURL *url) {
 }
 @end
 
-@interface Reader : NSObject <NSApplicationDelegate, WKNavigationDelegate>
+// Export UTF-8 text only to a path the user chooses in the native panel.
+// The calling page never receives the selected path.
+static BOOL validTextExport(NSString *name, NSString *text) {
+    return [name isKindOfClass:NSString.class] && [text isKindOfClass:NSString.class] &&
+        name.length > name.pathExtension.length+1 && name.length <= 180 &&
+        [name isEqual:name.lastPathComponent] && ![name hasPrefix:@"."] &&
+        [name rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@":/\\"]].location == NSNotFound &&
+        [name rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location == NSNotFound &&
+        [@[@"csv",@"ris",@"bib",@"json"] containsObject:name.pathExtension.lowercaseString] &&
+        text.length && [text lengthOfBytesUsingEncoding:NSUTF8StringEncoding] <= 32*1024*1024;
+}
+
+@interface TextExport : NSObject <WKScriptMessageHandlerWithReply>
+@end
+@implementation TextExport
+- (void)userContentController:(WKUserContentController *)controller
+      didReceiveScriptMessage:(WKScriptMessage *)message replyHandler:(Response)reply {
+    NSURL *url = message.frameInfo.request.URL;
+    NSDictionary *request = message.body;
+    NSWindow *window = message.webView.window;
+    if (!message.frameInfo.isMainFrame || !libraryURL(url) || ![url.path isEqual:@"/index.html"] ||
+        ![request isKindOfClass:NSDictionary.class] || !validTextExport(request[@"name"],request[@"text"])) {
+        reply(nil,@"导出文件名、格式不正确或内容超过 32 MiB。"); return;
+    }
+    if (!window || window.attachedSheet) { reply(nil,@"请先关闭其他对话框。");return; }
+    NSString *name = request[@"name"], *text = request[@"text"], *ext = name.pathExtension.lowercaseString;
+    NSSavePanel *panel = NSSavePanel.savePanel;
+    UTType *kind = [UTType typeWithFilenameExtension:ext];
+    if (kind) panel.allowedContentTypes = @[kind];
+    panel.nameFieldStringValue = name;
+    [panel beginSheetModalForWindow:window completionHandler:^(NSModalResponse choice) {
+        if (choice != NSModalResponseOK) {reply(@NO,nil);return;}
+        BOOL ok = panel.URL.isFileURL && [panel.URL.pathExtension.lowercaseString isEqual:ext] &&
+            [text writeToURL:panel.URL atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        if (ok) reply(@YES,nil);
+        else reply(nil,@"文件未写入，请检查扩展名、目录权限和可用空间。");
+    }];
+}
+@end
+
+#ifdef READER_TEST
+#include "AppUpdateTests.inc"
+#endif
+
+@interface Reader : NSObject <NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate>
 @property(nonatomic,strong) NSWindow *window;
 @property(nonatomic,strong) WKWebView *view;
 @property(nonatomic,strong) Catalog *catalog;
@@ -104,6 +147,19 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
 }
 
 @implementation Reader
+- (void)webView:(WKWebView *)view runOpenPanelWithParameters:(WKOpenPanelParameters *)parameters
+    initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(NSArray<NSURL *> *))completion {
+    NSURL *url = frame.request.URL;
+    if (!frame.isMainFrame || !libraryURL(url) || ![url.path isEqual:@"/index.html"] ||
+        !view.window || view.window.attachedSheet) { completion(nil);return; }
+    NSOpenPanel *panel = NSOpenPanel.openPanel;
+    panel.canChooseFiles = YES;
+    panel.canChooseDirectories = NO;
+    panel.allowsMultipleSelection = parameters.allowsMultipleSelection;
+    [panel beginSheetModalForWindow:view.window completionHandler:^(NSModalResponse choice) {
+        completion(choice == NSModalResponseOK ? panel.URLs : nil);
+    }];
+}
 - (void)navigate:(NSURL *)url {
     [self.view loadRequest:[NSURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:15]];
 }
@@ -161,6 +217,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
     self.catalog = Catalog.new;
     WKWebViewConfiguration *config = WKWebViewConfiguration.new;
     config.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
+    [config.userContentController addScriptMessageHandlerWithReply:TextExport.new contentWorld:WKContentWorld.pageWorld name:@"exportText"];
     [config.userContentController addScriptMessageHandlerWithReply:Notebook.new contentWorld:WKContentWorld.pageWorld name:@"reading"];
     [config.userContentController addScriptMessageHandlerWithReply:LibraryUpdates.new contentWorld:WKContentWorld.pageWorld name:@"libraryUpdates"];
     Scholar *scholar = Scholar.new;
@@ -181,6 +238,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
     self.window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
     self.view = [[WKWebView alloc] initWithFrame:box configuration:config];
     self.view.navigationDelegate = self;
+    self.view.UIDelegate = self;
     self.view.allowsLinkPreview = NO;
     self.view.allowsBackForwardNavigationGestures = YES;
     self.window.contentView = self.view;

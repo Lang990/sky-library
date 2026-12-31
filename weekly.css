@@ -42,6 +42,14 @@
 #weeklyDialog #wkPublic {padding:10px 12px;background:#f4f9fb;border-radius:9px;margin:10px 0}
 #weeklyDialog #wkHistory {margin:10px 0;padding:10px 12px;border:1px solid #d9e8ed;border-radius:9px;background:#f7fbfc;overflow-wrap:anywhere}
 #weeklyDialog #wkHistory>summary {font-weight:650}
+#weeklyDialog #wkQueue {margin:10px 0;padding:10px 12px;border:1px solid #b7ddda;background:#eff9f8;border-radius:9px}
+#weeklyDialog #wkQueue>summary {font-weight:650;color:#106362}
+#weeklyDialog #wkQueue .wk-line {margin:8px 0}
+#weeklyDialog #wkSaved {flex:1 1 220px;max-width:100%}
+#weeklyDialog :is(#wkLimits,#wkQueue) {font-size:13px}
+#weeklyDialog #wkLimits {justify-content:flex-start;margin-top:8px}
+#weeklyDialog #wkLimits input {width:5em}
+#weeklyDialog #wkMore p:first-child {font-weight:600;color:#166469}
 #weeklyDialog .wk-history-choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:10px 0}
 #weeklyDialog .wk-history-choices label {min-width:0;font-size:12px;color:#365775}
 #weeklyDialog #wkHistory select {width:100%;margin-top:4px;font-size:13px;color:#1b3553}

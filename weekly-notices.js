@@ -128,7 +128,7 @@
     } else if(first>start || (!archive && first===start)) warnings.push("目录始于 "+first+"，起始日期可能未完整覆盖");
     if(last<end) warnings.push("最近一条为 "+last+"，至 "+end+" 的空档待确认");
     if(rejected) warnings.push(rejected+" 条目录记录的日期、编号或原文链接无法核实");
-    return {rows,updated:[],undated:[],total,scanned,excluded:scanned-rows.length,next,
+    return {rows,updated:[],undated:[],total,scanned,excluded:scanned-rows.length,rejected:{topic:scanned-rows.length},next,
       truncated:!!deferred||warnings.length>0,...(deferred?{deferred}:{}),
       ...(warnings.length?{warning:warnings.join("。")}:{})};
   }

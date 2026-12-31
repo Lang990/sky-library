@@ -71,7 +71,7 @@
 
 /* Software releases and catalogue batches have separate states and actions. */
 .update-switch {
-  margin:16px 0 0; display:grid; grid-template-columns:1fr 1fr;
+  margin:16px 0 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
   padding:4px; background:#edf3f8; border-radius:11px;
 }
 #updateDialog .update-switch button {min-height:34px; border:none; background:transparent; color:#485e78;}

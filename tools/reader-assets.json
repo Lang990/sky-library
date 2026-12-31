@@ -28,5 +28,11 @@
   "weekly-ads.js",
   "weekly-store.js",
   "weekly.js",
-  "weekly.css"
+  "weekly.css",
+  "research-core.js",
+  "research.js",
+  "research.css",
+  "pdf-core.js",
+  "pdf-worker.js",
+  "citation-io.js"
 ]

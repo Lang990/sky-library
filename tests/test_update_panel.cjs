@@ -250,3 +250,23 @@ test("Browser and private reader never offer installation of public native build
     assert.match(ui.softwareMessage.textContent,/浏览器|个人维护版/);
   }
 });
+
+test("Reload protects pending weekly searches, keywords, research and scholar activity", async () => {
+  const {click,ui,state,env}=setup();
+  for(const id of ["updateButton","checkUpdates","installUpdates"])await click(id);
+  for(const message of ["关键词尚未保存","周检索未完成"]){
+    env.SkyWeeklyActivity=()=>message;
+    await click("reloadUpdates");
+    assert.equal(ui.updateMessage.textContent,message);
+  }
+  env.SkyWeeklyActivity=()=>null;
+  ui.scholarDialog.dataset.state="loading";
+  await click("reloadUpdates");
+  ui.scholarDialog.dataset.state="";
+  env.SkyResearch={busy:()=>"PDF 未保存"};
+  await click("reloadUpdates");
+  assert.equal(state.reloads,0);
+  env.SkyResearch=null;
+  await click("reloadUpdates");
+  assert.equal(state.reloads,1);
+});

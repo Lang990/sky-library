@@ -3,6 +3,8 @@
 static void verifyAppUpdates(void) {
     NSURL *folder = NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
     if (![folder.lastPathComponent hasPrefix:@".reader-"]) exit(41);
+    if (validTextExport(@"../测试.json",@"x") || validTextExport(@"测试.app",@"x") ||
+        validTextExport(@"测试.csv",@"") || !validTextExport(@"文献.bib",@"中文")) exit(55);
     NSData *old = [NSData dataWithContentsOfFile:@"tests/fixtures/software-0.3.2.json"];
     NSDictionary *known = readAppManifest(old,updateKey());
     if (![known[@"version"] isEqual:@"0.3.2"] || newerRelease(known[@"version"],installedRelease()) ||

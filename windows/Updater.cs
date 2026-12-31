@@ -15,7 +15,7 @@ using System.Windows.Forms;
 namespace SkyLibrary {
   // The short-lived installer is a copy of the running application. It uses
   // framework libraries only. No shell, executable URL or install path input.
-  internal static class Updater {
+  internal static partial class Updater {
     const string Prefix = ".sky-update-";
     const string Exe = "SkyLibrary.exe";
     static readonly string Home = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
@@ -49,6 +49,17 @@ namespace SkyLibrary {
         try {
           using (EventWaitHandle.OpenExisting(EventName(args[1], "ready"))) confirmation = args[1];
         } catch (WaitHandleCannotBeOpenedException) { return 2; }
+      }
+      if (args.Length == 2 && args[0] == "--resume-update") {
+        try { return Resume(int.Parse(args[1])); }
+        catch { return 2; }
+      }
+      if (!Confirming && !(args.Length == 1 && args[0] == "--smoke-test")) {
+        try { if (ResumeIfNeeded()) return 0; }
+        catch {
+          MessageBox.Show("上一次软件更新仍在进行，或恢复文件不可用。请先关闭其他窗口再打开。请保留原目录和备份。", "天文文献库");
+          return 3;
+        }
       }
       return LaunchReader(args);
     }
@@ -168,6 +179,7 @@ namespace SkyLibrary {
               output.Write(buffer, 0, n);
             }
             if (output.Length != entry.Length) throw new InvalidDataException();
+            output.Flush(true);
           }
         }
       }
@@ -190,44 +202,6 @@ namespace SkyLibrary {
         Plain(path);
         if (!existing.Contains(name) || (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
           throw new IOException();
-      }
-    }
-
-    // A failure during replacement or startup restores the original files
-    // in reverse order. No directory in the actual installation is removed.
-    static void Replace(string root, string stage, List<string> files, Action launch) {
-      string updated = At(stage, "new"), previous = At(stage, "previous");
-      Preflight(root, files);
-      var installed = new List<string>();
-      try {
-        foreach (string name in files) {
-          string old = At(root, name), next = At(updated, name), backup = At(previous, name);
-          CheckParents(root, name);
-          Directory.CreateDirectory(Path.GetDirectoryName(old));
-          if (File.Exists(old)) {
-            Directory.CreateDirectory(Path.GetDirectoryName(backup));
-            File.Replace(next, old, backup);
-          } else File.Move(next, old);
-          installed.Add(name);
-        }
-        launch();
-      } catch (RecoveryRequired) {
-        // A running, unconfirmed child may still hold locks. Keep the complete
-        // backup and do not touch its files until the user closes it.
-        throw;
-      } catch {
-        installed.Reverse();
-        bool failed = false;
-        foreach (string name in installed) {
-          try {
-            string dest = At(root, name), backup = At(previous, name);
-            CheckParents(root, name);
-            if (File.Exists(backup)) File.Replace(backup, dest, null);
-            else File.Delete(dest);
-          } catch { failed = true; }
-        }
-        if (failed) throw new RecoveryRequired();
-        throw;
       }
     }
 
@@ -268,9 +242,9 @@ namespace SkyLibrary {
         try {
           if (AssemblyName.GetAssemblyName(At(root, Exe)).Version.ToString(3) != SoftwareRelease.Current)
             throw new InvalidOperationException("Application version changed");
-          Replace(root, Home, files, () => LaunchAndCheck(root, token));
+          Replace(root, Home, files, () => LaunchAndCheck(root, token), Pending(root));
         } catch (RecoveryRequired) {
-          MessageBox.Show("请保留恢复目录并重新安装天文文献库。原程序备份位于 " + At(Home, "previous"), "软件更新未完成");
+          MessageBox.Show("请关闭所有文献库窗口后重新打开，程序将尝试恢复旧版。请保留原程序备份 " + At(Home, "previous"), "软件更新未完成");
           return 3;
         } catch {
           MessageBox.Show("已恢复原程序。请关闭其他窗口，检查程序目录权限和可用空间，再重试。", "软件更新未完成");
@@ -300,7 +274,8 @@ namespace SkyLibrary {
 
     internal static void SmokeTest() {
       string root = Stage(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
-      string stage = At(root, "test");
+      string stage = Stage(root, Guid.NewGuid().ToString("N"));
+      string marker = At(root, "recovery.pending");
       string old = At(root, "Library/index.html");
       string fresh = At(stage, "new/Library/index.html");
       Directory.CreateDirectory(Path.GetDirectoryName(old));
@@ -338,14 +313,15 @@ namespace SkyLibrary {
         File.WriteAllText(At(root, "personal.txt"), "keep");
         var files = new List<string> { "Library/index.html" };
         try {
-          Replace(root, stage, files, () => { throw new InvalidOperationException("Simulated failed launch"); });
+          Replace(root, stage, files, () => { throw new InvalidOperationException("Simulated failed launch"); }, marker);
           throw new InvalidDataException("No rollback");
         } catch (InvalidOperationException) { }
         if (File.ReadAllText(old) != "old") throw new InvalidDataException("Rollback failed");
         File.WriteAllText(fresh, "new");
-        Replace(root, stage, files, () => { });
+        Replace(root, stage, files, () => { }, marker);
         if (File.ReadAllText(old) != "new" || File.ReadAllText(At(root, "personal.txt")) != "keep")
           throw new InvalidDataException("Unexpected replacement");
+        RecoveryTest(root, marker);
       } finally { Directory.Delete(root, true); }
     }
   }

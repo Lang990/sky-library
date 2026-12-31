@@ -119,10 +119,12 @@
     const publicationType=/^(?:phdthesis|mastersthesis|thesis)$/.test(type)?"dissertation":
       /^(?:inproceedings|conference|proceedings)$/.test(type)?"conference-abstract":
       /^(?:dataset|software)$/.test(type)?type:/^\d{4}(?:ATel|CBET|MPEC)/i.test(code)?"telegram":"";
-    return {title,authors,abstract:plain(f.abstract,12000),bibcode:code,date,datePrecision,doi,arxivId,url,publicationType};
+    const article=type==="article"&&!publicationType&&!/arxiv|e-prints?|preprint/i.test(plain(f.journal)+" "+code);
+    return {title,authors,abstract:plain(f.abstract,12000),bibcode:code,date,datePrecision,doi,arxivId,url,publicationType,article};
   }
   function known(rows,works) {
     const S=root.SkyResults, codes=new Map(),dois=new Map();
+    const formal=item=>item?.publicationType==="journal-article"||array(item?.events).some(e=>e.role==="formal");
     // Give pending rows their own temporary IDs; lookup() treats shared or
     // missing IDs as updates to one record. Never mutate the caller's objects.
     const indices=[array(rows),array(works)].map(batch=>S.lookup(batch.map((item,id)=>{
@@ -134,7 +136,7 @@
       // data releases. A verified identical DOI is stronger than that type.
       for(const v of [item.doi,...array(item.versionDois),...array(item.events).map(e=>e.doi)]) {
         const doi=S.doiKey(v);
-        if(doi) dois.set(doi,item);
+        if(doi&&!formal(dois.get(doi)))dois.set(doi,item);
       }
       return {...item,id};
     })));
@@ -163,13 +165,16 @@
       if(!row) {result.invalid++;continue;}
       const {date,doi,arxivId,title,bibcode:code}=row;
       if(date && (date<start.slice(0,date.length)||date>end.slice(0,date.length))) {result.outside++;continue;}
-      const key=doi?"doi:"+doi:code?"ads:"+code:arxivId?"ax:"+arxivId:JSON.stringify([title,row.authors,date]);
+      const key=doi?"doi:"+JSON.stringify([doi,row.article]):code?"ads:"+code:arxivId?"ax:"+arxivId:JSON.stringify([title,row.authors,date]);
       if(seen.has(key)) {result.duplicates++;continue;}
       seen.add(key);
       const old=match(row);
-      const possiblePublication=old && doi && !S.arxivDOI(doi) &&
-        (old.arxivId||old.publicationType==="preprint"||old.publicationType==="accepted-manuscript") &&
-        ![old.doi,...array(old.versionDois),...array(old.events).map(e=>e.doi)].some(x=>S.doiKey(x)===doi);
+      const events=array(old?.events);
+      const possiblePublication=old && row.article && doi && !S.arxivDOI(doi) &&
+        (old.arxivId||["preprint","accepted-manuscript","posted-content"].includes(old.publicationType)||
+         events.some(e=>["arxiv","preprint","accepted"].includes(e.role))) &&
+        old.publicationType!=="journal-article"&&!events.some(e=>e.role==="formal"||
+          !e.role&&S.doiKey(e.doi)===doi&&S.doiKey(old.doi)!==doi);
       if(old && !possiblePublication) {result.matched++;continue;}
       const hit=root.SkyWeeklyEngine.classify(row,keywords);
       const evidence={day:"日期落在本周，待核原文",month:"仅有月份，需核具体日期",year:"仅有年份，需核具体日期",unknown:"缺少日期，需核原文"};

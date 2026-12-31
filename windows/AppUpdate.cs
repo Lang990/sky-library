@@ -174,7 +174,9 @@ namespace SkyLibrary {
     }
 
     async Task<bool> Ready() => !reader.IsDisposed && ReaderPage(view.Source) &&
-      await view.ExecuteScriptAsync("window.SkySoftware?.canRestart?.() === true") == "true";
+      await view.ExecuteScriptAsync("window.SkySoftware?.canRestart?.() === true && window.skyStorageHealthy !== false && " +
+        "!window.skyStorageFailed && !window.SkyNotebookLoadError && !window.SkyWeeklyLoadError && " +
+        "!window.SkyFeedLoadError && !document.querySelector('#storageWarning')") == "true";
 
     async void Handle(string op) {
       bool acquired = false;
@@ -191,7 +193,7 @@ namespace SkyLibrary {
           return;
         }
         if (offer == null || !offer.Newer) { Reply(op, "error", "请先检查软件更新。"); return; }
-        if (!await Ready()) { Reply(op, "error", "请先保存笔记并等待检索和题录更新完成。"); return; }
+        if (!await Ready()) { Reply(op, "error", "请先处理个人资料读取警告、保存笔记并等待检索和题录更新完成。"); return; }
         var bytes = await Get(offer);
         offer.Validate(bytes);
         if (!await Ready()) { Reply(op, "error", "请先保存当前工作，再安装更新。"); return; }

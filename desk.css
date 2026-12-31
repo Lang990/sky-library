@@ -151,10 +151,10 @@
 .dk-none {display:grid; justify-items:center;gap:12px;color:var(--muted);padding:55px 16px;}
 .dk-none button {color:var(--strong);}
 #dkToast {position:fixed;left:50%;transform:translateX(-50%);bottom:30px;padding:10px 17px;background:#152b49;color:white;border-radius:10px;z-index:8;}
-:is(#dkTransfer,#dkDetach,#dkCounts) {border:1px solid var(--edge);border-radius:14px;color:var(--nav);padding:24px; width:min(460px,90%);box-shadow:var(--shadow);}
-:is(#dkTransfer,#dkDetach,#dkCounts)::backdrop {background:#10233f55;}
-:is(#dkTransfer,#dkDetach,#dkCounts) h2 {margin:0;font-size:1.1rem;}
-:is(#dkTransfer,#dkDetach,#dkCounts) p {color:var(--muted);}
+:is(#dkTransfer,#dkDetach,#dkCounts,#dkConflict,#dkVersions) {border:1px solid var(--edge);border-radius:14px;color:var(--nav);padding:24px; width:min(460px,90%);box-shadow:var(--shadow);}
+:is(#dkTransfer,#dkDetach,#dkCounts,#dkConflict,#dkVersions)::backdrop {background:#10233f55;}
+:is(#dkTransfer,#dkDetach,#dkCounts,#dkConflict,#dkVersions) h2 {margin:0;font-size:1.1rem;}
+:is(#dkTransfer,#dkDetach,#dkCounts,#dkConflict,#dkVersions) p {color:var(--muted);}
 .dk-close {float:right;font-size:1.2rem!important;}
 /* A vertical accent and a soft surface identify the selected paper. */
 .dk-tools {padding:11px 14px;box-shadow:var(--shadow);}
@@ -283,3 +283,16 @@
 .pdf-viewer { width: 92vw; height: 92vh; border: 0; border-radius: 12px; padding: 12px; }
 .pdf-viewer::backdrop { background: #09142eb0; }
 .pdf-viewer iframe { display: block; width: 100%; height: calc(100% - 52px); margin-top: 8px; border: none; }
+/* Private migration and notebook recovery. */
+.desk :is(#dkTransfer,#dkVersions,#dkConflict) {width:min(540px,94vw);max-height:90vh;overflow:auto;line-height:1.6;}
+.desk :is(#dkTransfer,#dkVersions,#dkConflict) :is(p,label) {font-size:.87rem;margin:10px 0;}
+#dkTransfer hr {margin:20px 0 12px;border:none;border-top:1px solid var(--edge);}
+#dkTransfer label {display:flex;align-items:center;gap:6px;cursor:pointer;}
+#dkTransfer input {width:16px;height:16px;accent-color:var(--accent);}
+#dkTransfer button[hidden] {display:none;}
+#dkTransferMsg,#dkConflict pre,#dkVersions pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem;}
+#dkVersions select {width:100%;max-width:100%;}
+#dkVersions pre,#dkConflict pre {padding:12px;background:#f2f7fa;border-radius:8px;max-height:34vh;overflow:auto;user-select:text;-webkit-user-select:text;}
+#dkConflict pre {max-height:18vh;}
+#dkConflict h3 {margin:10px 0 2px;font-size:.86rem;}
+#dkConflictPaper {overflow-wrap:anywhere;}

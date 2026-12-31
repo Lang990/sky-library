@@ -28,6 +28,40 @@
       datacite:"https://api.datacite.org/dois"})[task.source]||u.username||u.password||u.hash) throw Error("来源地址无效。");
     return u.href;
   }
+  // Backups contain untrusted JSON. A restored job is inert until an explicit
+  // resume; check the provider allow-list both here and just before fetching.
+  function validRun(r){
+    try{
+      if(!r?.week?.start||!r.keywords||!Array.isArray(r.options?.sources)||
+         !r.options.sources.every(k=>E.providers.includes(k)))return false;
+      const w=E.weekOf(r.week.start);
+      if(w.id!==r.week.id||w.start!==r.week.start||w.end!==r.week.end)return false;
+      E.normalize(r.keywords);
+      const textList=a=>Array.isArray(a)&&a.every(x=>typeof x==="string");
+      if(!Object.values(r.keywords).every(textList))return false;
+      const record=x=>x&&typeof x==="object"&&!Array.isArray(x);
+      for(const key of ["rows","updated","undated"]){
+        if(!Array.isArray(r[key])||!r[key].every(x=>record(x)&&typeof x.title==="string"&&
+          typeof x.date==="string"&&textList(x.sources)&&(!x.versionDois||textList(x.versionDois))&&
+          (!x.versionTitles||textList(x.versionTitles))&&(!x.abstract||typeof x.abstract==="string")))return false;
+      }
+      for(const key of ["done","pending","deferred","splits","retries","checks"]){
+        if(!["pending","done"].includes(key)&&r[key]===undefined)continue;
+        if(!Array.isArray(r[key])||!r[key].every(t=>record(t)&&typeof t.id==="string"&&E.providers.includes(t.source)))return false;
+      }
+      for(const t of [...r.pending,...(r.deferred||[])]){
+        if(typeof t.url!=="string"||t.url.length>4096||!target(t)||!Number.isSafeInteger(t.page)||t.page<1||
+          t.size!=null&&(!Number.isSafeInteger(t.size)||t.size<1||t.size>100)||
+          t.api!=null&&(t.source!=="theses"||!["crossref","datacite"].includes(t.api))||
+          t.seen!=null&&!textList(t.seen)||
+          t.start!==w.start||t.end!==w.end||
+          t.offset!=null&&(!Number.isSafeInteger(t.offset)||t.offset<0)||
+          t.maxPages!=null&&(!Number.isInteger(t.maxPages)||t.maxPages<0||t.maxPages>10))return false;
+      }
+      return true;
+    }catch{return false;}
+  }
+  g.SkyWeeklyValidRun=validRun;
   // A DataCite DOI with only a year may describe a circular already dated
   // by its official notice. Preserve both links and the catalog issue date.
   function reconcileNotices(r){
@@ -61,12 +95,15 @@
     r.deferred??=[];
     const known=new Set([...r.pending,...r.deferred,...r.done,t].map(x=>x.id));
     const evidence=t.source==="datacite"&&!t.evidence?g.SkySpecial?.evidenceTasks?.(t,p.undated||[])||[]:[];
-    for(const task of [p.next,...(p.extra||[]),...(g.SkyResults.revisionChecks?.(r,p.updated,p.later)||[]),...evidence,p.deferred]){
+    for(const task of [p.next,...(p.extra||[]),...(g.SkyResults.revisionChecks?.(r,p.updated,p.later,p.rows)||[]),...evidence,p.deferred]){
       if(!task||known.has(task.id))continue;
       known.add(task.id);
       (task===p.deferred?r.deferred:r.pending).push(task);
     }
     r.done.push({...details(t),series:seriesOf(t),scanned:p.scanned,total:p.total,warning:p.warning,
+      ...(p.pageIds?{pageIds:p.pageIds,offset:position(t)}:{}),
+      ...(p.estimatedTotal?{estimatedTotal:true}:{}),
+      excluded:p.excluded||0,rejected:p.rejected||{},retained:p.rows?.length||0,
       truncated:p.truncated&&!p.deferred});
     for(const field of ["rows","updated","undated"]) {
       if(p[field]?.length) r[field]=g.SkyResults.merge([...r[field],...p[field]]);
@@ -106,11 +143,16 @@
     for(const p of earlier)high=Math.max(high,p.total||0);
     for(const p of run.checks)if(p.series===key)high=Math.max(high,p.from,p.to);
     high=Math.max(high,t.expectedTotal||0);
-    const changed=high>0&&total!==high;
+    const changed=high>0&&total!==high&&!(total>high&&(result?.estimatedTotal||earlier.some(p=>p.estimatedTotal&&p.total===high)));
     if(changed&&!run.checks.some(c=>c.id===t.id&&c.from===high&&c.to===total))
       run.checks.push({...details(t),series:key,from:high,to:total});
     t.expectedTotal=Math.max(high,total);
     if(!result||result.exhausted)return {};
+    if(result.pageIds){
+      const ids=new Set(result.pageIds.split("\n"));
+      if(earlier.some(p=>p.pageIds&&p.offset!==position(t)&&p.pageIds.split("\n").some(d=>ids.has(d))))
+        return {error:"DataCite 在不同位置返回重复页或重叠记录，未计为已读。请稍后从第 "+(position(t)+1)+" 条续查。"};
+    }
     const expected=Math.min(t.size,Math.max(0,t.expectedTotal-position(t)));
     const short=(t.api||t.source)==="datacite" && result.scanned>0 && result.scanned<expected;
     if(expected&&!result.scanned || short){
@@ -233,7 +275,27 @@
     if(group.length)add();
     return chunks;
   }
-  if(typeof document==="undefined"){module.exports={create,execute,accept,target,brief,extend,adsLinks,retryDelay,reconcileNotices};return;}
+  function classifyResult(row,library,keywords){
+    const state=S.classify(row,library);
+    const reviewReason=state.add&&!state.formal?E.reviewReason(row,keywords):"";
+    const type=!state.add?(state.match?"old":"undated"):(reviewReason||state.possibleVersion)?"inspect":"new";
+    return {row,type,reviewReason,formal:state.formal,first:state.first,possibleVersion:state.possibleVersion};
+  }
+  function exclusions(done){
+    const counts={metadata:0,excluded:0,topic:0,date:0,doi:0,later:0,otherType:0,other:0};
+    for(const page of done){
+      let rest=page.excluded||0;
+      for(const key of Object.keys(counts)){
+        const count=page.rejected?.[key]||0;
+        if(!Number.isSafeInteger(count)||count<=0)continue;
+        counts[key]+=count;
+        rest-=count;
+      }
+      counts.other+=Math.max(0,rest);
+    }
+    return counts;
+  }
+  if(typeof document==="undefined"){module.exports={create,execute,accept,target,validRun,brief,extend,adsLinks,retryDelay,reconcileNotices,classifyResult,exclusions};return;}
   const $=id=>document.getElementById(id), dialog=$("weeklyDialog");
   if(!dialog)return;
   dialog.innerHTML='<header><div><h2 id="wkHeading">每周检索</h2><span>按发表或首次提交日期核对，确认后收录到本机</span></div><button id="wkClose" aria-label="关闭">×</button></header>'+
@@ -249,11 +311,17 @@
     '<section class="wk-main"><div class="wk-line"><strong id="wkTitle"></strong><button id="wkRun" class="primary">检索上周</button></div>'+
     '<div id="wkLog" role="status"></div><progress id="wkBar" hidden></progress><div id="wkStats"></div>'+
     '<div class="wk-line" id="wkActions"><button id="wkResume" hidden>继续未完成检索</button><button id="wkNext" hidden>继续后续分页</button><button id="wkPause" hidden>暂停</button><button id="wkBrief">生成给 Codex 的任务</button></div>'+
+    '<details id="wkQueue" hidden><summary id="wkQueueTitle">续查队列</summary>'+
+    '<div class="wk-line"><select id="wkSaved" aria-label="切换本机检索任务"></select><button id="wkSwitch">切换任务</button><button id="wkArchive">转为只读</button></div>'+
+    '<small>切换会保留当前结果。续查沿用该任务的原词表和来源，点击继续后才联网。</small></details>'+
     '<details id="wkHistory" hidden><summary>检索历史与同周对比</summary>'+
     '<div class="wk-history-choices"><label>查看检索<select id="wkHistoryNew"></select></label><label>同周较早记录<select id="wkHistoryOld"></select></label></div>'+
     '<div id="wkHistorySummary" aria-live="polite"></div>'+
     '<select id="wkHistoryFilter" aria-label="历史记录筛选"></select><div id="wkHistoryList" tabindex="0" aria-label="历史检索结果"></div>'+
-    '<small id="wkHistoryHint"></small></details>'+
+    '<small id="wkHistoryHint"></small><div id="wkLimits" class="wk-line">'+
+    '<label>最多保留 <input id="wkHistoryLimit" type="number" min="1" max="100" step="1"> 次</label>'+
+    '<label>合计 <input id="wkHistoryMiB" type="number" min="1" max="8" step="1"> MiB</label>'+
+    '<button id="wkHistorySave">保存容量</button></div></details>'+
     '<details id="wkPublic"><summary>ADS 人工复核与机构入口</summary><p>按所选词组分批查整月，逐篇核对周次。网页可能跳转至 SciX 或要求验证，以下链接不计入自动检索。</p>'+
     '<div id="wkADS"></div><div id="wkInstitutes"></div>'+
     '<label for="wkBib">粘贴 ADS 或 SciX 导出的 BibTeX，对比所选周和本机文献</label><textarea id="wkBib" rows="3" spellcheck="false" placeholder="@ARTICLE{…}"></textarea>'+
@@ -284,9 +352,56 @@
   function link(label,url){
     const a=el("a",label+" ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;
   }
-  // Browsing past results must never change the active search, checkboxes
-  // or selection for local import. Only the active run can be resumed.
-  let history=[],historyRuns=[];
+  // A queued job retains its own plan. Viewing history cannot alter either
+  // the active job or the draft for the next new search.
+  let history=[],historyRuns=[],historyLimit=S.historyLimit,historyMiB=2;
+  function queueView(state){
+    history=state.history||[];
+    historyLimit=state.historyLimit??S.historyLimit;
+    historyMiB=state.historyMiB??2;
+    $("wkHistoryLimit").value=historyLimit;
+    $("wkHistoryMiB").value=historyMiB;
+    const queue=state.queue||[];
+    $("wkQueue").hidden=!queue.length;
+    $("wkQueueTitle").textContent="续查队列 · "+queue.length+" 个已保存任务";
+    $("wkSaved").replaceChildren(...queue.map((q,i)=>{
+      const time=q.startedAt?new Date(q.startedAt).toLocaleString("zh-CN",{hour12:false}):"";
+      const left=q.pending.length+(q.deferred?.length||0);
+      return new Option(q.week.id+" · "+(left?"待查 "+left:"已读完")+" · "+q.rows.length+" 条"+(time?" · "+time:""),String(i));
+    }));
+  }
+  async function switchQueued(archiveOnly){
+    if(busy||working||!runnable)return;
+    working=true;lock();
+    try{
+      const index=$("wkSaved").selectedIndex;
+      if(archiveOnly&&!await confirmAction("将所选任务转为只读记录后，无法继续其未读页面。已收录文献、笔记和收藏会保留。","转为只读"))return;
+      const state=await S.edit(s=>S.switchRun(s,index,archiveOnly));
+      queueView(state);
+      if(archiveOnly){refreshHistory();notice("所选任务已转为只读历史。");return;}
+      run=state.run;
+      reconcileNotices(run);
+      $("wkDate").value=run.week.start;
+      $("wkFilter").value="new";
+      range();stats();review();
+      notice("已切换到 "+run.week.id+"。续查使用其原始设置，左侧选项仅用于新检索。");
+    }catch(e){err(e);}finally{working=false;lock();selectCount();}
+  }
+  $("wkSwitch").onclick=()=>switchQueued(false);
+  $("wkArchive").onclick=()=>switchQueued(true);
+  $("wkHistorySave").onclick=async()=>{
+    if(busy||working||!runnable)return;
+    working=true;lock();
+    try{
+      const limit=Number($("wkHistoryLimit").value),size=Number($("wkHistoryMiB").value);
+      if(!$("wkHistoryLimit").checkValidity()||!$("wkHistoryMiB").checkValidity()||!limit||!size)
+        throw Error("请填入 1 到 100 次和 1 到 8 MiB 的整数。");
+      if((limit<historyLimit||size<historyMiB)&&history.length&&
+        !await confirmAction("缩小容量会移除超限的旧对比记录。已收录文献、笔记、收藏和续查队列不会受影响。","保存容量"))return;
+      queueView(await S.edit(s=>S.setHistoryLimits(s,limit,size)));
+      refreshHistory();notice("已保存只读历史容量。");
+    }catch(e){err(e);}finally{working=false;lock();}
+  };
   function historyLabel(h,i){
     const date=new Date(h.startedAt||h.archivedAt);
     const when=Number.isFinite(date.getTime())?date.toLocaleString("zh-CN",{hour12:false}):"";
@@ -329,7 +444,7 @@
     const summary=$("wkHistorySummary"),filter=$("wkHistoryFilter"),list=$("wkHistoryList");
     summary.replaceChildren();filter.replaceChildren();list.replaceChildren();
     $("wkHistoryHint").textContent=(busy?"正在检索，暂只显示归档记录。":"")+
-      "本机只读历史，最多保留 "+S.historyLimit+" 次归档，共 2 MiB。仅当前检索可续查。";
+      "只读历史最多保留 "+historyLimit+" 次归档，共 "+historyMiB+" MiB。续查队列单独保留。";
     filter.hidden=list.hidden=!a;
     if(!a)return;
     const stats=(h,name)=>el("p",name+" · 当周 "+h.counts.rows+" 条 · 已读 "+h.read+" 页 · 失败 "+h.failed+
@@ -403,7 +518,7 @@
   }
   function lock(){
     const locked=busy||working||!runnable;
-    for(const n of dialog.querySelectorAll(".wk-controls input,.wk-controls textarea,.wk-controls button,.wk-controls select,#wkRun,#wkResume,#wkNext,#wkCompare"))n.disabled=locked;
+    for(const n of dialog.querySelectorAll(".wk-controls input,.wk-controls textarea,.wk-controls button,.wk-controls select,#wkRun,#wkResume,#wkNext,#wkCompare,#wkQueue button,#wkSaved,#wkLimits input,#wkHistorySave"))n.disabled=locked;
     if($("wkOnly").checked)for(const c of checks)if(E.moduleFor(c.value))c.disabled=true;
     $("wkPause").hidden=!busy;$("wkResume").hidden=busy||!run?.pending.length;
     $("wkNext").hidden=busy||!run?.deferred?.length;
@@ -428,22 +543,30 @@
       return el("span",v+"　"+pages.length+" 页 · "+pages.reduce((n,t)=>n+t.scanned,0)+" 条");
     }));
     $("wkMore").hidden=false;
-    $("wkMore").lastElementChild.replaceChildren(...[...splits,...retries,...fluctuations,...pending,...deferred,...done].map(t=>el("p",providers[t.source]+" · "+t.label+
+    const labels={metadata:"元数据或版本无效",excluded:"命中排除词",topic:"主题或语境不符",date:"日期范围不符",doi:"DOI 或版本不符",later:"后发稿仅核 DOI",otherType:"非学位论文",other:"专项来源其他筛除"};
+    const counts=Object.entries(exclusions(done)).filter(([,v])=>v).map(([k,v])=>labels[k]+" "+v);
+    const retained=done.reduce((n,t)=>n+(t.retained||0),0);
+    const summary=el("p","本周去重后 "+run.rows.length+" 条 · 日期待核 "+run.undated.length+" 条 · 仅修订 "+run.updated.length+" 条"+
+      (retained>run.rows.length?" · 合并重复或版本 "+(retained-run.rows.length)+" 条":"")+
+      (counts.length?"。逐页筛除（去重前） · "+counts.join(" · "):"")+
+      (done.some(t=>t.retained===undefined)?"。旧版页面缺少筛选统计。":""));
+    $("wkMore").lastElementChild.replaceChildren(summary,...[...splits,...retries,...fluctuations,...pending,...deferred,...done].map(t=>el("p",providers[t.source]+" · "+t.label+
       " · 第 "+t.page+" 页 "+((t.part||details(t).part)?"（第 "+(t.part||details(t).part)+" 条）":"")+
       (t.attempt?"第 "+t.attempt+" 次尝试 · "+t.error:t.series&&t.to!=null?"总数波动 "+t.from+" → "+t.to:t.from?t.from+" → "+t.to+" 条/页 · "+t.error:t.error|| (t.scanned==null?"未读取":t.scanned+" 条"+(t.warning?" · "+t.warning:t.truncated?"，还有后续分页":""))),
       ((!t.from&&!t.attempt&&t.error)||t.warning)?"error":"")));
   }
   function selectCount(){
     const eligible=$("wkFilter").value==="new"?mapping.filter(x=>x.type==="new"):[];
-    $("wkAll").checked=picked.size>0&&picked.size===eligible.length;
-    $("wkAll").indeterminate=eligible.length>0&&picked.size>0&&picked.size<eligible.length;
+    const count=eligible.filter(x=>picked.has(x.row)).length;
+    $("wkAll").checked=count>0&&count===eligible.length;
+    $("wkAll").indeterminate=count>0&&count<eligible.length;
     $("wkAll").disabled=$("wkFilter").value!=="new"||!eligible.length||busy;
     lock();
   }
   function rows(){
     const container=$("wkRows"),filter=$("wkFilter").value;
     container.replaceChildren();
-    for(const {row:r,type,formal,possibleVersion,reviewReason} of mapping){
+    for(const {row:r,type,formal,first,possibleVersion,reviewReason} of mapping){
       if(filter!==type)continue;
       const node=el("article",""),label=el("label",r.title);
       if(type==="new"||type==="inspect"){
@@ -453,16 +576,18 @@
         label.prepend(input);
       }
       node.append(label,el("small",[r.date||"日期待核",r.kind,r.authors,r.journal].filter(Boolean).join(" · ")));
-      node.append(el("div",[formal?"补正式发表事件":"",r.reason,...r.sources.map(x=>providers[x]||x)].filter(Boolean).join(" · "),"wk-meta"));
+      node.append(el("div",[formal?"补正式发表事件":first?"补早期 arXiv 首投":"",r.reason,...r.sources.map(x=>providers[x]||x)].filter(Boolean).join(" · "),"wk-meta"));
       if(reviewReason)node.append(el("small",reviewReason+" 此项需单独勾选。","error"));
       if(type==="new"&&E.abstractOnly(r,run.keywords))node.append(el("small","仅凭题名无法判断关联，请核对来源摘要中的研究对象。","wk-meta"));
-      if(possibleVersion)node.append(el("small","可能与库中记录为同一研究，请核对后再收录 · "+possibleVersion.title,"error"));
+      if(possibleVersion)node.append(el("small","可能与库中"+(possibleVersion.multiple?"多条":"")+"记录为同一研究，请核对后单独勾选 · "+possibleVersion.title,"error"));
       if(r.dateEvidenceUrl&&g.SkySpecial?.evidenceURL?.(r.dateEvidenceUrl))node.append(link((r.dateLabel||"仓储日期")+" ↗",r.dateEvidenceUrl));
       if(r.versionDois?.length)node.append(el("small","其他版本 DOI　"+r.versionDois.join("、")));
-      if(r.correctsDoi)node.append(link("勘误对应原文",g.SkyResults.doiURL(r.correctsDoi)));
+      const R=g.SkyResults,doi=R.doiKey(r.doi),arxiv=R.arxivKey(r.arxivId);
+      const external=R.sourceURL(r)||R.sourceURL({source:r.urlSource,url:r.sourceUrl});
+      if(R.doiKey(r.correctsDoi))node.append(link("勘误对应原文",R.doiURL(R.doiKey(r.correctsDoi))));
       if(r.abstract){const d=el("details","");d.append(el("summary","来源摘要"),el("p",r.abstract));node.append(d);}
-      for(const [k,url] of [["DOI",r.doiUrl],["arXiv",r.arxivUrl],["来源",r.url],["ADS","https://ui.adsabs.harvard.edu/search/q="+encodeURIComponent((r.doi?'doi:"'+r.doi:'title:"'+r.title)+'"')]]){
-        if(!url||!/^https:\/\//i.test(url)||(k==="来源"&&[r.doiUrl,r.arxivUrl].includes(url)))continue;
+      for(const [k,url] of [["DOI",R.doiURL(doi)],["arXiv",R.arxivURL(arxiv)],["来源",external],["ADS","https://ui.adsabs.harvard.edu/search/q="+encodeURIComponent((doi?'doi:"'+doi:'title:"'+r.title)+'"')]]){
+        if(!url||!/^https:\/\//i.test(url))continue;
         const a=el("a",k+" ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";node.append(a);
       }
       container.append(node);
@@ -474,9 +599,7 @@
     mapping=[];picked.clear();$("wkReview").hidden=!run;
     if(run){
       for(const row of run.rows){
-        const state=S.classify(row,library);
-        const reviewReason=state.add&&!state.formal?E.reviewReason(row,run.keywords):"";
-        mapping.push({row,type:reviewReason?"inspect":state.add?"new":state.match?"old":"undated",reviewReason,formal:state.formal,possibleVersion:state.possibleVersion});
+        mapping.push(classifyResult(row,library,run.keywords));
       }
       for(const type of ["undated","updated"])for(const row of run[type])mapping.push({row,type});
       for(const opt of $("wkFilter").options)opt.text=opt.text.split(" · ")[0]+" · "+mapping.filter(x=>x.type===opt.value).length;
@@ -495,7 +618,7 @@
       if(state.options.customOnly)group="custom";
       for(const n of checks)n.checked=state.options.sources.includes(n.value);
       $("wkLimit").value=String(state.options.maxPages);
-      run=state.run;history=state.history||[];library=g.SKY_CATALOG.works;
+      run=state.run;queueView(state);library=g.SKY_CATALOG.works;
       reconcileNotices(run);
       $("wkDate").value=last().start;
       $("wkView").hidden=!state.items.length;
@@ -525,9 +648,10 @@
     try{
       if(!resume){
         const fields=prefs(), next=create(selected(),fields.keywords,fields.options);
-        if(!launch&&run&&(run.pending.length||run.deferred?.length||mapping.some(m=>m.type==="new"))&&!await confirmReplace())return;
+        if(!launch&&run&&(run.pending.length||run.deferred?.length||mapping.some(m=>["new","inspect"].includes(m.type)))&&
+          !await confirmAction("未完成的任务会进入续查队列。上次结果可在只读历史中查看和对比。已收录文献、笔记和收藏都会保留。","开始新检索"))return;
         const saved=await S.edit(state=>S.startRun(state,launch?{}:fields,next));
-        history=saved.history||[];
+        queueView(saved);
         run=next;draft=fields.keywords;refreshGroup();changed=false;
       }else{
         $("wkDate").value=run.week.start;
@@ -541,13 +665,22 @@
         stats();
       });
       notice(run.pending.length?"已保存结果，剩余 "+run.pending.length+" 个请求可续查。":run.deferred?.length?"可继续后续分页，无需重查已读部分。":"已比对本机文献。请检查检索明细中的覆盖提示。");
-    }catch(e){pause=true;err(e);}
+    }catch(e){
+      pause=true;
+      // A failed durable write must not leave a completed-looking in-memory
+      // job in place of the actual saved checkpoint.
+      try{
+        const saved=await S.read();
+        run=saved.run;queueView(saved);range();
+      }catch{ /* Preserve the original error if the store is unreadable. */ }
+      err(e);
+    }
     finally{busy=false;lock();if(run){stats();review();}}
   }
-  function confirmReplace(){
+  function confirmAction(message,action){
     return new Promise(resolve=>{
-      const box=el("div","","wk-confirm"),yes=el("button","开始新检索","primary"),no=el("button","取消");
-      box.append(el("p","上次检索将归档，可查看和对比。开始新检索后不能续查旧任务。已收录的文献、笔记和收藏都会保留。"),no,yes);
+      const box=el("div","","wk-confirm"),yes=el("button",action,"primary"),no=el("button","取消");
+      box.append(el("p",message),no,yes);
       $("wkActions").after(box);box.scrollIntoView({block:"nearest"});no.focus();
       function close(ok){box.remove();dialog.removeEventListener("close",cancel);resolve(ok);}
       const cancel=()=>close(false);

@@ -32,7 +32,11 @@
     static int wait = 0;
     // These checks use the actual bundled collection and do not pin paper IDs or dates.
     NSArray *conditions = @[
-        @"!!q('.dk-detail h1') && !!q('.dk-row') && !!window.webkit.messageHandlers.reading && !!window.webkit.messageHandlers.libraryUpdates",
+        [NSString stringWithFormat:
+            @"!!q('.dk-detail h1') && !!q('.dk-row') && !!window.webkit.messageHandlers.reading && "
+             "!!window.webkit.messageHandlers.libraryUpdates && !!window.webkit.messageHandlers.exportText && "
+             "((ok)=>ok(window)&&!ok({libraryReady:true,skyStorageHealthy:false})&&"
+             "!ok({libraryReady:true,skyStorageHealthy:true,SkyWeeklyLoadError:'test'}))(window=>(%@))",UpdateHealth],
         @"window.bridgeCheck==='passed' && q('#dkNote')?.value==='测试笔记' && q('#dkSaved')?.textContent==='已保存到本机'",
         (@"!!q('.dk-detail h1') && !q('#dkNote') && q('#dkDetail .dk-star')?.getAttribute('aria-pressed')==='true' && "
          "SKY_CATALOG.works[0].zhTitle.endsWith('【测试修订】')"),
@@ -109,7 +113,15 @@
                     "const send=(op,x={})=>window.webkit.messageHandlers.libraryUpdates.postMessage({op,...x});"
                     "const check=(ok,msg)=>{if(!ok)throw Error(msg)};"
                     "const fails=p=>p.then(()=>false,()=>true);"
+                    "check(await fails(window.webkit.messageHandlers.exportText.postMessage({name:'../bad.json',text:'x'})),'unsafe export');"
                     "const software=window.webkit.messageHandlers.appUpdate;"
+                    "const pref=await software.postMessage('preference');"
+                    "check(pref.enabled===false&&pref.last===0,'opt in only');"
+                    "check((await software.postMessage('enable')).enabled===true,'enable preference');"
+                    "const stamp=(await software.postMessage('checked')).last;"
+                    "check(stamp>0&&(await software.postMessage('preference')).last===stamp,'check time');"
+                    "const off=await software.postMessage('disable');"
+                    "check(off.enabled===false&&off.last===stamp,'disable preference');"
                     "check((await software.postMessage('status')).state==='idle','status');"
                     "check((await software.postMessage('install')).state==='error','install without check');"
                     "check(await fails(software.postMessage({url:'https://example.invalid/'})),'invalid request');"
@@ -126,7 +138,7 @@
                     "check(await send('read')==='', 'cleanup');"
                     // Make a real title correction confined to the disposable reader.
                     // Hash the complete post-update catalogue independently of updates.js.
-                    "const b=SKY_FEED_BASE, copy=JSON.parse(JSON.stringify(SKY_CATALOG));"
+                    "const b=SKY_FEED_BASE, copy=JSON.parse(JSON.stringify(SkyResearchCore.sourceCatalog()));"
                     "const row=copy.works[0];row.zhTitle+='【测试修订】';"
                     "const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':"
                     "v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':"

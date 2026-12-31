@@ -20,7 +20,7 @@
   byId(active).setAttribute("aria-current", "page");
   document.title = label + " · 天文文献库";
   // WebKit may otherwise reuse a previous local script after a weekly update.
-  const version = native || location.protocol === "file:" ? Date.now() : "sky-0.3.3";
+  const version = native || location.protocol === "file:" ? Date.now() : "sky-0.3.4";
   mode.textContent = native ? "应用内资料" : location.protocol === "file:" ? "离线阅读" : "网页阅读";
   message.textContent = "正在载入" + label + "…";
   retry.addEventListener("click", () => location.reload());
@@ -54,11 +54,17 @@
     script.onerror = fail;
     script.onload = async () => {
       if (finished) return;
+      try {
       if (name.endsWith("-data.js") && window.SkyUpdates) {
         await window.SkyUpdates.mount(name.split("-")[0]);
       }
-      if (name.endsWith("-data.js") && window.SkyLocal) await window.SkyLocal.mount(name.split("-")[0]);
+      if (name.endsWith("-data.js")) {
+        const part = name.split("-")[0];
+        window.SkyResearch?.apply(part);
+        if (window.SkyLocal) await window.SkyLocal.mount(part);
+      }
       if (!finished) onload();
+      } catch { fail(); }
     };
     document.body.append(script);
   }
@@ -67,6 +73,16 @@
     finish();
     state.hidden = true;
     document.body.classList.remove("starting");
+    // The updater may retire the previous installation only after loading
+    // every store. Ordinary use stays available for recovery on read errors.
+    if (modern && window.SkyUpdates && window.SkyNotebook && window.SkyLocal) {
+      window.SkyUpdates.status().then(info => {
+        window.skyStorageHealthy = !!(window.SkyDesk?.book && window.SkyResearch &&
+          !info.warning && !info.canReset && !window.skyStorageFailed &&
+          !window.SkyNotebookLoadError && !window.SkyWeeklyLoadError && !byId("storageWarning"));
+        window.SkyResearch?.onReady?.();
+      }).catch(() => { window.skyStorageHealthy = false; });
+    }
     // Keep the selected section in view in the narrow, scrollable navigation.
     const nav=document.querySelector(".library-bar .topics");
     const current=nav.querySelector('[aria-current="page"]');

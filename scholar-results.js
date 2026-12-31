@@ -196,7 +196,14 @@
   const clash=(a,b)=>a.size && b.size && !common(a,b);
   const authorTokens=r=>new Set(text(r.authors).split(/[,;，、\s]+/).slice(0,3).map(normalize).filter(s=>s.length>1));
   function score(a,b) {
-    if (a.group!==b.group || clash(a.arxivs,b.arxivs)) return 0;
+    if (clash(a.arxivs,b.arxivs)) return 0;
+    if (a.group!==b.group) {
+      // Citation imports may omit the publication type. Match these across
+      // categories only by an explicit identifier, never by the title.
+      if(a.row.publicationType==="imported"||b.row.publicationType==="imported")
+        return common(a.dois,b.dois)||common(a.arxivs,b.arxivs)?3:0;
+      return 0;
+    }
     if (common(a.dois,b.dois) || common(a.arxivs,b.arxivs) || common(a.external,b.external)) return 3;
     // A concept DOI can span an entire changing survey. Do not use it as
     // an unconditional alias across different titles or correction notices.
@@ -265,16 +272,17 @@
   // A revised submission may supply a new DOI before the publication is
   // discoverable in a weekly title search. Check its publication metadata,
   // without putting the arXiv revision date into the publication filter.
-  function revisionChecks(run,updated=[],later=[]) {
-    if(!run.options?.sources?.includes("crossref") || !(updated?.length||later?.length)) return [];
+  function revisionChecks(run,updated=[],later=[],current=[]) {
+    if(!run.options?.sources?.includes("crossref") || !(updated?.length||later?.length||current?.length)) return [];
     const {start,end}=run.week;
     const seen=new Set([...run.pending,...run.done,...(run.deferred||[])].map(t=>t.id));
     const known=new Set(run.rows.filter(r=>r.publicationType==="journal-article").map(r=>doiKey(r.doi)));
     const result=[];
-    for(const row of [...(updated||[]),...(later||[])]) {
+    for(const row of [...(updated||[]),...(later||[]),...(current||[])]) {
       const doi=doiKey(row.doi), id="crossref-doi-"+doi;
-      const post=later?.includes(row);
-      const valid=post ? run.options.sources.includes("arxiv") && row.submitted>end &&
+      const post=later?.includes(row),first=current?.includes(row);
+      const valid=first?run.options.sources.includes("arxiv")&&row.submitted>=start&&row.submitted<=end:
+        post ? run.options.sources.includes("arxiv") && row.submitted>end &&
         Date.parse(row.submitted)<=Date.parse(end)+14*86400000 :
         row.submitted<start && row.updated>=start && row.updated<=end;
       if(row.source!=="arxiv" || !arxivKey(row.arxivId) || !doi || arxivDOI(doi) || doi.includes(",") ||
@@ -284,7 +292,7 @@
         "query.bibliographic":doi,filter:"doi:"+doi,rows:1,offset:0});
       if(url.length>3500) continue;
       seen.add(id);
-      const kind=post?"后发预印本":"修订稿";
+      const kind=first?"首投稿":post?"后发预印本":"修订稿";
       result.push({id,source:"crossref",label:kind+" DOI 核对 · "+doi,url,page:1,size:1,group:id,
         start,end,maxPages:1,revision:false,checkDoi:doi,
         ...(post?{laterId:arxivKey(row.arxivId)}:{}),
@@ -326,7 +334,7 @@
       if(p.w.date>row.date || p.author!==author) continue;
       const n=[...title].filter(t=>p.title.has(t)).length;
       if(n<5 || n/Math.min(title.size,p.title.size)<0.55) continue;
-      if(found) return;
+      if(found) return {...found,multiple:true};
       const {id,title:earlier,arxivId,doi}=p.w;
       found={id,title:earlier,arxivId,doi};
     }

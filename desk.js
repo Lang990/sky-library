@@ -54,6 +54,7 @@
   const shortAuthors = w => w.authors?.length>46 ? w.authors.slice(0,42)+"…" : w.authors;
   const words = s => s.trim().replace(/(?:https?:\/\/(?:dx\.)?doi\.org\/|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/|(?:doi|arxiv)\s*:\s*)/gi,"")
     .replace(/(\d{4}\.\d{4,5}|astro-ph\/\d{7})(v\d+)?(\.pdf)?(?:[?#]\S*)?(?=\s|$)/gi,"$1").split(/\s+/).map(plain).filter(Boolean);
+  const trash="系统/回收站";
   function filter(rows,f,book,catalog,cache=new Map()) {
     const batch=f.batch?new Set(catalog.coverage?.editions?.[f.batch]||[]):null;
     const query=(f.q||"").trim();
@@ -77,6 +78,7 @@
       if(f.object&&!w.objects.includes(f.object)||f.topic&&!w.topics.includes(f.topic))return false;
       if(f.year && String(w.year)!==String(f.year)||f.kind&&category(w)!==f.kind)return false;
       const m=book.get(w.id);
+      if(f.tag!==trash && m.tags.includes(trash))return false;
       if(f.folder && f.folder!=="all" && !(["star","note","pdf"].includes(f.folder) ? m[f.folder] : m.state===f.folder))return false;
       if(f.tag&&!m.tags.includes(f.tag))return false;
       if(!terms.length)return true;
@@ -119,7 +121,7 @@
         ${line("月闪文献",extraMoon,"共 "+fmt(counts.lunar)+" 项，与周报重合 "+fmt(overlap.lunar)+" 项")}
         ${line("小天体学位论文",extraDegrees,"共 "+fmt(counts.theses)+" 项，与前两库重合 "+fmt(overlap.theses)+" 项")}
         ${line("年月归档",extraArchive,"共 "+fmt(counts.archive)+" 项，与前三库重合 "+fmt(overlap.archive)+" 项")}</ul>
-      <div class="dk-math"><span>独立文献与资料</span><strong>${fmt(counts.comet)} + ${fmt(extraMoon)} + ${fmt(extraDegrees)} + ${fmt(extraArchive)} = ${fmt(rows.length)}</strong></div>
+      <div class="dk-math"><span>独立文献与资料</span><strong>${fmt(counts.comet)} + ${fmt(extraMoon)} + ${fmt(extraDegrees)} + ${fmt(extraArchive)}${personal?" + "+fmt(personal):""} = ${fmt(rows.length)}</strong></div>
       <p>月闪模拟属于月闪文献。归并依据包括 arXiv 编号、DOI、ADS 编号、题名和作者。点击右侧「版本与来源」可查看原始周报卡片。</p>`;
   }
   const cache=new Map();
@@ -165,10 +167,29 @@
         <p>${book.native?"本应用将忘记文件位置。":"浏览器中保存的 PDF 副本将被移除。"}磁盘上的原文件会保留。</p>
         <div class="dk-actions"><button data-do="cancelDetach" autofocus>取消</button><button data-do="detach">解除关联</button></div>
       </dialog>
-      <dialog id="dkTransfer"><form method="dialog"><button aria-label="关闭" class="dk-close">×</button></form>
-        <h2>备份与迁移</h2><p>${book.native?"收藏、状态、标签和笔记保存在这台 Mac 的个人 SQLite 库里。关联 PDF 只记录文件位置。":"个人记录仅保存在当前浏览器的这个站点内。PDF 附件保存在浏览器中，清理站点数据会一并删除。"}</p>
-        <p>JSON 备份包含收藏、阅读状态、标签和笔记，不含 PDF。导入只补充没有个人记录的文献，保留已有记录。</p>
-        <div class="dk-actions"><button data-do="export">导出阅读记录</button><button data-do="import">从 JSON 导入</button></div>
+      <dialog id="dkConflict" aria-labelledby="dkConflictTitle">
+        <h2 id="dkConflictTitle">另一窗口也编辑了这篇文献</h2>
+        <p id="dkConflictPaper"></p>
+        <h3>本机已保存</h3><pre id="dkOther"></pre>
+        <h3>当前草稿</h3><pre id="dkMine"></pre>
+        <p id="dkConflictMsg" role="status">合并会保留两份笔记和全部标签。若超出限制，请先复制需要保留的文字。</p>
+        <div class="dk-actions"><button data-do="combine" autofocus>合并两份</button><button data-do="useOther">放弃草稿</button><button data-do="useMine">采用草稿</button></div>
+      </dialog>
+      <dialog id="dkVersions" aria-labelledby="dkVersionsTitle"><form method="dialog"><button aria-label="关闭" class="dk-close">×</button></form>
+        <h2 id="dkVersionsTitle">笔记历史</h2>
+        <p>连续输入会合并为一组。每篇最多保留 8 份旧笔记，合计 15 万字。恢复前也会保存当前笔记。</p>
+        <select id="dkVersion" aria-label="选择旧笔记"></select><pre id="dkPreview"></pre>
+        <div class="dk-actions"><button data-do="revert">恢复所选笔记</button></div>
+      </dialog>
+      <dialog id="dkTransfer" aria-labelledby="dkBackupTitle"><form method="dialog"><button aria-label="关闭" class="dk-close">×</button></form>
+        <h2 id="dkBackupTitle">备份与迁移</h2>
+        <p>阅读记录包括收藏、状态、标签、笔记和笔记历史。私人备份还包括本机题录、关键词、检索设置、任务和检索历史。</p>
+        <label><input id="dkIncludePdfs" type="checkbox"> 私人备份中包含已关联的 PDF 原件</label>
+        <p>备份文件未加密，请妥善保管。单份 PDF 最多 32 MiB。大备份会分卷，请保存所有分卷并按编号依次导入。</p>
+        <div class="dk-actions"><button data-do="exportFull">导出私人备份</button><button data-do="export">仅导出阅读记录</button></div>
+        <hr>
+        <p>仅导入可信文件。保留已有阅读记录、PDF、当前任务和设置。在空库中一并恢复检索偏好。PDF 会以副本形式保存。</p>
+        <div class="dk-actions"><button data-do="import">从 JSON 导入</button><button data-do="reload" hidden>重新载入文献库</button></div>
         <p id="dkTransferMsg" role="status"></p>
       </dialog></div>`;
     $("deskSearch").value=f.q;
@@ -176,6 +197,8 @@
     $("dkKind").value=f.kind;
     $("dkYear").value=f.year;
     $("dkOrder").value=f.order;
+    $("dkConflict").addEventListener("cancel",e=>e.preventDefault());
+    $("dkTransfer").addEventListener("cancel",e=>{if(saving)e.preventDefault();});
     renderShelf(); refresh();
   }
   function alertUser(info) {
@@ -204,6 +227,7 @@
     const counter={all:rows.length}, bySource={}, tags=new Map();
     for(const w of rows) {
       const m=book.get(w.id);
+      if(m.tags.includes(trash)){counter.all--;tags.set(trash,(tags.get(trash)||0)+1);continue;}
       for(const k of ["star","note","pdf"]) if(m[k])counter[k]=(counter[k]||0)+1;
       if (m.state)counter[m.state]=(counter[m.state]||0)+1;
       for(const k of w.sources)bySource[k]=(bySource[k]||0)+1;
@@ -327,7 +351,7 @@
       ${href?'<a href="'+esc(href)+'">'+esc(e.source==="comet"?e.week:"原记录")+icon("arrow",14)+'</a>':""}</li>`;
   }
   function single(w){
-    const mark=book.get(w.id);
+    const mark={...book.get(w.id),...drafts.get(w.id)};
     const firstDate=w.date||w.year;
     const published=w.publicationType==="journal-article" && w.events.find(e=>e.role==="formal")?.date;
     const degreeDate=w.degree && w.events.find(e=>e.role==="thesis")?.date;
@@ -352,11 +376,11 @@
       <p class="dk-fine">保留原库的日期精度。同一项研究可能有多条公开记录。</p>`;
     const editor=`<label for="dkNote">阅读笔记</label>
       <textarea id="dkNote" rows="6" maxlength="50000" spellcheck="false" placeholder="记下方法、疑问或后续可以尝试的观测…">${esc(mark.note)}</textarea>
-      <div class="dk-save"><span class="dk-fine" id="dkSaved" role="status">${mark.updated?"已保存到本机":"输入后自动保存"}</span><button data-do="save">保存笔记</button></div>
+      <div class="dk-save"><span class="dk-fine" id="dkSaved" role="status">${drafts.has(w.id)?"尚未保存":mark.updated?"已保存到本机":"输入后自动保存"}</span><button data-do="save">保存笔记</button></div>
       <label for="dkTags">个人标签</label>
       <input id="dkTags" maxlength="1500" placeholder="用逗号分隔，如 掩星，待复现" value="${esc(mark.tags.join("，"))}">
       <p class="dk-fine">可在左栏按标签查找。每篇最多 32 个标签，每个标签最多 48 字。</p>
-      <button data-do="transfer">备份与迁移</button>`;
+      <button data-do="versions">笔记历史</button> <button data-do="transfer">备份与迁移</button>`;
     return `<div class="dk-reader-head">
       <div class="dk-actionline"><button class="dk-back" data-do="showlist">${icon("back")}列表</button>
         <span class="dk-type" data-tone="${tone(w)}">${esc(status(w))}</span><span class="dk-date">${esc(timing)}</span>
@@ -374,6 +398,7 @@
   }
   function details() {
     const w=byId.get(activeID), panel=$("dkDetail");
+    if(w && tab==="notes" && !drafts.has(w.id))book.markSeen(w.id);
     panel.innerHTML=w?single(w):'<div class="dk-none">调整筛选条件后，在左侧列表选择一篇文献。</div>';
     panel.scrollTop=0;
     if(tab==="notes" && w)panel.scrollTop=panel.querySelector(".dk-tabs").offsetTop-panel.offsetTop;
@@ -388,29 +413,112 @@
       const star=$("dkDetail").querySelector(".dk-star");
       if(star)star.outerHTML=starBtn(selected);
       if($("dkProgress"))$("dkProgress").value=mark.state;
-      if($("dkSaved"))$("dkSaved").textContent="已保存到本机";
+      if($("dkSaved"))$("dkSaved").textContent=drafts.has(id)?"尚未保存":"已保存到本机";
     }
     if(!objectMode) renderShelf();
   }
-  let unsaved=false;
+  const drafts=new Map();
+  let unresolved=null;
   function act(fn) {
     saving++;
     edits=edits.then(fn).catch(error=>{
       const msg=error?.message || String(error);
-      if($("dkSaved")){unsaved=true;$("dkSaved").textContent="保存失败";}
-      if($("dkTransfer")?.open)$("dkTransferMsg").textContent=msg;
+      if($("dkConflict")?.open)$("dkConflictMsg").textContent=msg;
+      else if($("dkTransfer")?.open)$("dkTransferMsg").textContent=msg;
       else alertUser(msg);
     }).finally(()=>saving--);
     return edits;
   }
-  function edit(id,patch,reevaluate=false) {
+  function showConflict(id,current){
+    unresolved={id,current};
+    const mine={...book.get(id),...drafts.get(id)};
+    const text=v=>(v.note||"（空笔记）")+"\n标签　"+(v.tags.filter(Boolean).join("，")||"无");
+    $("dkConflictPaper").textContent=byId.get(id)?.title||id;
+    $("dkOther").textContent=text(current);$("dkMine").textContent=text(mine);
+    $("dkConflictMsg").textContent="合并会保留两份笔记和全部标签。若超出限制，请先复制需要保留的文字。";
+    if(!$("dkConflict").open)$("dkConflict").showModal();
+  }
+  function resolveConflict(mode){
+    act(async()=>{
+      if(!unresolved)return;
+      const {id,current}=unresolved;
+      if(mode==="useOther")await book.reload(id);
+      else {
+        const patch={...drafts.get(id)};
+        if(mode==="combine"){
+          if("note" in patch && patch.note!==current.note)patch.note=[current.note,patch.note].filter(Boolean).join("\n\n");
+          if(patch.tags)patch.tags=[...new Set([...current.tags,...patch.tags].map(t=>t.trim()).filter(Boolean))];
+        }
+        if(patch.note?.length>50000 || patch.tags?.length>32 || patch.tags?.some(t=>t.length>48))throw Error("超出笔记或标签长度限制，请先复制需要保留的文字，选择保留其中一份。");
+        try{await book.save(id,patch,{expected:current,checkpoint:true});}
+        catch(error){if(error.current){showConflict(id,error.current);return;}throw error;}
+      }
+      drafts.delete(id);unresolved=null;
+      $("dkConflict").close();refreshAfterEdit();
+    });
+  }
+  function edit(id,patch,reevaluate=false,typing=false) {
+    const writing=typeof patch==="object" && ("note" in patch || "tags" in patch);
+    const draft=writing?{...drafts.get(id),...patch}:null;
+    if(writing)drafts.set(id,draft);
     if (id===activeID && $("dkSaved")) $("dkSaved").textContent="正在保存…";
     act(async()=>{
-      await book.save(id, typeof patch==="function" ? patch(book.get(id)) : patch);
-      if (id===activeID && $("dkSaved") && typeof patch==="object" && ("note" in patch || "tags" in patch)) unsaved=false;
-      if(reevaluate && f.folder!=="all")refresh();
+      if(writing && unresolved?.id===id)return;
+      try{
+        await book.save(id, typeof patch==="function" ? patch(book.get(id)) : draft||patch,{typing,checkpoint:writing&&!typing});
+      }catch(error){
+        if(id===activeID && $("dkSaved"))$("dkSaved").textContent="尚未保存";
+        if(writing && error.current){showConflict(id,error.current);return;}
+        throw error;
+      }
+      if(writing && drafts.get(id)===draft)drafts.delete(id);
+      if(reevaluate && f.folder!=="all" || writing && patch.tags && (f.tag===trash || book.get(id).tags.includes(trash)))refresh();
       else syncSelected(id);
     });
+  }
+  function refreshAfterEdit(){
+    if(!$("dkRows"))return;
+    if(!objectMode)renderShelf();
+    refresh();
+  }
+  function historyPreview(){
+    $("dkPreview").textContent=book.get(activeID).history?.[Number($("dkVersion").value)]?.note||"";
+  }
+  function showHistory(){
+    const history=book.get(activeID).history||[];
+    if(!history.length){alertUser("还没有旧笔记。");return;}
+    $("dkVersion").replaceChildren(...history.map((h,i)=>new Option((i+1)+"　"+(h.updated?new Date(h.updated).toLocaleString("zh-CN"):"早期记录")+" · "+h.note.length+" 字",String(i))));
+    historyPreview();$("dkVersions").showModal();
+  }
+  function transfer(action){
+    if(drafts.size||composing){alertUser("请先保存笔记。");return;}
+    const dialog=$("dkTransfer"),message=$("dkTransferMsg");
+    const buttons=dialog.querySelectorAll("button");
+    buttons.forEach(b=>b.disabled=true);
+    message.textContent="正在处理，请稍候…";
+    act(async()=>{
+      if(action!=="import"){
+        const value=await book.backup({full:action==="exportFull",attachments:$("dkIncludePdfs").checked});
+        if(value===undefined){message.textContent="已取消导出。";return;}
+        const r=typeof value==="number"?{count:value,parts:1,attachments:0,skipped:[]}:value;
+        message.textContent="已导出 "+r.count+" 条阅读记录，共 "+r.parts+" 个文件。"+
+          (action==="exportFull"?"已包含本机周报资料及 "+r.attachments+" 个 PDF。":"")+
+          (r.skipped.length?"\n以下 PDF 无法读取或超过限制，请单独保存。\n"+r.skipped.join("\n"):"");
+        return;
+      }
+      const r=await book.restore();
+      if(!r){message.textContent="已取消导入。";return;}
+      const w=r.weekly;
+      message.textContent="已导入 "+r.count+" 条阅读记录，跳过 "+r.skipped+" 条。"+
+        (w?"\n新增题录 "+w.added+" 条，任务 "+w.tasks+" 项，历史 "+w.history+" 条。"+
+          (w.settings?"已恢复检索设置。":"已保留本机设置。")+(w.invalidTasks?"另有 "+w.invalidTasks+" 项任务未通过来源或格式检查，已跳过。":""):"")+
+        (r.attachments||r.pdfSkipped?"\n已恢复 PDF "+r.attachments+" 个，已有或无法保存 "+r.pdfSkipped+" 个。":"")+
+        (r.unmatched?"\n以下 "+r.unmatched.length+" 项未能唯一匹配，已跳过。请保留原备份。\n"+r.unmatched.join("\n"):"")+
+        (r.last===false?"\n请继续导入下一分卷。":"");
+      if(w)dialog.querySelector("[data-do=reload]").hidden=false;
+      if(!dialog.querySelector("[data-do=reload]").hidden)message.textContent+="\n全部分卷导入后请重新载入文献库。";
+      refreshAfterEdit();
+    }).finally(()=>buttons.forEach(b=>b.disabled=false));
   }
   function reset(){
     const current=f.object;
@@ -456,17 +564,22 @@
       case "shelf":root.classList.toggle("show-shelf");break;
       case "clear":root.classList.remove("show-shelf","has-paper");reset();break;
       case "transfer":$("dkTransferMsg").textContent="";$("dkTransfer").showModal();break;
-      case "export":act(async()=>{
-        const n=await book.backup();
-        if(n!==undefined)$("dkTransferMsg").textContent="已导出 "+n+" 条个人记录。";
-      });break;
-      case "import":act(async()=>{
-        const res=await book.restore();
-        if(res) {
-          $("dkTransferMsg").textContent="导入 "+res.count+" 条，跳过 "+res.skipped+" 条。";
-          if(!objectMode)renderShelf();refresh();
-        }
-      });break;
+      case "import":case "exportFull":case "export":transfer(d.do);break;
+      case "reload":{
+        const reason=window.SkyWeeklyActivity?.()||window.SkyResearch?.busy?.()||
+          ($("scholarDialog")?.dataset.state==="loading"?"请等待联网检索完成。":"");
+        if(reason)$("dkTransferMsg").textContent=reason;
+        else if(!saving&&!drafts.size&&!composing)location.reload();
+        break;
+      }
+      case "versions":act(showHistory);break;
+      case "revert":{
+        const note=$("dkPreview").textContent;
+        $("dkVersions").close();
+        if(note){$("dkNote").value=note;edit(id,{note});}
+        break;
+      }
+      case "combine":case "useMine":case "useOther":resolveConflict(d.do);break;
       case "backchart":showCharts();break;
       case "save":edit(id,{note:$("dkNote").value,tags:$("dkTags").value.split(/[,，;；]/)});break;
       case "askDetach":$("dkDetach").showModal();break;
@@ -485,11 +598,12 @@
     const t=event.target;
     if(t.id==="deskSearch"){f.q=t.value;root.classList.remove("has-paper");refresh("");}
     if(t.id==="objSearch")objectChoices();
-    if(t.id==="dkNote")edit(activeID,{note:t.value});
-    if(t.id==="dkTags")edit(activeID,{tags:t.value.split(/[,，;；]/)});
+    if(t.id==="dkNote")edit(activeID,{note:t.value},false,true);
+    if(t.id==="dkTags")edit(activeID,{tags:t.value.split(/[,，;；]/)},false,true);
   }
   function change(event) {
     const t=event.target;
+    if(t.id==="dkVersion"){historyPreview();return;}
     if(t.id==="dkProgress"){edit(activeID,{state:t.value},true);return;}
     const key=({periodPrecision:"precision",periodMonth:"month",dkOrder:"order",dkYear:"year",dkTopic:"topic",dkKind:"kind"})[t.id];
     if(key){
@@ -533,13 +647,13 @@
   async function start(){
     root.hidden=false;
     let warning="";
-    try {await book.open();} catch(error) {warning=error.message;}
+    try {await book.open();} catch(error) {warning=error.message;window.SkyNotebookLoadError=warning;window.skyStorageFailed=true;}
     root.addEventListener("click",click);
     root.addEventListener("input",input);
     root.addEventListener("change",change);
     root.addEventListener("compositionstart",()=>composing=true);
     root.addEventListener("compositionend",e=>{composing=false;input(e);});
-    window.addEventListener("beforeunload",e=>{if(saving){e.preventDefault();e.returnValue="";}});
+    window.addEventListener("beforeunload",e=>{if(saving||drafts.size||composing){e.preventDefault();e.returnValue="";}});
     root.addEventListener("keydown",e=>{if(e.key==="Escape")root.classList.remove("show-shelf","has-paper");});
     if(params.get("topic")==="coverage"){
       root.className="";window.SkyCoverage.render(root,C,params);
@@ -550,5 +664,6 @@
     }
     window.libraryReady=true;
   }
-  window.SkyDesk={busy:()=>saving>0||composing||unsaved,start,filter,category,words,findObject,esc,positive,resolveTitle};
+  window.SkyDesk={rows,refreshAfterEdit,busy:()=>saving>0||composing||drafts.size>0,start,filter,category,words,findObject,esc,positive,resolveTitle};
+  Object.defineProperty(window.SkyDesk,"book",{value:book});
 })();

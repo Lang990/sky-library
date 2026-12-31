@@ -137,9 +137,9 @@
     // Weekly and lunar views normally don't load the unified index.
     loadingCatalog=new Promise(resolve=>{
       const script=el("script");
-      script.src="./catalog-data.js?v=sky-0.3.3";
+      script.src="./catalog-data.js?v=sky-0.3.4";
       script.onload=async()=>{
-        try {await window.SkyUpdates?.mount("catalog");await window.SkyLocal?.mount("catalog");} catch { /* local index remains usable */ }
+        try {await window.SkyUpdates?.mount("catalog");window.SkyResearch?.apply("catalog");await window.SkyLocal?.mount("catalog");} catch { /* local index remains usable */ }
         resolve();
       };
       script.onerror=()=>{loadingCatalog=null;resolve();};

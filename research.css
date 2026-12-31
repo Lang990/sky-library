@@ -1,0 +1,50 @@
+/* Keep the workspace usable in the narrow desktop reader and the portable edition. */
+#researchButton,#researchDialog :is(button,input,select,textarea){
+  font:inherit;color:inherit;border:1px solid #c8d9e6;background:white;border-radius:8px;
+  padding:7px 10px;min-width:0;max-width:100%;box-sizing:border-box
+}
+#researchButton,#researchDialog button{font-weight:640;cursor:pointer;white-space:nowrap}
+#researchButton{font-size:.82rem;min-height:34px;color:#345476;padding:4px 10px}
+#researchDialog{padding:0;width:min(910px,95vw);height:min(750px,91vh);border:0;border-radius:18px;
+  background:white;color:#183650;line-height:1.6;font-size:14px;box-shadow:0 22px 82px #0c1d3f4d}
+#researchDialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#researchDialog::backdrop{background:#0d213d80}
+#researchDialog [hidden],#autoSoftwareRow[hidden]{display:none!important}
+#researchDialog :is(header,nav,footer,.rt-line){display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#researchDialog header{padding:16px 24px;justify-content:space-between;background:#162f4f;color:white}
+#researchDialog h2{font-size:1.2rem;color:white;margin:0}
+#researchDialog h3{font-size:1rem;margin:12px 0}
+#researchDialog h4{margin:12px 0 4px}
+#researchDialog header button{background:transparent;border-color:#7b94ae}
+#researchDialog nav{padding:10px 16px;background:#f2f7fb;border-bottom:1px solid #dae6ef;gap:4px}
+#researchDialog nav button{border:none;background:transparent}
+#researchDialog button:enabled:hover,#researchButton:hover{color:#07565a;background:#e2f5f2}
+#researchDialog button:is([aria-pressed=true],.rt-primary){background:#087c7b;color:white;border-color:#087c7b}
+#researchDialog button:disabled{opacity:.65;cursor:wait}
+#researchDialog section{padding:12px 24px 22px;overflow:auto;flex:1;overflow-wrap:anywhere;overscroll-behavior:contain}
+#researchDialog :is(p,small){color:#526e87}
+#researchDialog p{margin:6px 0 12px}
+#researchDialog :is(label,small){display:block}
+#researchDialog label{padding-top:9px;font-weight:600}
+#researchDialog small{font-size:.85em}
+#researchDialog .rt-line{margin:10px 0}
+#researchDialog :is(a,summary){color:#056c7e;font-weight:630;cursor:pointer}
+#researchDialog details{border-top:1px solid #dae6ef;padding:13px 0}
+#researchDialog input[type=search]{flex:1;min-width:min(220px,100%)}
+#researchDialog input[type=checkbox]{accent-color:#087c7b}
+#researchDialog input[type=number]{width:100px}
+#researchDialog .rt-chooser select{flex:3;min-width:min(240px,100%)}
+#researchDialog textarea{display:block;width:100%;min-height:110px;resize:vertical;margin-top:12px}
+#researchDialog footer{border-top:1px solid #dae6ef;padding:13px 24px;color:#415e78;justify-content:space-between}
+#researchDialog footer.rt-error{color:#a13c20;background:#fff2ed}
+#researchDialog .rt-metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:10px 0 16px;overflow:hidden;border-radius:10px}
+#researchDialog .rt-metrics div{background:#edf6f8;padding:12px}
+#researchDialog .rt-metrics strong{display:block;color:#066960;font-size:1.35rem}
+#autoSoftwareRow{display:block;margin-top:12px;font-size:14px}
+@media(max-width:1510px){.update-tools .read-mode{display:none}.update-tools{gap:7px}}
+@media(max-width:710px){
+ #researchDialog .rt-metrics{grid-template-columns:repeat(3,1fr)}
+ #researchDialog :is(header,nav,section,footer){padding:10px 13px}
+ #researchDialog button,#updateDialog .update-switch button{font-size:.83rem;padding:6px}
+ .update-tools{flex-wrap:wrap;gap:5px;max-width:100%}
+}

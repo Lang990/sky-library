@@ -10,6 +10,10 @@ using Microsoft.Web.WebView2.WinForms;
 namespace SkyLibrary {
   internal sealed class Reader : Form {
     const string Host = "reader.sky-library.invalid";
+    const string PageReady = "window.libraryReady === true && !document.body.classList.contains('starting')";
+    const string Healthy = PageReady + " && window.skyStorageHealthy === true && !window.skyStorageFailed" +
+      " && !window.SkyNotebookLoadError && !window.SkyWeeklyLoadError && !window.SkyFeedLoadError" +
+      " && !document.querySelector('#storageWarning')";
     const string BaseUrl = "https://" + Host + "/index.html";
     readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill };
     readonly bool test;
@@ -52,7 +56,8 @@ namespace SkyLibrary {
 
     async Task StartReader() {
       try {
-        if (test) watchdog.Start();
+        if (Updater.Confirming) Enabled = false;
+        if (test || Updater.Confirming) watchdog.Start();
         var assets = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Library");
         if (!File.Exists(Path.Combine(assets, "index.html"))) throw new FileNotFoundException("请先完整解压下载包。");
         string profile = test ? Path.Combine(Path.GetTempPath(), "sky-smoke-" + Guid.NewGuid().ToString("N")) :
@@ -69,15 +74,16 @@ namespace SkyLibrary {
         view.SetVirtualHostNameToFolderMapping(Host, assets, CoreWebView2HostResourceAccessKind.Deny);
         Scholar.Register(view, env);
         AppUpdate.Register(this, view, test);
+        TextExport.Register(this, view, test);
         if (Updater.Confirming) {
-          watchdog.Start();
           view.NavigationCompleted += async (_, e) => {
             if (!Updater.Confirming) return;
             try {
               if (e.IsSuccess) {
                 for (int i = 0; i < 200; i++) {
-                  if (await view.ExecuteScriptAsync("window.libraryReady === true && !document.body.classList.contains('starting')") == "true") {
+                  if (await view.ExecuteScriptAsync(Healthy) == "true") {
                     Updater.Confirm();
+                    Enabled = true;
                     watchdog.Stop();
                     return;
                   }
@@ -104,11 +110,15 @@ namespace SkyLibrary {
           try {
             if (!e.IsSuccess) throw new InvalidOperationException(e.WebErrorStatus.ToString());
             for (int i = 0; i < 100; i++) {
-              if (await view.ExecuteScriptAsync("window.libraryReady === true && !document.body.classList.contains('starting')") == "true") {
+              if (await view.ExecuteScriptAsync(step == 0 ? Healthy : PageReady) == "true") {
                 if (step == 0) {
                   // This is a disposable WebView2 profile. Open the real dialog without going online.
+                  if (await view.ExecuteScriptAsync("((ok)=>ok(window)&&!ok({libraryReady:true,skyStorageHealthy:false})&&" +
+                      "!ok({libraryReady:true,skyStorageHealthy:true,SkyNotebookLoadError:'test'}))(window=>(" +
+                      Healthy + "))") != "true") throw new InvalidOperationException("Storage confirmation guard");
                   await Scholar.CheckBridge(view);
                   await AppUpdate.SmokeTest(view);
+                  await TextExport.SmokeTest(view);
                   await view.ExecuteScriptAsync("document.getElementById('weeklyButton').click()");
                   bool ready = false;
                   for (int attempt = 0; attempt < 60; attempt++) {

@@ -220,12 +220,26 @@ static NSString *updateChannel(void) {
     return [UpdateReady stringByAppendingString:args[2]];
 }
 
+// A rendered page may still be using fallback data. Do not acknowledge a
+// replacement until the local catalogue, personal imports and notebook opened.
+static NSString *const UpdateHealth =
+    @"window.libraryReady === true && window.skyStorageHealthy === true && "
+     "!window.skyStorageFailed && !window.SkyNotebookLoadError && !window.SkyWeeklyLoadError && "
+     "!window.SkyFeedLoadError && !document.querySelector('#storageWarning') && "
+     "!document.body.classList.contains('starting')";
+
+static NSString *const RestartAllowed =
+    @"window.SkySoftware?.canRestart?.() === true && window.skyStorageHealthy !== false && "
+     "!window.skyStorageFailed && !window.SkyNotebookLoadError && !window.SkyWeeklyLoadError && "
+     "!window.SkyFeedLoadError && !document.querySelector('#storageWarning')";
+
 static void announceUpdateWhenReady(WKWebView *view) {
     static BOOL sent;
     static int checks;
     NSString *channel = updateChannel();
-    if (!channel || sent || ++checks > 140 || !libraryURL(view.URL)) return;
-    [view evaluateJavaScript:@"window.libraryReady === true && !document.body.classList.contains('starting')"
+    if (!channel || sent || !libraryURL(view.URL)) return;
+    if (++checks > 140) { [NSApp terminate:nil]; return; }
+    [view evaluateJavaScript:UpdateHealth
            completionHandler:^(id ready,NSError *error) {
         if (!error && [ready isEqual:@YES]) {
             sent = YES;
@@ -294,6 +308,28 @@ static NSDictionary *appResult(NSString *state, NSDictionary *offer, NSString *m
         @"size":offer[@"size"] ?: @0,@"notes":offer[@"notes"] ?: @"",@"message":message ?: @""};
 }
 
+// The reader deliberately uses a nonpersistent WKWebsiteDataStore. Keep
+// just the opt-in toggle and check timestamp in native preferences.
+static NSDictionary *checkPreference(NSString *op) {
+#ifdef READER_TEST
+    static NSString *suite;
+    if (!suite) suite = [@"org.skylibrary.test." stringByAppendingString:NSUUID.UUID.UUIDString];
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:suite];
+#else
+    NSUserDefaults *prefs = NSUserDefaults.standardUserDefaults;
+#endif
+    NSString *enabled = @"SkyCheckSoftwareUpdates", *last = @"SkyLastSoftwareCheckMS";
+    if ([op isEqual:@"enable"]) [prefs setBool:YES forKey:enabled];
+    else if ([op isEqual:@"disable"]) [prefs setBool:NO forKey:enabled];
+    else if ([op isEqual:@"checked"])
+        [prefs setDouble:floor(NSDate.date.timeIntervalSince1970 * 1000.0) forKey:last];
+    NSDictionary *value = @{@"enabled":@([prefs boolForKey:enabled]), @"last":@([prefs doubleForKey:last])};
+#ifdef READER_TEST
+    if ([op isEqual:@"disable"]) [prefs removePersistentDomainForName:suite];
+#endif
+    return value;
+}
+
 @interface AppUpdate : NSObject <WKScriptMessageHandlerWithReply>
 @property(nonatomic,copy) NSString *originalID;
 @property(nonatomic,copy) NSDictionary *offer;
@@ -305,10 +341,10 @@ static NSDictionary *appResult(NSString *state, NSDictionary *offer, NSString *m
     return self;
 }
 - (void)confirm:(AppStage *)stage view:(WKWebView *)view done:(void (^)(NSDictionary *))done {
-    [view evaluateJavaScript:@"window.SkySoftware?.canRestart?.() === true" completionHandler:^(id ready,NSError *error){
+    [view evaluateJavaScript:RestartAllowed completionHandler:^(id ready,NSError *error){
         if (![ready isEqual:@YES] || error || !view.window.isVisible) {
             [stage clean];
-            done(appResult(@"error",nil,@"请先保存笔记、暂停检索并完成题录更新，再试一次。"));
+            done(appResult(@"error",nil,@"请先处理个人资料读取警告、保存笔记并完成检索和题录更新，再试一次。"));
             return;
         }
         NSAlert *alert = NSAlert.new;
@@ -322,26 +358,34 @@ static NSDictionary *appResult(NSString *state, NSDictionary *offer, NSString *m
                 done(appResult(@"available",self.offer,@"已取消安装。"));
                 return;
             }
-            if (![stage swap]) {
-                [stage clean];
-                done(appResult(@"error",nil,@"无法替换应用。请将应用放到自己可写的文件夹，再打开重试。"));
-                return;
-            }
-            [view.window orderOut:nil];
-            [AppLaunch.new open:stage.home complete:^(BOOL success){
-                if (success) {
+            // The page can change while the system confirmation sheet is open.
+            [view evaluateJavaScript:RestartAllowed completionHandler:^(id readyAgain,NSError *changed){
+                if (changed || ![readyAgain isEqual:@YES] || !view.window.isVisible) {
                     [stage clean];
-                    done(appResult(@"restarting",self.offer,@"新版已启动。"));
-                    [NSApp terminate:nil];
-                } else {
-                    BOOL restored = [stage swap];
-                    if (restored) [stage clean];
-                    [view.window makeKeyAndOrderFront:nil];
-                    [NSApp activateIgnoringOtherApps:YES];
-                    NSString *message = restored ? @"新版未能正常启动，已恢复旧版。" :
-                        [NSString stringWithFormat:@"自动恢复失败。已保留旧应用，请从此位置恢复：%@",stage.next.path];
-                    done(appResult(@"error",nil,message));
+                    done(appResult(@"error",nil,@"资料状态已改变，请检查并保存当前工作后再更新。"));
+                    return;
                 }
+                if (![stage swap]) {
+                    [stage clean];
+                    done(appResult(@"error",nil,@"无法替换应用。请将应用放到自己可写的文件夹，再打开重试。"));
+                    return;
+                }
+                [view.window orderOut:nil];
+                [AppLaunch.new open:stage.home complete:^(BOOL success){
+                    if (success) {
+                        [stage clean];
+                        done(appResult(@"restarting",self.offer,@"新版已启动。"));
+                        [NSApp terminate:nil];
+                    } else {
+                        BOOL restored = [stage swap];
+                        if (restored) [stage clean];
+                        [view.window makeKeyAndOrderFront:nil];
+                        [NSApp activateIgnoringOtherApps:YES];
+                        NSString *message = restored ? @"新版未能正常启动，已恢复旧版。" :
+                            [NSString stringWithFormat:@"自动恢复失败。已保留旧应用，请从此位置恢复：%@",stage.next.path];
+                        done(appResult(@"error",nil,message));
+                    }
+                }];
             }];
         }];
     }];
@@ -350,8 +394,13 @@ static NSDictionary *appResult(NSString *state, NSDictionary *offer, NSString *m
       didReceiveScriptMessage:(WKScriptMessage *)message replyHandler:(Response)reply {
     NSURL *url = message.frameInfo.request.URL;
     if (!message.frameInfo.isMainFrame || !libraryURL(url) || ![url.path isEqual:@"/index.html"] ||
-        ![message.body isKindOfClass:NSString.class] ||
-        ![@[@"check",@"status",@"install"] containsObject:message.body]) {
+        ![message.body isKindOfClass:NSString.class]) {
+        reply(nil,@"不支持的软件更新操作。"); return;
+    }
+    if ([@[@"preference",@"enable",@"disable",@"checked"] containsObject:message.body]) {
+        reply(checkPreference(message.body),nil); return;
+    }
+    if (![@[@"check",@"status",@"install"] containsObject:message.body]) {
         reply(nil,@"不支持的软件更新操作。"); return;
     }
     if ([message.body isEqual:@"status"]) {

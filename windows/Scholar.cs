@@ -93,7 +93,7 @@ namespace SkyLibrary {
 
     static async Task<byte[]> Download(Uri target) {
       using (var request = new HttpRequestMessage(HttpMethod.Get, target)) {
-        request.Headers.UserAgent.ParseAdd("SkyLibrary/0.3.3");
+        request.Headers.UserAgent.ParseAdd("SkyLibrary/0.3.4");
         // Return 413 for size failures, not a generic 502. Bound decompressed bytes
         // while reading. Only the two indivisible public archives have a larger cap.
         int cap = target.AbsoluteUri == "https://mpec.jostjahn.de/MPECS-LIST.tsv" ||

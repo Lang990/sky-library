@@ -7,11 +7,12 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>天文文献库</title>
-    <link rel="stylesheet" href="./styles.css?v=sky-0.3.3" />
-    <link rel="stylesheet" href="./desk.css?v=sky-0.3.3" />
-    <link rel="stylesheet" href="./update-panel.css?v=sky-0.3.3" />
-    <link rel="stylesheet" href="./scholar.css?v=sky-0.3.3" />
-    <link rel="stylesheet" href="./weekly.css?v=sky-0.3.3" />
+    <link rel="stylesheet" href="./styles.css?v=sky-0.3.4" />
+    <link rel="stylesheet" href="./desk.css?v=sky-0.3.4" />
+    <link rel="stylesheet" href="./update-panel.css?v=sky-0.3.4" />
+    <link rel="stylesheet" href="./scholar.css?v=sky-0.3.4" />
+    <link rel="stylesheet" href="./weekly.css?v=sky-0.3.4" />
+    <link rel="stylesheet" href="./research.css?v=sky-0.3.4" />
   </head>
   <body class="starting">
     <main class="shell">
@@ -48,6 +49,7 @@
               <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
             </svg>联网搜索
           </button>
+          <button type="button" id="researchButton" aria-haspopup="dialog" aria-controls="researchDialog">文献工具</button>
           <button type="button" id="updateButton" aria-haspopup="dialog" aria-controls="updateDialog">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -227,6 +229,7 @@
       </header>
       <div class="update-switch" role="group" aria-label="选择更新内容">
         <button type="button" id="dataTab" aria-pressed="true" aria-controls="dataPane">公共题录</button>
+        <button type="button" id="publicationTab">发表核对</button>
         <button type="button" id="softwareTab" aria-pressed="false" aria-controls="softwarePane">软件更新</button>
       </div>
       <div id="dataPane" role="region" aria-labelledby="dataTab">
@@ -270,6 +273,7 @@
           <p id="softwareDetail"></p>
           <progress id="softwareProgress" aria-label="软件更新进度" hidden></progress>
         </div>
+        <label id="autoSoftwareRow" hidden><input type="checkbox" id="autoSoftware" /> 启动时检查新版（每天最多一次，只提醒）</label>
         <p id="softwarePrivacy">确认安装后，应用将重新启动。个人收录、笔记、收藏和检索设置保留在本机。</p>
         <div class="software-actions">
           <a id="softwareManual" rel="noopener noreferrer" target="_blank" href="https://github.com/Lang990/sky-library/releases">查看发布记录 ↗</a>
@@ -279,19 +283,22 @@
       </div>
     </dialog>
 
-    <script src="./sky-ui.js?v=sky-0.3.3"></script>
-    <script src="./feed-base.js?v=sky-0.3.3"></script>
-    <script src="./updates.js?v=sky-0.3.3"></script>
-    <script src="./update-panel.js?v=sky-0.3.3"></script>
-    <script src="./scholar-results.js?v=sky-0.3.3"></script>
-    <script src="./scholar.js?v=sky-0.3.3"></script>
-    <script src="./weekly-presets.js?v=sky-0.3.3"></script>
-    <script src="./weekly-engine.js?v=sky-0.3.3"></script>
-    <script src="./weekly-notices.js?v=sky-0.3.3"></script>
-    <script src="./weekly-special.js?v=sky-0.3.3"></script>
-    <script src="./weekly-ads.js?v=sky-0.3.3"></script>
-    <script src="./weekly-store.js?v=sky-0.3.3"></script>
-    <script src="./weekly.js?v=sky-0.3.3"></script>
-    <script src="./boot.js?v=sky-0.3.3"></script>
+    <script src="./sky-ui.js?v=sky-0.3.4"></script>
+    <script src="./feed-base.js?v=sky-0.3.4"></script>
+    <script src="./updates.js?v=sky-0.3.4"></script>
+    <script src="./update-panel.js?v=sky-0.3.4"></script>
+    <script src="./scholar-results.js?v=sky-0.3.4"></script>
+    <script src="./scholar.js?v=sky-0.3.4"></script>
+    <script src="./weekly-presets.js?v=sky-0.3.4"></script>
+    <script src="./weekly-engine.js?v=sky-0.3.4"></script>
+    <script src="./weekly-notices.js?v=sky-0.3.4"></script>
+    <script src="./weekly-special.js?v=sky-0.3.4"></script>
+    <script src="./weekly-ads.js?v=sky-0.3.4"></script>
+    <script src="./weekly-store.js?v=sky-0.3.4"></script>
+    <script src="./weekly.js?v=sky-0.3.4"></script>
+    <script src="./citation-io.js?v=sky-0.3.4"></script>
+    <script src="./research-core.js?v=sky-0.3.4"></script>
+    <script src="./research.js?v=sky-0.3.4"></script>
+    <script src="./boot.js?v=sky-0.3.4"></script>
   </body>
 </html>

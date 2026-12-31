@@ -1,4 +1,4 @@
-// Manual update flow. Opening the panel reads local metadata only.
+// Opening the panel reads local metadata. A daily software check is opt-in.
 (() => {
   "use strict";
   const byId = id => document.getElementById(id);
@@ -81,11 +81,14 @@
   let appBusy = false, installing = false, appReady = false, appOffer = null;
   const version = v => typeof v === "string" && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v);
 
-  function restartBlock() {
-    if (working || needsReload) return "请先完成公共题录更新并重新载入。";
+  function busyReason() {
     if (window.SkyDesk?.busy?.()) return "请先确认当前笔记和标签已保存。";
     if (byId("scholarDialog")?.dataset.state === "loading") return "请先等待联网搜索完成。";
-    return window.SkyWeeklyActivity?.() || "";
+    return window.SkyWeeklyActivity?.() || window.SkyResearch?.busy?.() || "";
+  }
+  function restartBlock() {
+    if (working || needsReload) return "请先完成公共题录更新并重新载入。";
+    return busyReason();
   }
   window.SkySoftware = Object.freeze({canRestart:() => desktop && installing && dialog.open && !restartBlock()});
   function native(op) {
@@ -122,6 +125,7 @@
     close.disabled = installing;
     softwareTab.disabled = working || appBusy;
     dataTab.disabled = appBusy;
+    byId("publicationTab").disabled = appBusy || working;
     softwareCheck.hidden = !desktop || installing;
     softwareCheck.disabled = appBusy;
     softwareCheck.textContent = appOffer ? "重新检查" : "检查软件更新";
@@ -135,12 +139,14 @@
     if (!info || typeof info !== "object") throw Error("未收到有效的软件更新信息。");
     if (version(info.current)) byId("softwareCurrent").textContent = "v" + info.current;
     appOffer = null;
+    if (!needsReload && info.state === "current") byId("updateLabel").textContent = "更新中心";
     if (info.state === "restarting") {
       appFeedback("正在重新启动天文文献库…", "请等待新版本打开。");
       return;
     }
     if (info.state === "available" && version(info.version) && Number.isSafeInteger(info.size) && info.size > 0) {
       appOffer = info;
+      if (!needsReload) byId("updateLabel").textContent = "新版 v" + info.version;
       appFeedback("发现新版 v" + info.version + " · " + size(info.size),
         [info.message, info.notes].filter(Boolean).join("\n"), "success");
     } else if (info.state === "current") {
@@ -189,24 +195,60 @@
   softwareTab.addEventListener("click", () => {
     if (appBusy || working) return;
     selectPane(true);
-    if (appReady) return;
     byId("softwarePlatform").textContent = window.SkyPrivate ? "个人维护版" : mac ? "macOS 通用版" :
       win ? "Windows x64" : "便携网页版";
+    if (appReady) return;
     if (desktop) return appAction("status");
-    byId("softwareCurrent").textContent = window.SkyPrivate ? "" : "v0.3.3";
+    byId("softwareCurrent").textContent = window.SkyPrivate ? "" : "v0.3.4";
     appFeedback(window.SkyPrivate ? "个人维护版单独更新" : "浏览器无法替换本地程序",
       window.SkyPrivate ? "这份应用使用本机完整研究库，请通过本机维护项目更新。公开版不会覆盖此应用。" :
       "可在发布记录中获取新版。希望直接在应用中安装后续更新，请使用 Mac 或 Windows 桌面版。");
     byId("softwarePrivacy").textContent = "公共题录可在相邻栏目独立更新。请保留原来的个人资料和阅读记录。";
     appReady = true;
   });
+  byId("publicationTab").addEventListener("click", () => {
+    if (appBusy || working || !window.SkyResearch) return;
+    if (needsReload) { selectPane(false); controls(); return; }
+    dialog.close();
+    window.SkyResearch.open("review");
+  });
+  // Opt in on this device only. Only check a signed offer. Never start a download.
+  const auto = byId("autoSoftware"), key = "sky.notify.v1";
+  if (desktop && auto) (async () => {
+    const pref = async op => {
+      if (mac) return native(op);
+      if (op === "enable" || op === "disable") localStorage.setItem(key, op);
+      if (op === "checked") localStorage.setItem(key+".last", String(Date.now()));
+      return {enabled:localStorage.getItem(key)==="enable", last:Number(localStorage.getItem(key+".last"))};
+    };
+    try {
+      if (!window.addEventListener) return;
+      const setting = await pref("preference");
+      auto.checked = setting.enabled;
+      byId("autoSoftwareRow").hidden = false;
+      auto.addEventListener("change", async () => {
+        try { await pref(auto.checked ? "enable" : "disable"); }
+        catch { auto.checked = !auto.checked; appFeedback("无法保存提醒偏好", "仍可手动检查更新。", "error"); }
+      });
+      if (setting.enabled) setTimeout(async () => {
+        try {
+          if (!auto.checked || appBusy || working || dialog.open || needsReload || !window.skyStorageHealthy) return;
+          const current = await pref("preference"), elapsed = Date.now() - current.last;
+          if (!current.enabled || (elapsed >= 0 && elapsed < 86400000)) return;
+          await pref("checked");
+          byId("softwarePlatform").textContent = mac ? "macOS 通用版" : "Windows x64";
+          await appAction("check");
+        } catch { /* manual update remains available */ }
+      }, 9000);
+    } catch { /* No preferences available. Stay manual. */ }
+  })();
   softwareCheck.addEventListener("click", () => appAction("check"));
   softwareInstall.addEventListener("click", () => appAction("install"));
   dialog.addEventListener("cancel", event => { if (installing) event.preventDefault(); });
 
   trigger.addEventListener("click", () => {
     dialog.showModal();
-    if (appBusy) return;
+    if (appBusy) { if (!installing) selectPane(true); return; }
     selectPane(false);
     if (working || needsReload) return;
     run("正在读取本机版本…", async () => {
@@ -260,8 +302,9 @@
   }));
   reload.addEventListener("click", () => {
     if (appBusy) return;
-    if (window.SkyDesk?.busy?.()) {
-      feedback("请先确认笔记已保存", "检查当前笔记的保存状态，再重新载入文献库。", "error");
+    const blocked = busyReason();
+    if (blocked) {
+      feedback(blocked, "已保留新题录，请完成当前操作后再重新载入。", "error");
       return;
     }
     location.reload();
