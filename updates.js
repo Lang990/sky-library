@@ -236,6 +236,13 @@
     try {window[name]=await replay(part,current,packets,false);}
     catch { fallback(); }
   }
+  // Additional public sections needed to reconcile card links in a local
+  // catalogue. This only reads bundled resources and the verified local feed.
+  async function projected(part) {
+    ensure(Object.hasOwn(names, part));
+    await startup;
+    return replay(part, current, packets, false);
+  }
   async function status() {
     await startup;
     const last=current.manifest.patches.at(-1) || base;
@@ -283,6 +290,8 @@
     const checked={};
     for (const part of sections) checked[part]=await replay(part,r,items,true,previous);
     ensure(checked.catalog.weekCount===checked.reports.length);
+    // Never commit a public batch that would disconnect the active research library.
+    await window.SkyLibrarySource?.preflight(checked);
     return commit(r,expected,items);
   }
   async function rollback() {
@@ -300,5 +309,5 @@
     ensure(damaged,"本机更新状态正常。");
     return commit(empty(),raw,[]);
   }
-  window.SkyUpdates=Object.freeze({mount,status,check,install,rollback,reset});
+  window.SkyUpdates=Object.freeze({mount,projected,status,check,install,rollback,reset});
 })();

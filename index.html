@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy"
-          content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' skylibrary: file:; style-src 'self' skylibrary: file: 'unsafe-inline'; img-src 'self' skylibrary: file: data: blob:; frame-src blob:; font-src 'self' data:; connect-src https://raw.githubusercontent.com/Lang990/sky-library/main/updates/v1/ https://api.datacite.org/dois https://api.crossref.org/works https://export.arxiv.org/api/query https://scholar.sky-library.invalid/search https://www.minorplanetcenter.net/mpec/RecentMPECs.html https://mpec.jostjahn.de/MPECS-LIST.tsv https://cbat.eps.harvard.edu/cbet/RecentCBETs.html https://www.astronomerstelegram.org/ https://aero.cst.nihon-u.ac.jp/abe-s/ https://www.alpo-astronomy.org/Lunar/Programs/ImpactBlog https://britastro.org/ https://api.figshare.com/v2/articles https://api.figshare.com/v2/articles/ https://archive.stsci.edu/doi/resolve/resolve.html https://dataverse.jpl.nasa.gov/api/datasets/:persistentId/" />
+          content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' skylibrary: file:; style-src 'self' skylibrary: file: 'unsafe-inline'; img-src 'self' skylibrary: file: data: blob:; frame-src blob:; font-src 'self' data:; connect-src https://research.sky-library.invalid/library https://raw.githubusercontent.com/Lang990/sky-library/main/updates/v1/ https://api.datacite.org/dois https://api.crossref.org/works https://export.arxiv.org/api/query https://scholar.sky-library.invalid/search https://www.minorplanetcenter.net/mpec/RecentMPECs.html https://mpec.jostjahn.de/MPECS-LIST.tsv https://cbat.eps.harvard.edu/cbet/RecentCBETs.html https://www.astronomerstelegram.org/ https://aero.cst.nihon-u.ac.jp/abe-s/ https://www.alpo-astronomy.org/Lunar/Programs/ImpactBlog https://britastro.org/ https://api.figshare.com/v2/articles https://api.figshare.com/v2/articles/ https://archive.stsci.edu/doi/resolve/resolve.html https://dataverse.jpl.nasa.gov/api/datasets/:persistentId/" />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>天文文献库</title>
-    <link rel="stylesheet" href="./styles.css?v=sky-0.3.4" />
-    <link rel="stylesheet" href="./desk.css?v=sky-0.3.4" />
-    <link rel="stylesheet" href="./update-panel.css?v=sky-0.3.4" />
-    <link rel="stylesheet" href="./scholar.css?v=sky-0.3.4" />
-    <link rel="stylesheet" href="./weekly.css?v=sky-0.3.4" />
-    <link rel="stylesheet" href="./research.css?v=sky-0.3.4" />
+    <link rel="stylesheet" href="./styles.css?v=sky-0.3.5" />
+    <link rel="stylesheet" href="./desk.css?v=sky-0.3.5" />
+    <link rel="stylesheet" href="./update-panel.css?v=sky-0.3.5" />
+    <link rel="stylesheet" href="./scholar.css?v=sky-0.3.5" />
+    <link rel="stylesheet" href="./weekly.css?v=sky-0.3.5" />
+    <link rel="stylesheet" href="./research.css?v=sky-0.3.5" />
   </head>
   <body class="starting">
     <main class="shell">
@@ -59,6 +59,7 @@
           </button>
         </div>
       </header>
+      <div id="sourceWarning" role="alert" hidden style="padding:10px 16px;background:#fff2d9;color:#83481e;border-radius:9px"></div>
       <div id="bootState" role="status" aria-live="polite">
         <strong id="bootMessage">正在打开文献库…</strong>
         <p id="bootDetail"></p>
@@ -243,6 +244,10 @@
         <p id="updateDetail"></p>
         <progress id="updateProgress" aria-label="更新进度" hidden></progress>
       </div>
+      <div id="localResearch" hidden>
+        <span id="localResearchStatus"></span>
+        <button id="reloadResearch" type="button">重新载入本机研究库</button>
+      </div>
       <p id="updatePrivacy">
         仅从 GitHub 下载文献数据。笔记、收藏和 PDF 关联保留在本机，不会上传或被覆盖。
       </p>
@@ -283,22 +288,23 @@
       </div>
     </dialog>
 
-    <script src="./sky-ui.js?v=sky-0.3.4"></script>
-    <script src="./feed-base.js?v=sky-0.3.4"></script>
-    <script src="./updates.js?v=sky-0.3.4"></script>
-    <script src="./update-panel.js?v=sky-0.3.4"></script>
-    <script src="./scholar-results.js?v=sky-0.3.4"></script>
-    <script src="./scholar.js?v=sky-0.3.4"></script>
-    <script src="./weekly-presets.js?v=sky-0.3.4"></script>
-    <script src="./weekly-engine.js?v=sky-0.3.4"></script>
-    <script src="./weekly-notices.js?v=sky-0.3.4"></script>
-    <script src="./weekly-special.js?v=sky-0.3.4"></script>
-    <script src="./weekly-ads.js?v=sky-0.3.4"></script>
-    <script src="./weekly-store.js?v=sky-0.3.4"></script>
-    <script src="./weekly.js?v=sky-0.3.4"></script>
-    <script src="./citation-io.js?v=sky-0.3.4"></script>
-    <script src="./research-core.js?v=sky-0.3.4"></script>
-    <script src="./research.js?v=sky-0.3.4"></script>
-    <script src="./boot.js?v=sky-0.3.4"></script>
+    <script src="./sky-ui.js?v=sky-0.3.5"></script>
+    <script src="./feed-base.js?v=sky-0.3.5"></script>
+    <script src="./updates.js?v=sky-0.3.5"></script>
+    <script src="./local-library.js?v=sky-0.3.5"></script>
+    <script src="./update-panel.js?v=sky-0.3.5"></script>
+    <script src="./scholar-results.js?v=sky-0.3.5"></script>
+    <script src="./scholar.js?v=sky-0.3.5"></script>
+    <script src="./weekly-presets.js?v=sky-0.3.5"></script>
+    <script src="./weekly-engine.js?v=sky-0.3.5"></script>
+    <script src="./weekly-notices.js?v=sky-0.3.5"></script>
+    <script src="./weekly-special.js?v=sky-0.3.5"></script>
+    <script src="./weekly-ads.js?v=sky-0.3.5"></script>
+    <script src="./weekly-store.js?v=sky-0.3.5"></script>
+    <script src="./weekly.js?v=sky-0.3.5"></script>
+    <script src="./citation-io.js?v=sky-0.3.5"></script>
+    <script src="./research-core.js?v=sky-0.3.5"></script>
+    <script src="./research.js?v=sky-0.3.5"></script>
+    <script src="./boot.js?v=sky-0.3.5"></script>
   </body>
 </html>

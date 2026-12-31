@@ -111,7 +111,7 @@
     const healthText=flags.ready?"题录和个人资料已载入":"有存储组件未就绪，请先检查页面提示";
     body.append(line(el("h3",healthText),btn("导出诊断摘要",()=>start(async()=>{
       const s=await SkyUpdates.status();
-      const record={version:"0.3.4",platform:window.SkyPrivate?"personal":location.protocol==="skylibrary:"?"mac":
+      const record={version:"0.3.5",platform:location.protocol==="skylibrary:"?"mac":
         location.hostname==="reader.sky-library.invalid"?"windows":"web",checked:new Date().toISOString(),
         stores:flags,feed:{batch:s.seq,issue:!!s.warning||!!s.canReset},counts:c};
       say(await saveText("SkyLibrary-check.json",JSON.stringify(record,null,2))?"已导出数量与状态，未包含个人内容。":"已取消。");
@@ -266,7 +266,7 @@
   let pdfSupport;
   function pdfModule(){
     const load=name=>new Promise((ok,fail)=>{
-      const script=el("script");script.src="./"+name+"?v=sky-0.3.4";script.onload=ok;
+      const script=el("script");script.src="./"+name+"?v=sky-0.3.5";script.onload=ok;
       script.onerror=()=>fail(Error("无法读取随附的 PDF 组件。"));document.head.append(script);
     });
     return pdfSupport??=load("pdf-worker.js").then(()=>load("pdf-core.js")).catch(e=>{pdfSupport=null;throw e;});

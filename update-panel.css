@@ -103,3 +103,11 @@
   #softwareCurrent {font-size:.78rem;}
   .software-actions a {flex-basis:100%;}
 }
+
+#localResearch:not([hidden]) {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:8px;padding:10px 12px;margin:12px 0;border-radius:10px;color:#185965;background:#ecf7f7;
+  font-size:.875rem;line-height:1.55;
+}
+#localResearchStatus {flex:1 1 205px}
+#updateDialog #reloadResearch {padding:5px 9px;font-size:.8rem;min-height:32px}

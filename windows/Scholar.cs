@@ -93,7 +93,7 @@ namespace SkyLibrary {
 
     static async Task<byte[]> Download(Uri target) {
       using (var request = new HttpRequestMessage(HttpMethod.Get, target)) {
-        request.Headers.UserAgent.ParseAdd("SkyLibrary/0.3.4");
+        request.Headers.UserAgent.ParseAdd("SkyLibrary/0.3.5");
         // Return 413 for size failures, not a generic 502. Bound decompressed bytes
         // while reading. Only the two indivisible public archives have a larger cap.
         int cap = target.AbsoluteUri == "https://mpec.jostjahn.de/MPECS-LIST.tsv" ||
@@ -127,6 +127,7 @@ namespace SkyLibrary {
     public static void Register(CoreWebView2 view, CoreWebView2Environment env) {
       view.AddWebResourceRequestedFilter(SearchOrigin + "/*", CoreWebView2WebResourceContext.All);
       view.WebResourceRequested += async (_, e) => {
+        if (!e.Request.Uri.StartsWith(SearchOrigin + "/", StringComparison.Ordinal)) return;
         try { await Serve(view, env, e); }
         // A pending fetch can be cancelled by a navigation or closing the app.
         // WebView2 may have disposed the response or deferral by the time we reply.

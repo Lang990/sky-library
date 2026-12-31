@@ -20,7 +20,7 @@
   byId(active).setAttribute("aria-current", "page");
   document.title = label + " · 天文文献库";
   // WebKit may otherwise reuse a previous local script after a weekly update.
-  const version = native || location.protocol === "file:" ? Date.now() : "sky-0.3.4";
+  const version = native || location.protocol === "file:" ? Date.now() : "sky-0.3.5";
   mode.textContent = native ? "应用内资料" : location.protocol === "file:" ? "离线阅读" : "网页阅读";
   message.textContent = "正在载入" + label + "…";
   retry.addEventListener("click", () => location.reload());
@@ -55,15 +55,22 @@
     script.onload = async () => {
       if (finished) return;
       try {
-      if (name.endsWith("-data.js") && window.SkyUpdates) {
-        await window.SkyUpdates.mount(name.split("-")[0]);
-      }
-      if (name.endsWith("-data.js")) {
-        const part = name.split("-")[0];
-        window.SkyResearch?.apply(part);
-        if (window.SkyLocal) await window.SkyLocal.mount(part);
-      }
-      if (!finished) onload();
+        if (name.endsWith("-data.js")) {
+          const part=name.split("-")[0];
+          if (window.SkyUpdates) await window.SkyUpdates.mount(part);
+          if (window.SkyLibrarySource) {
+            await window.SkyLibrarySource.mount(part);
+            if (window.SkyLibrarySource.status().active) mode.textContent="本机研究库";
+          } else if (native && window.SkyUpdates) {
+            window.skyStorageFailed=true;
+            const hint=byId("sourceWarning");
+            hint.textContent="本机研究库组件未能载入。请检查应用是否完整。";
+            hint.hidden=false;
+          }
+          window.SkyResearch?.apply(part);
+          if (window.SkyLocal) await window.SkyLocal.mount(part);
+        }
+        if (!finished) onload();
       } catch { fail(); }
     };
     document.body.append(script);
@@ -78,6 +85,7 @@
     if (modern && window.SkyUpdates && window.SkyNotebook && window.SkyLocal) {
       window.SkyUpdates.status().then(info => {
         window.skyStorageHealthy = !!(window.SkyDesk?.book && window.SkyResearch &&
+          (!native || (window.SkyLibrarySource && !window.SkyLibrarySource.status().error)) &&
           !info.warning && !info.canReset && !window.skyStorageFailed &&
           !window.SkyNotebookLoadError && !window.SkyWeeklyLoadError && !byId("storageWarning"));
         window.SkyResearch?.onReady?.();

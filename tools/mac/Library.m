@@ -22,6 +22,7 @@ static BOOL externalURL(NSURL *url) {
 
 #include "Notebook.inc"
 #include "ReaderStore.inc"
+#include "ResearchLibrary.inc"
 #include "Updates.inc"
 #include "Scholar.inc"
 #include "WeeklyStore.inc"
@@ -225,6 +226,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
     [config.userContentController addScriptMessageHandlerWithReply:scholar contentWorld:WKContentWorld.pageWorld name:@"scholar"];
     [config.userContentController addScriptMessageHandlerWithReply:WeeklyStore.new contentWorld:WKContentWorld.pageWorld name:@"weeklyStore"];
     [config.userContentController addScriptMessageHandlerWithReply:AppUpdate.new contentWorld:WKContentWorld.pageWorld name:@"appUpdate"];
+    [config.userContentController addScriptMessageHandlerWithReply:ResearchLibrary.new contentWorld:WKContentWorld.pageWorld name:@"researchLibrary"];
     [WeeklyLaunch install:config.userContentController];
     [config setURLSchemeHandler:self.catalog forURLScheme:ReaderScheme];
     NSRect frame = NSScreen.mainScreen.visibleFrame;

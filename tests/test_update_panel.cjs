@@ -241,14 +241,35 @@ test("WebView2 accepts only same-operation responses and sends no local content"
   assert.equal(listeners.size,0);
   assert.deepEqual(requests,["status","check"].map(op=>({type:"sky-app-update",op})));
 });
-test("Browser and private reader never offer installation of public native builds",async()=>{
-  for (const env of [{location:{protocol:"file:"}},{...macStub(()=>assert.fail("private update")),SkyPrivate:{}}]){
-    const {ui,click}=setup(base,{},env);
-    await click("updateButton");await click("softwareTab");
-    assert.equal(ui.softwareCheck.hidden,true);
-    assert.equal(ui.softwareInstall.hidden,true);
-    assert.match(ui.softwareMessage.textContent,/浏览器|个人维护版/);
-  }
+test("Browser does not offer native updates",async()=>{
+  const {ui,click}=setup(base,{},{location:{protocol:"file:"}});
+  await click("updateButton");await click("softwareTab");
+  assert.equal(ui.softwareCheck.hidden,true);
+  assert.equal(ui.softwareInstall.hidden,true);
+  assert.match(ui.softwareMessage.textContent,/浏览器/);
+});
+
+test("A local research collection uses the same desktop updater and safe reload", async()=>{
+  const calls=[];
+  const {ui,state,click,env}=setup(base,{},{
+    ...macStub(async op=>{calls.push(op);return op==="status"?{state:"idle",current:"0.3.4"}:promo;}),
+    SkyLibrarySource:{status:()=>({active:true,revision:"2026-w52-test",error:""})}
+  });
+  await click("updateButton");
+  env.location.reload=()=>{state.reloads++;};
+  assert.equal(ui.localResearch.hidden,false);
+  assert.match(ui.localResearchStatus.textContent,/2026 年第 52 周/);
+  assert.equal(ui.updateCount.textContent,"5,600 项");
+  env.SkyWeeklyActivity=()=>"保存中";
+  await click("reloadResearch");
+  assert.equal(state.reloads,0);
+  env.SkyWeeklyActivity=()=>"";
+  await click("softwareTab");
+  await click("softwareCheck");
+  assert.deepEqual(calls,["status","check"]);
+  assert.equal(ui.softwareInstall.hidden,false);
+  await click("dataTab");await click("reloadResearch");
+  assert.equal(state.reloads,1);
 });
 
 test("Reload protects pending weekly searches, keywords, research and scholar activity", async () => {

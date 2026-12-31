@@ -21,6 +21,13 @@
   }
   function describe(status) {
     local = status;
+    const source = window.SkyLibrarySource?.status?.();
+    byId("localResearch").hidden = !source?.active && !source?.error;
+    if (source?.active || source?.error) {
+      const label = String(source.revision || "").match(/^(\d{4}-w\d{2})(?:-|$)/i);
+      byId("localResearchStatus").textContent = source.error ? "本机研究库未载入，请检查数据后重试。" :
+        "已连接本机研究库" + (label ? " · " + week(label[1]) : "") + "。应用升级保留此连接。";
+    }
     byId("updateWeek").textContent = week(status.week);
     byId("updateCount").textContent = format(status.count) + " 项";
     byId("updateSeq").textContent = status.seq ? "#" + status.seq : "内置 #0";
@@ -77,7 +84,7 @@
   const close = byId("closeUpdates");
   const mac = location.protocol === "skylibrary:" && window.webkit?.messageHandlers?.appUpdate;
   const win = location.hostname === "reader.sky-library.invalid" && window.chrome?.webview;
-  const desktop = !!(mac || win) && !window.SkyPrivate;
+  const desktop = !!(mac || win);
   let appBusy = false, installing = false, appReady = false, appOffer = null;
   const version = v => typeof v === "string" && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v);
 
@@ -125,6 +132,7 @@
     close.disabled = installing;
     softwareTab.disabled = working || appBusy;
     dataTab.disabled = appBusy;
+    byId("reloadResearch").disabled = working || appBusy;
     byId("publicationTab").disabled = appBusy || working;
     softwareCheck.hidden = !desktop || installing;
     softwareCheck.disabled = appBusy;
@@ -195,13 +203,12 @@
   softwareTab.addEventListener("click", () => {
     if (appBusy || working) return;
     selectPane(true);
-    byId("softwarePlatform").textContent = window.SkyPrivate ? "个人维护版" : mac ? "macOS 通用版" :
+    byId("softwarePlatform").textContent = mac ? "macOS 通用版" :
       win ? "Windows x64" : "便携网页版";
     if (appReady) return;
     if (desktop) return appAction("status");
-    byId("softwareCurrent").textContent = window.SkyPrivate ? "" : "v0.3.4";
-    appFeedback(window.SkyPrivate ? "个人维护版单独更新" : "浏览器无法替换本地程序",
-      window.SkyPrivate ? "这份应用使用本机完整研究库，请通过本机维护项目更新。公开版不会覆盖此应用。" :
+    byId("softwareCurrent").textContent = "v0.3.5";
+    appFeedback("浏览器无法替换本地程序",
       "可在发布记录中获取新版。希望直接在应用中安装后续更新，请使用 Mac 或 Windows 桌面版。");
     byId("softwarePrivacy").textContent = "公共题录可在相邻栏目独立更新。请保留原来的个人资料和阅读记录。";
     appReady = true;
@@ -300,13 +307,15 @@
     if (local.canReset) saved(await api.reset(), "已恢复内置题录");
     else saved(await api.rollback(), "已回退文献库");
   }));
-  reload.addEventListener("click", () => {
-    if (appBusy) return;
+  function reloadSafely() {
+    if (appBusy || working) return;
     const blocked = busyReason();
     if (blocked) {
       feedback(blocked, "已保留新题录，请完成当前操作后再重新载入。", "error");
       return;
     }
     location.reload();
-  });
+  }
+  reload.addEventListener("click", reloadSafely);
+  byId("reloadResearch").addEventListener("click", reloadSafely);
 })();

@@ -2,28 +2,34 @@
   <img src="tools/mac/Icon.svg" alt="" width="92" />
   <h1>天文文献库 · Sky Library</h1>
   <p>在 Windows 和 macOS 上离线阅读、联网搜索，按自己的关键词整理每周文献。</p>
-  <p><a href="https://github.com/Lang990/sky-library/releases/tag/v0.3.4"><strong>下载试用版</strong></a> · <a href="docs/search.md">每周检索指南</a> · <a href="https://github.com/Lang990/sky-library/issues">反馈问题</a></p>
+  <p><a href="https://github.com/Lang990/sky-library/releases/tag/v0.3.5"><strong>下载试用版</strong></a> · <a href="docs/search.md">每周检索指南</a> · <a href="https://github.com/Lang990/sky-library/issues">反馈问题</a></p>
 </div>
 
 ![Sky Library 的三栏阅读界面，左侧选择分库，中间选择文献，右侧查看中文导读、研究来源及笔记](docs/preview.jpg)
 
-## 下载 v0.3.4 试用版
+## 下载 v0.3.5 试用版
 
-从[发布页](https://github.com/Lang990/sky-library/releases/tag/v0.3.4)选择一个 ZIP，完整解压。桌面版整合了每周检索、公共题录和软件更新。无需单独安装搜索工具，也无需 Python、GitHub 账号、Codex 或 ADS 令牌。
+从[发布页](https://github.com/Lang990/sky-library/releases/tag/v0.3.5)选择一个 ZIP，完整解压。桌面版整合了每周检索、公共题录和软件更新。无需单独安装搜索工具，也无需 Python、GitHub 账号、Codex 或 ADS 令牌。
 
 | 平台 | 下载 | 解压后打开 |
 |---|---|---|
-| Windows 10 / 11 x64 | [Windows 桌面版](https://github.com/Lang990/sky-library/releases/download/v0.3.4/SkyLibrary-0.3.4-Windows-x64.zip) | `SkyLibrary.exe`，保留相邻文件和 `Library` 文件夹 |
-| macOS 13 及以上，Apple 芯片或 Intel | [Mac 通用版](https://github.com/Lang990/sky-library/releases/download/v0.3.4/SkyLibrary-0.3.4-macOS-universal.zip) | `天文文献库.app` |
-| 现代桌面浏览器 | [便携网页版](https://github.com/Lang990/sky-library/releases/download/v0.3.4/SkyLibrary-0.3.4-Portable.zip) | `index.html`，保留同目录的所有资源 |
+| Windows 10 / 11 x64 | [Windows 桌面版](https://github.com/Lang990/sky-library/releases/download/v0.3.5/SkyLibrary-0.3.5-Windows-x64.zip) | `SkyLibrary.exe`，保留相邻文件和 `Library` 文件夹 |
+| macOS 13 及以上，Apple 芯片或 Intel | [Mac 通用版](https://github.com/Lang990/sky-library/releases/download/v0.3.5/SkyLibrary-0.3.5-macOS-universal.zip) | `天文文献库.app` |
+| 现代桌面浏览器 | [便携网页版](https://github.com/Lang990/sky-library/releases/download/v0.3.5/SkyLibrary-0.3.5-Portable.zip) | `index.html`，保留同目录的所有资源 |
 
 Windows 版使用 .NET Framework 4.8 和 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 版未签名，Mac 版使用本地签名，尚未经过 Apple 公证。系统拦截时可使用便携网页版。浏览器可能限制联网检索或本地保存。GitHub 自动附带的 Source code 需要自行构建。
 
 **v0.3.2 及更早版本请先手动升级一次。** 先导出阅读记录，保留 PDF 原件，退出旧版，再完整解压新版。沿用原系统账户打开新版。Mac 的 `Sky Library.app` 更名为 `天文文献库.app`，应用标识和存储目录不变。Windows 沿用原 WebView2 用户目录。核对收藏和笔记后再移除旧程序。网页版请使用原浏览器、用户配置和文件路径。[升级与恢复说明](docs/updates.md)
 
+## 同一个程序，保留自己的资料
+
+所有桌面用户通过同一更新通道获得新版。在同一台电脑上，只需安装一份天文文献库。内置题录、在线公共增量、本机研究库、笔记及检索记录分别保存，统一显示。普通用户无需配置研究库。使用本机研究库的用户也可以从更新中心直接升级。
+
+[查看资料位置与每周更新方法](docs/local-library.md)
+
 ## 文献工具与资料保护
 
-[查看 v0.3.4 新功能](docs/research.md) · [本次更新说明](releases/0.3.4.md)
+[查看文献工具使用说明](docs/research.md) · [本次更新说明](releases/0.3.5.md)
 
 在「文献工具」中检查馆藏、核对出版事件、按项目整理文献、交换题录、检索 PDF 文字和记录页码批注。内置公开题录保持 5,600 项，5 篇论文的出版信息以只读方式补充。
 
@@ -83,4 +89,4 @@ python3 cometbot.py validate
 
 ---
 
-**English** · Sky Library is a Chinese-language desktop reader for comet, active small-body and lunar impact flash research. Extract one [v0.3.4 package](https://github.com/Lang990/sky-library/releases/tag/v0.3.4) and open `天文文献库.app` on Mac, `SkyLibrary.exe` on Windows or `index.html` in a browser. Use 联网搜索 for a one-off search, 每周检索 to review a week with your own keywords, and 更新中心 for catalogue and desktop software updates. Users of v0.3.2 or earlier need to upgrade manually once. Notes stay on your device. The code is MIT licensed. See [data terms](DATA.md) for the bibliography.
+**English** · Sky Library is a Chinese-language desktop reader for comet, active small-body and lunar impact flash research. Extract one [v0.3.5 package](https://github.com/Lang990/sky-library/releases/tag/v0.3.5) and open `天文文献库.app` on Mac, `SkyLibrary.exe` on Windows or `index.html` in a browser. Use 联网搜索 for a one-off search, 每周检索 to review a week with your own keywords, and 更新中心 for catalogue and desktop software updates. Users of v0.3.2 or earlier need to upgrade manually once. Notes stay on your device. The code is MIT licensed. See [data terms](DATA.md) for the bibliography.

@@ -61,11 +61,11 @@ jobs:
           if ($LASTEXITCODE) { throw "Windows build failed" }
           python tools/package.py windows
           if ($LASTEXITCODE) { throw "Packaging failed" }
-          $name = "SkyLibrary-0.3.4-Windows-x64"
+          $name = "SkyLibrary-0.3.5-Windows-x64"
           Expand-Archive "dist/$name.zip" -DestinationPath dist/test
           $app = Resolve-Path "dist/test/$name/SkyLibrary.exe"
-          $env:SKY_TEST_PREVIOUS_PACKAGE = Join-Path $env:RUNNER_TEMP 'SkyLibrary-0.3.3-Windows-x64.zip'
-          Invoke-WebRequest -Uri 'https://github.com/Lang990/sky-library/releases/download/v0.3.3/SkyLibrary-0.3.3-Windows-x64.zip' -OutFile $env:SKY_TEST_PREVIOUS_PACKAGE -MaximumRetryCount 3
+          $env:SKY_TEST_PREVIOUS_PACKAGE = Join-Path $env:RUNNER_TEMP 'SkyLibrary-0.3.4-Windows-x64.zip'
+          Invoke-WebRequest -Uri 'https://github.com/Lang990/sky-library/releases/download/v0.3.4/SkyLibrary-0.3.4-Windows-x64.zip' -OutFile $env:SKY_TEST_PREVIOUS_PACKAGE -MaximumRetryCount 3
           $p = Start-Process -FilePath $app.Path -ArgumentList '--smoke-test' -PassThru
           if (-not $p.WaitForExit(120000) -or $p.ExitCode -ne 0) {
             if (Test-Path "smoke-error.txt") { Get-Content "smoke-error.txt" }
@@ -79,14 +79,14 @@ jobs:
           retention-days: 7
 
   preview:
-    name: Publish v0.3.4 once
+    name: Publish v0.3.5 once
     needs: build
     if: github.repository == 'Lang990/sky-library' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    concurrency: sky-library-preview-0.3.4
+    concurrency: sky-library-preview-0.3.5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -102,15 +102,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v0.3.4 >/dev/null 2>&1; then exit 0; fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.3.4" >/dev/null 2>&1; then
+          if gh release view v0.3.5 >/dev/null 2>&1; then exit 0; fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.3.5" >/dev/null 2>&1; then
             echo 'Tag already exists. Review the previous release.'; exit 1
           fi
           cd dist
           for platform in Portable Windows-x64 macOS-universal; do
-            unzip -tq "SkyLibrary-0.3.4-$platform.zip"
+            unzip -tq "SkyLibrary-0.3.5-$platform.zip"
           done
-          sha256sum SkyLibrary-0.3.4-*.zip > SHA256SUMS.txt
-          gh release create v0.3.4 SkyLibrary-0.3.4-*.zip SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --prerelease --title "天文文献库 v0.3.4 · 阅读资料保护与检索升级" \
-            --notes-file ../releases/0.3.4.md
+          sha256sum SkyLibrary-0.3.5-*.zip > SHA256SUMS.txt
+          gh release create v0.3.5 SkyLibrary-0.3.5-*.zip SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease --title "天文文献库 v0.3.5 · 统一桌面应用与本机研究库" \
+            --notes-file ../releases/0.3.5.md

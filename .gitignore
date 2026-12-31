@@ -37,3 +37,6 @@ data/*
 *.pdf
 *.db
 *阅读记录*.json
+# Device-local research and reader state never belong to source control.
+research-library-v1.json
+research-source.json

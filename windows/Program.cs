@@ -72,6 +72,8 @@ namespace SkyLibrary {
         view.Settings.AreDevToolsEnabled = false;
         view.Settings.AreDefaultContextMenusEnabled = false;
         view.SetVirtualHostNameToFolderMapping(Host, assets, CoreWebView2HostResourceAccessKind.Deny);
+        string research = test ? Path.Combine(profile, "test-research") : Path.GetDirectoryName(profile);
+        ResearchLibrary.Register(view, env, research);
         Scholar.Register(view, env);
         AppUpdate.Register(this, view, test);
         TextExport.Register(this, view, test);
@@ -116,6 +118,7 @@ namespace SkyLibrary {
                   if (await view.ExecuteScriptAsync("((ok)=>ok(window)&&!ok({libraryReady:true,skyStorageHealthy:false})&&" +
                       "!ok({libraryReady:true,skyStorageHealthy:true,SkyNotebookLoadError:'test'}))(window=>(" +
                       Healthy + "))") != "true") throw new InvalidOperationException("Storage confirmation guard");
+                  await ResearchLibrary.SmokeTest(view, research);
                   await Scholar.CheckBridge(view);
                   await AppUpdate.SmokeTest(view);
                   await TextExport.SmokeTest(view);

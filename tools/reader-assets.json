@@ -16,6 +16,7 @@
   "catalog-data.js",
   "feed-base.js",
   "updates.js",
+  "local-library.js",
   "update-panel.js",
   "update-panel.css",
   "scholar-results.js",

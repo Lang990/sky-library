@@ -12,15 +12,15 @@ namespace SkyLibrary {
     static void PreviousPackageTest(string root, string marker) {
       string archive = Environment.GetEnvironmentVariable("SKY_TEST_PREVIOUS_PACKAGE");
       if (string.IsNullOrEmpty(archive)) return;
-      if (new FileInfo(archive).Length != 8315404) throw new InvalidDataException("Unexpected v0.3.3 size");
+      if (new FileInfo(archive).Length != 8919827) throw new InvalidDataException("Unexpected v0.3.4 size");
       var bytes = File.ReadAllBytes(archive);
       using (var hash = SHA256.Create()) {
-        if (Hex(hash.ComputeHash(bytes)) != "286F31626768F12E6A03C0985E2B5351CC5D8C3431A5D32551D0993829660B4A")
-          throw new InvalidDataException("Unexpected v0.3.3 digest");
+        if (Hex(hash.ComputeHash(bytes)) != "CFF5BB6F4B06073505D23AC0B11FEC5CDB0CD501DA1E66FEFBEFD697AE555580")
+          throw new InvalidDataException("Unexpected v0.3.4 digest");
       }
       string install = At(root, "migration");
       Directory.CreateDirectory(install);
-      var original = Extract(install, bytes, new SoftwareRelease { version = "0.3.3" });
+      var original = Extract(install, bytes, new SoftwareRelease { version = "0.3.4" });
       var files = NativeFiles.Concat(SoftwareRelease.Read<string[]>(SoftwareRelease.Resource("ReaderAssets"))
         .Select(name => "Library/" + name)).ToList();
       if (files.Any(name => !Allowed(name))) throw new InvalidDataException();
@@ -45,7 +45,7 @@ namespace SkyLibrary {
         } catch (RecoveryRequired) when (interrupt) {
           Restore(install, marker);
           if (before.Any(pair => Digest(install, pair.Key) != pair.Value))
-            throw new InvalidOperationException("Restored bytes do not match v0.3.3");
+            throw new InvalidOperationException("Restored bytes do not match v0.3.4");
         }
         if (File.Exists(marker) || File.ReadAllText(keep) != "个人收录、笔记、收藏")
           throw new InvalidOperationException("Migration left a marker or modified an unrelated file");

@@ -1,5 +1,28 @@
 // SPDX-License-Identifier: MIT
 // Linked only into disposable --test builds. No existing notes are opened.
+// The smoke test first opens the regular public reader, then exercises the
+// native read channel directly on disposable files outside the app package.
+- (void)prepareResearchProbe {
+    NSURL *folder = researchFolder(), *file = [folder URLByAppendingPathComponent:ResearchName];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    if (![folder.lastPathComponent isEqual:@"test-research"] ||
+        ![folder.URLByDeletingLastPathComponent.lastPathComponent hasPrefix:@".reader-"] ||
+        ![researchText() isEqual:@""] ||
+        ![fm createDirectoryAtURL:folder withIntermediateDirectories:NO attributes:nil error:nil]) exit(70);
+    if (![@"{}" writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil] ||
+        ![researchText() isEqual:@"{}"] ||
+        ![fm removeItemAtURL:file error:nil] ||
+        ![fm createSymbolicLinkAtURL:file withDestinationURL:folder error:nil] ||
+        researchText() || ![fm removeItemAtURL:file error:nil]) exit(71);
+    int fd = open(file.fileSystemRepresentation, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC,0600);
+    if (fd < 0 || ftruncate(fd,ResearchLimit+1) || close(fd) || researchText()) exit(72);
+    if (![[NSData dataWithBytes:"\xff" length:1] writeToURL:file atomically:YES] || researchText()) exit(73);
+    // Put a surrogate pair exactly across a chunk boundary.
+    NSString *start = [@"{\"value\":\"" stringByPaddingToLength:ResearchChunk-1
+                                                withString:@"x" startingAtIndex:0];
+    NSString *json = [start stringByAppendingString:@"🌙测试\"}"];
+    if (![json writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil]) exit(74);
+}
 - (void)startTests {
     NSURL *folder = NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
     if (![folder.lastPathComponent hasPrefix:@".reader-"]) exit(2);
@@ -102,6 +125,7 @@
         NSString *instruction=nil;
         switch (step++) {
             case 0:
+                [self prepareResearchProbe];
                 instruction=@"document.querySelector('[data-tab=notes]').click();"
                     "document.querySelector('#dkNote').value='测试笔记';"
                     "document.querySelector('#dkTags').value='测试';"
@@ -114,6 +138,14 @@
                     "const check=(ok,msg)=>{if(!ok)throw Error(msg)};"
                     "const fails=p=>p.then(()=>false,()=>true);"
                     "check(await fails(window.webkit.messageHandlers.exportText.postMessage({name:'../bad.json',text:'x'})),'unsafe export');"
+                    "const local=window.webkit.messageHandlers.researchLibrary;"
+                    "check(await fails(local.postMessage({path:'../index.html'})),'unexpected research path');"
+                    "const transfer=await local.postMessage('read');"
+                    "check(transfer.id && transfer.length>4194304, 'local catalogue size');"
+                    "const chunk=offset=>local.postMessage({id:transfer.id,offset});"
+                    "check(await fails(chunk(5)),'unexpected chunk offset');"
+                    "let raw='';while(raw.length<transfer.length){const c=await chunk(raw.length);check(c,'short file');raw+=c;}"
+                    "check(JSON.parse(raw).value.endsWith('🌙测试') && await fails(chunk(0)), 'local catalogue data');"
                     "const software=window.webkit.messageHandlers.appUpdate;"
                     "const pref=await software.postMessage('preference');"
                     "check(pref.enabled===false&&pref.last===0,'opt in only');"
@@ -153,7 +185,11 @@
                     "window.bridgeCheck='passed';"
                     "})().catch(e=>window.bridgeCheck=String(e));void 0";
                 break;
-            case 1: [self refresh:nil]; break;
+            case 1:
+                if (![NSFileManager.defaultManager removeItemAtURL:[researchFolder() URLByAppendingPathComponent:ResearchName]
+                                                             error:nil] || ![researchText() isEqual:@""]) exit(75);
+                [self refresh:nil];
+                break;
             case 2: instruction=@"document.querySelector('[data-tab=notes]').click()"; break;
             case 3: instruction=@"document.querySelector('#cometLink').click()"; break;
             case 4: instruction=@"document.querySelector('#thesesLink').click()"; break;
